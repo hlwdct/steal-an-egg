@@ -1402,8 +1402,8 @@
       id: 'henry_kingdom', num: 18, name: 'Henry Kingdom', monsterName: 'King Henry', emoji: '🏆',
       groundColor: 0x064e3b, accentColor: 0x34d399, skyColor: 0x022c22, fogColor: 0x065f46,
       uiColor: '#10b981', eggPrimary: 0x10b981, eggSecondary: 0xfde047,
-      chaseSpeed: 880.0, income: Infinity, reqSpeed: 1000, scale: 1.75,
-      desc: 'Requires 1,000 Speed! The ultimate supreme empire of King Henry (gives INF 💰/s)!'
+      chaseSpeed: 880.0, income: 150000000, reqSpeed: 1000, scale: 1.75,
+      desc: 'Requires 1,000 Speed! The supreme emerald empire of King Henry ($150M/s base)!'
     },
     {
       id: 'space', num: 19, name: 'Space', monsterName: 'Astro Titan', emoji: '🚀',
@@ -2198,8 +2198,8 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
-      if (data.money === 'INF') state.money = Infinity;
-      else if (typeof data.money === 'number') state.money = data.money;
+      if (data.money === 'INF') state.money = 1000000000;
+      else if (typeof data.money === 'number' && Number.isFinite(data.money)) state.money = data.money;
       if (typeof data.level === 'number') state.level = Math.min(MAX_LEVEL, Math.max(1, Math.floor(data.level)));
       if (typeof data.xp === 'number') state.xp = Math.max(0, data.xp);
       if (typeof data.trainedSpeed === 'number') state.trainedSpeed = Math.min(MAX_TRAINED_SPEED, Math.max(0, data.trainedSpeed));
@@ -6152,6 +6152,7 @@
       targetBiomeIdx: cfg.minBiome,
       targetEggTypeIdx: 0,
       carrying: null,
+      stolenSlot: null,
       waitTimer: 0.5 + idx * 0.4,
       jumpCooldown: 1 + Math.random() * 3,
       catchCheckTimer: 2.0,
@@ -6160,6 +6161,16 @@
 
     pickNpcNextTask(npc);
     return npc;
+  }
+
+  function releaseNpcStolenSlot(npc) {
+    if (npc.stolenSlot) {
+      npc.stolenSlot.available = true;
+      npc.stolenSlot.eggMesh.visible = true;
+      npc.stolenSlot.beacon.visible = !state.isNight;
+      npc.stolenSlot.lockDome.visible = state.isNight;
+      npc.stolenSlot = null;
+    }
   }
 
   AI_NPC_ROSTER.forEach((cfg, idx) => aiNpcs.push(createAINpc(cfg, idx)));
@@ -6252,6 +6263,8 @@
     const totalRoadLen = BIOMES.length * BIOME_LENGTH;
     for (const npc of aiNpcs) {
       if (!state.aiNpcsEnabled) {
+        releaseNpcStolenSlot(npc);
+        if (npc.carrying) setNpcCarriedEgg(npc, null);
         npc.group.visible = false;
         npc.trailMesh.visible = false;
         if (npc.mapDot) npc.mapDot.style.display = 'none';
@@ -6341,8 +6354,9 @@
             if (npc.catchCheckTimer <= 0) {
               npc.catchCheckTimer = 3.2;
               if (Math.random() < 0.08) {
-                // Got caught by the monster! Respawn back in Farm Base!
+                // Got caught by the monster! Drop & respawn the egg back in its biome!
                 if (nearPlayer) spawnBurst(npc.pos, 0xef4444, 16);
+                releaseNpcStolenSlot(npc);
                 setNpcCarriedEgg(npc, null);
                 npc.pos.set((Math.random() - 0.5) * 8, 0, 20 + Math.random() * 10);
                 npc.mode = 'oof_pause';
@@ -6357,27 +6371,49 @@
             npc.waitTimer -= dt;
             if (npc.waitTimer <= 0) pickNpcNextTask(npc);
           } else if (npc.mode === 'go_biome') {
-            // Stole a visual egg from the biome nest! Sprint back to Farm Base!
-            const b = BIOMES[npc.targetBiomeIdx];
-            const et = EGG_TYPES[npc.targetEggTypeIdx] || EGG_TYPES[0];
-            setNpcCarriedEgg(npc, npc.targetBiomeIdx, npc.targetEggTypeIdx);
-            if (nearPlayer) spawnBurst(npc.pos, et.hex, 16);
-            npc.mode = 'return_egg';
-            npc.catchCheckTimer = 2.6;
-            const pen = pedestalObjects[Math.floor(Math.random() * pedestalObjects.length)];
-            npc.targetPos.set(pen.pos.x < 0 ? pen.pos.x + 3.6 : pen.pos.x - 3.6, 0, pen.pos.z);
-            setNpcStatusLabel(npc, `😱 Escaping w/ ${et.emoji} ${b.monsterName}!`, et.color);
+            // Try to steal the actual egg from the biome nest (so nobody else can steal it while held!)
+            const br = biomeRuntime[npc.targetBiomeIdx];
+            let slot = br && br.eggs[npc.targetEggTypeIdx];
+            if (!slot || !slot.available) {
+              // Already stolen by another player! Look for another available egg in this biome
+              slot = br && br.eggs.find(s => s.available);
+            }
+            if (!slot) {
+              // All eggs in this biome are currently stolen — pick another biome!
+              setNpcStatusLabel(npc, '😅 Egg already taken!', '#94a3b8');
+              pickNpcNextTask(npc);
+            } else {
+              npc.targetEggTypeIdx = slot.eggTypeIdx;
+              slot.available = false;
+              slot.eggMesh.visible = false;
+              slot.beacon.visible = false;
+              slot.lockDome.visible = false;
+              npc.stolenSlot = slot;
+              const b = BIOMES[npc.targetBiomeIdx];
+              const et = EGG_TYPES[npc.targetEggTypeIdx] || EGG_TYPES[0];
+              setNpcCarriedEgg(npc, npc.targetBiomeIdx, npc.targetEggTypeIdx);
+              if (nearPlayer) spawnBurst(npc.pos, et.hex, 16);
+              if (Math.hypot(npc.pos.x - player.pos.x, npc.pos.z - player.pos.z) < 55) {
+                showToast(`🤖 ${npc.name} stole the ${et.emoji} ${et.name} ${b.monsterName} Egg!`, et.color);
+              }
+              npc.mode = 'return_egg';
+              npc.catchCheckTimer = 2.6;
+              const pen = pedestalObjects[Math.floor(Math.random() * pedestalObjects.length)];
+              npc.targetPos.set(pen.pos.x < 0 ? pen.pos.x + 3.6 : pen.pos.x - 3.6, 0, pen.pos.z);
+              setNpcStatusLabel(npc, `😱 Escaping w/ ${et.emoji} ${b.monsterName}!`, et.color);
+            }
           } else if (npc.mode === 'return_egg') {
-            // Reached a Farm Pen! Hatch a real tiered animal/monster & celebrate!
+            // Reached a Farm Pen! Hatch a real tiered animal/monster & respawn the egg in its biome!
             const b = BIOMES[npc.targetBiomeIdx];
             const et = EGG_TYPES[npc.targetEggTypeIdx] || EGG_TYPES[0];
             const sIdx = rollEggHatch(npc.targetBiomeIdx, npc.targetEggTypeIdx);
             const sp = SURPRISE_HATCHES[sIdx];
             const rar = getHatchRarity(sp);
-            const reward = Number.isFinite(b.income) ? Math.round(b.income * et.mult * rar.mult * 8) : 500000000000;
+            const reward = Math.round(b.income * et.mult * rar.mult * 8);
             npc.money += reward;
             npc.hatches++;
             if (nearPlayer) spawnBurst(npc.pos, rar.hex, 24);
+            releaseNpcStolenSlot(npc);
             setNpcCarriedEgg(npc, null);
             npc.mode = 'celebrate';
             npc.waitTimer = 2.4;
