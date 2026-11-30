@@ -266,6 +266,7 @@
 
   .btn-shop   { background: linear-gradient(180deg, #f59e0b, #d97706); }
   .btn-trails { background: linear-gradient(180deg, #ec4899, #9333ea); border-color: #fbcfe8; }
+  .btn-trade  { background: linear-gradient(180deg, #22c55e, #15803d); border-color: #bbf7d0; }
   .btn-avatar { background: linear-gradient(180deg, #06b6d4, #0284c7); border-color: #bae6fd; }
   .btn-index  { background: linear-gradient(180deg, #8b5cf6, #6d28d9); }
   .btn-base   { background: linear-gradient(180deg, #10b981, #059669); }
@@ -1024,7 +1025,128 @@
     box-shadow: 0 0 6px rgba(0,0,0,0.7);
   }
 
+  /* AI Trade Modal */
+  .trade-partner-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .trade-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .trade-panel {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .trade-panel h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #93c5fd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .trade-pen-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .trade-pen-item {
+    background: rgba(15, 23, 42, 0.72);
+    border: 2px solid rgba(255,255,255,0.14);
+    border-radius: 12px;
+    padding: 9px 11px;
+    cursor: pointer;
+    text-align: left;
+    color: #fff;
+    font-family: inherit;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+  .trade-pen-item:hover { background: rgba(255,255,255,0.11); transform: translateY(-1px); }
+  .trade-pen-item.selected {
+    border-color: #4ade80;
+    background: rgba(34, 197, 94, 0.2);
+    box-shadow: 0 0 14px rgba(74, 222, 128, 0.3);
+  }
+  .trade-offer-card {
+    background: rgba(15, 23, 42, 0.8);
+    border: 3px solid #facc15;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+  .trade-offer-big { font-size: 24px; font-weight: 900; }
+  .trade-offer-sub { font-size: 14px; font-weight: 800; color: #e2e8f0; }
+  .trade-offer-cash {
+    display: inline-block;
+    margin: 2px auto 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.2);
+    border: 1px solid #facc15;
+    color: #fde047;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .trade-verdict {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 12px;
+    text-align: center;
+    background: rgba(255,255,255,0.08);
+  }
+  .trade-actions-row {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .trade-accept-btn {
+    flex: 1;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  }
+  .trade-accept-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5); }
+  .trade-reroll-btn {
+    border: 2px solid rgba(56,189,248,0.6);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    color: #e0f2fe;
+    cursor: pointer;
+    background: rgba(14, 165, 233, 0.22);
+  }
+  .trade-reroll-btn:hover { background: rgba(14, 165, 233, 0.36); }
+  .npc-lb-row.clickable-npc { cursor: pointer; }
+  .npc-lb-row.clickable-npc:hover { background: rgba(56, 189, 248, 0.22); }
+
   @media (max-width: 760px) {
+    .trade-columns { grid-template-columns: 1fr; }
     #npc-leaderboard { display: none !important; }
     .controls-hint, .speed-box { display: none; }
     .start-steps { grid-template-columns: 1fr; }
@@ -1080,6 +1202,7 @@
       <button class="btn btn-owner" id="owner-speed-btn" style="display:none;">👑 Max Speed: OFF</button>
       <button class="btn btn-slow" id="slow-mode-btn" title="Toggle Slow Mode (C) — Move slowly for easy control">🐢 Slow Mode: OFF</button>
       <button class="btn btn-bots" id="toggle-bots-btn" title="Toggle AI NPC Players in Server">🤖 AI Players: ON</button>
+      <button class="btn btn-trade" id="open-trade-btn" title="Trade Animals & Monsters with AI Players (Y)">🤝 Trade (Y)</button>
       <button class="btn btn-avatar" id="open-avatar-btn" title="Customize Your Roblox Avatar (U)">👕 Avatar (U)</button>
       <button class="btn btn-trails" id="open-trails-btn" title="Buy & Equip 3D Trails (T)">✨ Trails (T)</button>
       <button class="btn btn-shop" id="open-shop-btn">🛒 Shop (B)</button>
@@ -1222,6 +1345,24 @@
     <div class="modal-footer">
       <span id="trails-summary">Equipped: ❌ No Trail</span>
       <span>Trails glow behind you in 3D and boost your Speed &amp; Egg Hatch Luck!</span>
+    </div>
+  </div>
+</div>
+
+<!-- AI Trade Modal -->
+<div class="modal-backdrop" id="trade-modal">
+  <div class="modal-box index-box">
+    <div class="modal-header">
+      <h2>🤝 Trade With AI Players</h2>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn btn-shop" id="trade-random-ai-btn" style="padding:6px 12px; font-size:13px;">🎲 Random AI</button>
+        <button class="close-btn" id="close-trade-btn">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="trade-modal-body"></div>
+    <div class="modal-footer">
+      <span id="trade-footer-msg">Pick one of your Farm Pen animals and accept the AI's random offer!</span>
+      <span>Tip: Click any AI player on the leaderboard to trade!</span>
     </div>
   </div>
 </div>
@@ -6236,7 +6377,7 @@
       { name: myName, money: state.money, hatches: myPlaced, color: '#facc15', isYou: true }
     ];
     for (const npc of aiNpcs) {
-      rows.push({ name: npc.name, money: npc.money, hatches: npc.hatches, color: npc.tagColor, isYou: false });
+      rows.push({ name: npc.name, money: npc.money, hatches: npc.hatches, color: npc.tagColor, isYou: false, npcIdx: npc.idx });
     }
     rows.sort((a, b) => {
       const aInf = !Number.isFinite(a.money), bInf = !Number.isFinite(b.money);
@@ -6246,7 +6387,7 @@
     });
 
     list.innerHTML = rows.map((r, i) => `
-      <div class="npc-lb-row ${r.isYou ? 'is-you' : ''}">
+      <div class="npc-lb-row ${r.isYou ? 'is-you' : 'clickable-npc'}" ${r.isYou ? '' : `data-lb-npc="${r.npcIdx}" title="Click to Trade with ${r.name}!"`}>
         <span class="npc-lb-name">
           <span class="npc-lb-dot" style="background:${r.color};"></span>
           <span>${i + 1}. ${r.isYou ? '⭐ ' : ''}${r.name}</span>
@@ -6257,6 +6398,12 @@
         </span>
       </div>
     `).join('');
+    list.querySelectorAll('[data-lb-npc]').forEach(row => {
+      row.addEventListener('click', () => {
+        if (!state.started) return;
+        openTradeWithNpc(Number(row.dataset.lbNpc));
+      });
+    });
   }
 
   function updateAINpcs(dt, elapsed) {
@@ -6489,6 +6636,7 @@
 
     if (code === 'KeyB') { toggleModal('shop'); return; }
     if (code === 'KeyT') { toggleModal('trails'); return; }
+    if (code === 'KeyY') { toggleModal('trade'); return; }
     if (code === 'KeyI') { toggleModal('index'); return; }
     if (code === 'KeyU') { toggleModal('avatar'); return; }
     if (code === 'Escape') {
@@ -7085,6 +7233,218 @@
     });
   }
 
+  // =========================================================================
+  // AI PLAYER RANDOM TRADING SYSTEM
+  // =========================================================================
+  const tradeState = {
+    npcIdx: 0,
+    selectedPenIdx: null,
+    offer: null
+  };
+
+  function getEntryIncomePerSec(entry) {
+    if (!entry || !BIOMES[entry.biomeIdx]) return 0;
+    const b = BIOMES[entry.biomeIdx];
+    const et = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
+    const sp = SURPRISE_HATCHES[entry.surpriseIdx] || SURPRISE_HATCHES[0];
+    const rar = getHatchRarity(sp);
+    return Math.round(b.income * et.mult * rar.mult * getIncomeMultiplier());
+  }
+
+  function generateAiTradeOffer(npcIdx) {
+    const npc = aiNpcs[npcIdx] || aiNpcs[0];
+    // 70% from this AI player's biome range, 30% wild random from ANY of the 25 biomes!
+    let bIdx;
+    if (Math.random() < 0.7) {
+      bIdx = npc.minBiome + Math.floor(Math.random() * (npc.maxBiome - npc.minBiome + 1));
+    } else {
+      bIdx = Math.floor(Math.random() * BIOMES.length);
+    }
+    bIdx = Math.min(BIOMES.length - 1, Math.max(0, bIdx));
+    // Random Egg Type (Common -> Galaxy, with fun chances for rarer eggs!)
+    const rEgg = Math.random();
+    const eIdx = rEgg < 0.30 ? 0 : (rEgg < 0.54 ? 1 : (rEgg < 0.74 ? 2 : (rEgg < 0.87 ? 3 : (rEgg < 0.95 ? 4 : 5))));
+    const sIdx = rollEggHatch(bIdx, eIdx);
+    const b = BIOMES[bIdx];
+    const bonusCash = Math.random() < 0.45 ? Math.round(b.income * (3 + Math.floor(Math.random() * 8))) : 0;
+    tradeState.offer = { biomeIdx: bIdx, eggTypeIdx: eIdx, surpriseIdx: sIdx, bonusCash };
+  }
+
+  function openTradeWithNpc(npcIdx) {
+    tradeState.npcIdx = Math.max(0, Math.min(aiNpcs.length - 1, npcIdx));
+    generateAiTradeOffer(tradeState.npcIdx);
+    closeAllModals();
+    if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
+    renderTradeModal();
+    document.getElementById('trade-modal').classList.add('open');
+    state.modalOpen = true;
+  }
+
+  function renderTradeModal() {
+    const body = document.getElementById('trade-modal-body');
+    const npc = aiNpcs[tradeState.npcIdx] || aiNpcs[0];
+    if (!tradeState.offer) generateAiTradeOffer(tradeState.npcIdx);
+    const offer = tradeState.offer;
+
+    // Gather player's occupied Farm Pens
+    const myPens = [];
+    state.pedestals.forEach((entry, idx) => {
+      if (entry && BIOMES[entry.biomeIdx]) myPens.push({ idx, entry });
+    });
+    if (tradeState.selectedPenIdx === null || !state.pedestals[tradeState.selectedPenIdx]) {
+      tradeState.selectedPenIdx = myPens.length > 0 ? myPens[0].idx : null;
+    }
+
+    const offerBiome = BIOMES[offer.biomeIdx];
+    const offerEt = EGG_TYPES[offer.eggTypeIdx] || EGG_TYPES[0];
+    const offerSp = SURPRISE_HATCHES[offer.surpriseIdx] || SURPRISE_HATCHES[0];
+    const offerRar = getHatchRarity(offerSp);
+    const offerInc = getEntryIncomePerSec(offer);
+
+    let verdictHtml = '<div class="trade-verdict" style="color:#94a3b8;">Select one of your Farm Pen animals on the left to trade!</div>';
+    if (tradeState.selectedPenIdx !== null) {
+      const myInc = getEntryIncomePerSec(state.pedestals[tradeState.selectedPenIdx]);
+      if (offerInc >= myInc * 2) {
+        verdictHtml = `<div class="trade-verdict" style="color:#4ade80; border:1px solid #4ade80;">🔥 MASSIVE WIN TRADE! (+${formatMoney(offerInc - myInc)}/s)</div>`;
+      } else if (offerInc > myInc) {
+        verdictHtml = `<div class="trade-verdict" style="color:#38bdf8; border:1px solid #38bdf8;">✨ GOOD UPGRADE! (+${formatMoney(offerInc - myInc)}/s)</div>`;
+      } else if (offerInc >= myInc * 0.7) {
+        verdictHtml = `<div class="trade-verdict" style="color:#fde047; border:1px solid #facc15;">⚖️ FAIR TRADE! (New collection unlock!)</div>`;
+      } else {
+        verdictHtml = `<div class="trade-verdict" style="color:#fb7185; border:1px solid #fb7185;">🤔 AI offered less $/s — click New Offer or trade for collection!</div>`;
+      }
+    }
+
+    const myPensHtml = myPens.length > 0
+      ? myPens.map(({ idx, entry }) => {
+          const b = BIOMES[entry.biomeIdx];
+          const et = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
+          const sp = SURPRISE_HATCHES[entry.surpriseIdx] || SURPRISE_HATCHES[0];
+          const rar = getHatchRarity(sp);
+          const inc = getEntryIncomePerSec(entry);
+          const sel = idx === tradeState.selectedPenIdx;
+          return `
+            <button type="button" class="trade-pen-item ${sel ? 'selected' : ''}" data-pen-idx="${idx}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong>🌾 Pen #${idx + 1}: ${et.emoji} ${b.monsterName} + ${sp.emoji} ${sp.name}</strong>
+                <span style="color:#4ade80; font-size:12px;">${formatMoney(inc)}/s</span>
+              </div>
+              <div style="font-size:11px; color:${rar.color}; margin-top:2px;">
+                ${rar.emoji} ${rar.name.toUpperCase()} (${rar.mult}x) • ${et.name} Egg • ${b.name}
+              </div>
+            </button>
+          `;
+        }).join('')
+      : `<div style="padding:18px 10px; text-align:center; color:#cbd5e1; font-size:13px;">
+           You don't have any animals in your Farm Base yet!<br><br>
+           Hatch an egg in a Farm Pen first, or grab a free random starter gift from <b>${npc.name}</b>!
+         </div>`;
+
+    body.innerHTML = `
+      <div class="trade-partner-bar">
+        <span style="font-size:13px; font-weight:800; color:#93c5fd;">Choose AI Trader:</span>
+        ${aiNpcs.map((n, i) => `
+          <button type="button" class="avatar-chip ${i === tradeState.npcIdx ? 'selected' : ''}" data-trade-npc="${i}" style="border-color:${i === tradeState.npcIdx ? '#facc15' : n.tagColor};">
+            🤖 ${n.name}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="trade-columns">
+        <div class="trade-panel">
+          <h3><span>🌾 Your Offer</span><span>${myPens.length} / 16 Pens</span></h3>
+          <div class="trade-pen-list">${myPensHtml}</div>
+        </div>
+
+        <div class="trade-panel">
+          <h3><span style="color:${npc.tagColor};">🤖 ${npc.name}'s Random Offer</span><span>Biome #${offerBiome.num}</span></h3>
+          <div class="trade-offer-card" style="border-color:${offerRar.color};">
+            <div style="font-size:12px; font-weight:800; color:${offerRar.color};">
+              ${offerRar.emoji} ${offerRar.name.toUpperCase()} (${offerRar.mult}x) • ${offerEt.emoji} ${offerEt.name} Egg (${offerEt.mult}x)
+            </div>
+            <div class="trade-offer-big">${offerBiome.emoji} ${offerBiome.monsterName} + ${offerSp.emoji} ${offerSp.name}</div>
+            <div class="trade-offer-sub">From <b>${offerBiome.name}</b> • Earns <span style="color:#4ade80;">${formatMoney(offerInc)}/s</span></div>
+            ${offer.bonusCash > 0 ? `<div class="trade-offer-cash">💰 +${formatMoney(offer.bonusCash)} Bonus Cash!</div>` : ''}
+          </div>
+          ${verdictHtml}
+          <div class="trade-actions-row">
+            <button type="button" class="trade-reroll-btn" id="trade-reroll-btn">🎲 New Random Offer</button>
+            <button type="button" class="trade-accept-btn" id="trade-accept-btn">
+              ${myPens.length > 0 ? '🤝 Accept Trade!' : '🎁 Claim Free Gift!'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-trade-npc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tradeState.npcIdx = Number(btn.dataset.tradeNpc);
+        generateAiTradeOffer(tradeState.npcIdx);
+        SFX.buy();
+        renderTradeModal();
+      });
+    });
+
+    body.querySelectorAll('[data-pen-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tradeState.selectedPenIdx = Number(btn.dataset.penIdx);
+        renderTradeModal();
+      });
+    });
+
+    document.getElementById('trade-reroll-btn').addEventListener('click', () => {
+      generateAiTradeOffer(tradeState.npcIdx);
+      SFX.buy();
+      renderTradeModal();
+    });
+
+    document.getElementById('trade-accept-btn').addEventListener('click', () => {
+      const targetPen = myPens.length > 0 ? tradeState.selectedPenIdx : 0;
+      if (targetPen === null || targetPen < 0 || targetPen >= 16) return;
+
+      const givenEntry = state.pedestals[targetPen];
+      const off = tradeState.offer;
+      const ob = BIOMES[off.biomeIdx];
+      const oet = EGG_TYPES[off.eggTypeIdx] || EGG_TYPES[0];
+      const osp = SURPRISE_HATCHES[off.surpriseIdx] || SURPRISE_HATCHES[0];
+      const orar = getHatchRarity(osp);
+
+      // Put the AI's random animal & monster right into your Farm Pen!
+      state.pedestals[targetPen] = {
+        biomeIdx: off.biomeIdx,
+        eggTypeIdx: off.eggTypeIdx,
+        surpriseIdx: off.surpriseIdx
+      };
+      state.collected[ob.id] = true;
+      state.hatchedThings[osp.id] = true;
+      if (off.bonusCash > 0 && Number.isFinite(state.money)) {
+        state.money += off.bonusCash;
+      }
+
+      refreshPedestalVisual(targetPen);
+      spawnBurst(pedestalObjects[targetPen].pos, orar.hex, 42);
+      if (orar.mult >= 4) SFX.rareHatch(orar.id);
+      else SFX.hatch();
+      flashScreen('rgba(74, 222, 128, 0.35)');
+
+      // Update AI player reaction & status
+      npc.hatches++;
+      setNpcStatusLabel(npc, '🤝 Traded w/ You!', '#4ade80');
+      const bonusTxt = off.bonusCash > 0 ? ` + ${formatMoney(off.bonusCash)}` : '';
+      const actionVerb = givenEntry ? 'TRADED' : 'GIFTED';
+      const msg = `🤝 ${npc.name} ${actionVerb} you [${orar.emoji} ${orar.name.toUpperCase()}] ${oet.emoji} ${ob.monsterName} + ${osp.emoji} ${osp.name}${bonusTxt} into Pen #${targetPen + 1}!`;
+      document.getElementById('trade-footer-msg').textContent = msg;
+      showToast(msg, orar.color);
+
+      // Roll a fresh random offer for the next trade!
+      generateAiTradeOffer(tradeState.npcIdx);
+      saveGame();
+      updateHUD();
+      renderTradeModal();
+    });
+  }
+
   let activeIndexTab = 'biomes';
 
   function renderIndex() {
@@ -7176,6 +7536,7 @@
   function closeAllModals() {
     document.getElementById('shop-modal').classList.remove('open');
     document.getElementById('trails-modal').classList.remove('open');
+    document.getElementById('trade-modal').classList.remove('open');
     document.getElementById('index-modal').classList.remove('open');
     document.getElementById('avatar-modal').classList.remove('open');
     state.modalOpen = false;
@@ -7340,6 +7701,11 @@
       if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
       if (which === 'shop') renderShop();
       if (which === 'trails') renderTrailsShop();
+      if (which === 'trade') {
+        tradeState.npcIdx = Math.floor(Math.random() * aiNpcs.length);
+        generateAiTradeOffer(tradeState.npcIdx);
+        renderTradeModal();
+      }
       if (which === 'index') renderIndex();
       if (which === 'avatar') renderAvatarEditor();
       modal.classList.add('open');
@@ -7523,6 +7889,14 @@
     applyAvatarToPlayer();
     saveGame();
     renderAvatarEditor();
+  });
+  document.getElementById('open-trade-btn').addEventListener('click', () => toggleModal('trade'));
+  document.getElementById('close-trade-btn').addEventListener('click', closeAllModals);
+  document.getElementById('trade-random-ai-btn').addEventListener('click', () => {
+    tradeState.npcIdx = Math.floor(Math.random() * aiNpcs.length);
+    generateAiTradeOffer(tradeState.npcIdx);
+    SFX.buy();
+    renderTradeModal();
   });
   document.getElementById('open-trails-btn').addEventListener('click', () => toggleModal('trails'));
   document.getElementById('close-trails-btn').addEventListener('click', closeAllModals);
