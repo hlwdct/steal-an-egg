@@ -265,6 +265,7 @@
   .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5); }
 
   .btn-shop   { background: linear-gradient(180deg, #f59e0b, #d97706); }
+  .btn-trails { background: linear-gradient(180deg, #ec4899, #9333ea); border-color: #fbcfe8; }
   .btn-avatar { background: linear-gradient(180deg, #06b6d4, #0284c7); border-color: #bae6fd; }
   .btn-index  { background: linear-gradient(180deg, #8b5cf6, #6d28d9); }
   .btn-base   { background: linear-gradient(180deg, #10b981, #059669); }
@@ -849,6 +850,91 @@
     display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
   }
 
+  /* Trail Shop Modal */
+  .trail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .trail-card {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.12s, border-color 0.2s;
+  }
+  .trail-card.equipped {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.14);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+  }
+  .trail-preview-bar {
+    height: 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 0 12px rgba(255,255,255,0.2);
+  }
+  .trail-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .trail-card h3 { font-size: 16px; margin: 0; }
+  .trail-perks {
+    font-size: 12px;
+    font-weight: 800;
+    color: #38bdf8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .trail-desc { font-size: 12px; color: #cbd5e1; margin: 0; line-height: 1.35; }
+  .trail-btn {
+    margin-top: auto;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(180deg, #ec4899, #9333ea);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+  }
+  .trail-btn.equip { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+  .trail-btn.equipped { background: linear-gradient(180deg, #10b981, #059669); cursor: default; }
+  .trail-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.45); }
+
+  .rarity-legend-wrap {
+    padding: 8px 24px 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rarity-tier-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #cbd5e1;
+  }
+  .rarity-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.25);
+    background: rgba(15, 23, 42, 0.72);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
   @media (max-width: 760px) {
     .controls-hint, .speed-box { display: none; }
     .start-steps { grid-template-columns: 1fr; }
@@ -882,31 +968,32 @@
       </div>
       <div class="pill biome-badge" id="biome-pill">
         <span class="biome-dot" id="biome-dot"></span>
-        <span id="biome-display">🏠 Home Base (Safe Zone)</span>
+        <span id="biome-display">🌾 Farm Base (Safe Zone)</span>
       </div>
       <div class="pill" style="font-size:15px;">
         <span>🥚</span>
         <span id="collection-display">Collection: 0 / 25</span>
         <span style="color:#94a3b8;">|</span>
-        <span id="base-slots-display">Base: 0 / 16</span>
+        <span id="base-slots-display">Farm: 0 / 16</span>
       </div>
     </div>
 
     <div class="hud-center-top">
       <div id="night-banner">🌙 NIGHT TIME (30s) — EGGS LOCKED! Cannot steal until Sunrise!</div>
-      <div id="carrying-banner">🥚 Carrying Egg! Run back to Base!</div>
+      <div id="carrying-banner">🥚 Carrying Egg! Run back to Farm Base!</div>
       <div id="treadmill-banner">🏃 Training on Treadmill!</div>
       <div id="chase-banner">⚠️ MONSTER IS CHASING YOU!</div>
     </div>
 
     <div class="hud-actions">
-      <button class="btn btn-diff" id="diff-btn" title="Switch Difficulty in Home Base">🔥 Hard</button>
+      <button class="btn btn-diff" id="diff-btn" title="Switch Difficulty in Farm Base">🔥 Hard</button>
       <button class="btn btn-owner" id="owner-speed-btn" style="display:none;">👑 Max Speed: OFF</button>
       <button class="btn btn-slow" id="slow-mode-btn" title="Toggle Slow Mode (C) — Move slowly for easy control">🐢 Slow Mode: OFF</button>
       <button class="btn btn-avatar" id="open-avatar-btn" title="Customize Your Roblox Avatar (U)">👕 Avatar (U)</button>
+      <button class="btn btn-trails" id="open-trails-btn" title="Buy & Equip 3D Trails (T)">✨ Trails (T)</button>
       <button class="btn btn-shop" id="open-shop-btn">🛒 Shop (B)</button>
       <button class="btn btn-index" id="open-index-btn">📖 Index (I)</button>
-      <button class="btn btn-base" id="return-base-btn">🏠 Base (R)</button>
+      <button class="btn btn-base" id="return-base-btn">🌾 Farm (R)</button>
       <button class="btn btn-cam" id="toggle-cam-btn">👁️ 3rd Person (V)</button>
       <button class="btn btn-music" id="toggle-music-btn" title="Toggle Music (Chess Joyful Beat)">🎵</button>
       <button class="btn btn-sound" id="toggle-sound-btn" title="Mute All Sound">🔊</button>
@@ -922,7 +1009,8 @@
         <kbd>Shift</kbd> Sprint &nbsp;|&nbsp;
         <kbd>Space</kbd> Jump &nbsp;|&nbsp;
         <kbd>Q</kbd> Dash<br>
-        <kbd>E</kbd> Steal / Place Egg &nbsp;|&nbsp;
+        <kbd>E</kbd> Steal / Hatch Egg &nbsp;|&nbsp;
+        <kbd>T</kbd> Trails &nbsp;|&nbsp;
         <kbd>C</kbd> Slow Mode &nbsp;|&nbsp;
         <b>Click or Drag</b> Mouse to Look &nbsp;|&nbsp;
         <kbd>Esc</kbd> Unlock Mouse
@@ -945,8 +1033,8 @@
             <div id="player-dot" style="left: 3%;"></div>
           </div>
           <div class="road-labels">
-            <span>🏠 Base</span>
-            <span>🐔 Easy → 👑 Kingdoms → 🚀 Space → 🕳️ Void → 👋 Bye Bye</span>
+            <span>🌾 Farm</span>
+            <span>🐔 Easy → 🦖 Prehistoric → 🚀 Space → 🕳️ Void</span>
             <span>☠️ Possible</span>
           </div>
         </div>
@@ -965,13 +1053,13 @@
   <div class="start-card">
     <div class="start-title">🥚 STEAL AN EGG!</div>
     <p class="start-sub">
-      Build your animal sanctuary, venture straight ahead through <b>25 wild biomes</b>, steal eggs from legendary monsters, and <b>OUTRUN THEM</b> back to your Safe Zone!
+      Build your <b>Animal &amp; Monster Farm Base</b>, venture straight ahead through <b>25 wild biomes</b>, hatch rare creatures up to <b>Divine</b>, and buy glowing <b>3D Trails</b>!
     </p>
     <div class="start-steps">
       <div class="step-box">
         <span class="emoji">🏃</span>
         <b>1. Explore 25 Biomes</b><br>
-        Easy, Kingdoms, Space, Exotic... all the way to Void, Sorry, Bye Bye &amp; Possible!
+        Biomes 1–7 hatch Common→Legendary! Biomes 8–25 hatch Legendary→Mythic→Secret→Eternal→Divine!
       </div>
       <div class="step-box">
         <span class="emoji">💤</span>
@@ -979,9 +1067,9 @@
         Monsters are <b>sleeping (Zzz...)</b> — steal an egg with <b>[E]</b> to WAKE them up and outrun them!
       </div>
       <div class="step-box">
-        <span class="emoji">🐾</span>
-        <b>3. Hatch & Upgrade</b><br>
-        Place eggs on pedestals in your Base to hatch animals, earn 💰, and upgrade your speed!
+        <span class="emoji">🌾</span>
+        <b>3. Farm Base &amp; Trail Shop</b><br>
+        Hatch eggs in your <b>Farm Pens</b> to earn 💰, upgrade speed, and buy glowing 3D Trails!
       </div>
     </div>
     <div class="diff-selector" id="start-diff-selector">
@@ -1014,8 +1102,26 @@
     </div>
     <div class="modal-body shop-grid" id="shop-grid"></div>
     <div class="modal-footer">
-      <span>Tip: Deeper biome animals earn WAY more money per second!</span>
+      <span>Tip: Deeper biome animals &amp; Divine hatches earn WAY more money per second!</span>
       <button class="reset-btn" id="reset-save-btn">Reset Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Trail Shop Modal -->
+<div class="modal-backdrop" id="trails-modal">
+  <div class="modal-box index-box">
+    <div class="modal-header">
+      <h2>✨ Trail Shop</h2>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="money-val" id="trails-money">$0</span>
+        <button class="close-btn" id="close-trails-btn">✕</button>
+      </div>
+    </div>
+    <div class="modal-body trail-grid" id="trails-grid"></div>
+    <div class="modal-footer">
+      <span id="trails-summary">Equipped: ❌ No Trail</span>
+      <span>Trails glow behind you in 3D and boost your Speed &amp; Egg Hatch Luck!</span>
     </div>
   </div>
 </div>
@@ -1024,14 +1130,15 @@
 <div class="modal-backdrop" id="index-modal">
   <div class="modal-box index-box">
     <div class="modal-header">
-      <h2>📖 25 Biomes & 6 Egg Types Index</h2>
+      <h2>📖 25 Biomes &amp; Egg Rarities Index</h2>
       <button class="close-btn" id="close-index-btn">✕</button>
     </div>
     <div class="egg-legend" id="egg-legend"></div>
+    <div class="rarity-legend-wrap" id="rarity-legend"></div>
     <div class="modal-body index-grid" id="index-grid"></div>
     <div class="modal-footer">
       <span id="index-summary">Collected 0 / 25 Monsters</span>
-      <span>Place any stolen egg on a pedestal in your Base!</span>
+      <span>Place any stolen egg in a Farm Pen in your Farm Base!</span>
     </div>
   </div>
 </div>
@@ -1495,6 +1602,22 @@
       const notes = [523, 659, 784, 1046];
       notes.forEach((n, idx) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.2), idx * 80));
     },
+    rareHatch(rarityId) {
+      const chords = {
+        legendary: [523, 659, 784, 1046, 1318],
+        mythic:    [587, 740, 880, 1175, 1480],
+        secret:    [440, 659, 880, 1109, 1318, 1760],
+        eternal:   [523, 784, 988, 1318, 1568, 2093],
+        divine:    [523, 659, 784, 1046, 1318, 1568, 2093, 2637]
+      };
+      const notes = chords[rarityId] || [523, 659, 784, 1046];
+      notes.forEach((n, idx) => {
+        setTimeout(() => {
+          playTone(n, 0.32, 'triangle', 0.22);
+          playTone(n * 0.5, 0.28, 'sine', 0.12);
+        }, idx * 70);
+      });
+    },
     safeEscape() {
       playTone(440, 0.15, 'sine', 0.18, 660);
       setTimeout(() => playTone(660, 0.25, 'sine', 0.18, 880), 100);
@@ -1556,19 +1679,121 @@
     { id: 'galaxy',  name: 'Galaxy',  emoji: '🌌', mult: 25, chaseMult: 1.52, weightSlow: 0.70, color: '#a855f7', hex: 0xa855f7, desc: 'Cosmic Ringed Star Egg (25x)' }
   ];
 
-  // 10 DIFFERENT SURPRISE THINGS THAT HATCH INSIDE EVERY EGG!
+  // TIERED EGG HATCH RARITIES:
+  // Biomes 1–7 (Easy Meadow → Prehistoric): Common, Rare, Epic, Legendary
+  // Biomes 8–25 (Storm Land → Possible):    Legendary, Mythic, Secret, Eternal, Divine
+  const PREHISTORIC_BIOME_IDX = 6; // Biome #7 = Prehistoric
+
+  const HATCH_RARITIES = {
+    common:    { id: 'common',    name: 'Common',    emoji: '⚪', mult: 1.0,  color: '#cbd5e1', hex: 0xcbd5e1, weightEarly: 50, weightLate: 0  },
+    rare:      { id: 'rare',      name: 'Rare',      emoji: '🔵', mult: 1.6,  color: '#38bdf8', hex: 0x38bdf8, weightEarly: 28, weightLate: 0  },
+    epic:      { id: 'epic',      name: 'Epic',      emoji: '🟣', mult: 2.5,  color: '#a855f7', hex: 0xa855f7, weightEarly: 15, weightLate: 0  },
+    legendary: { id: 'legendary', name: 'Legendary', emoji: '🟡', mult: 4.0,  color: '#facc15', hex: 0xfacc15, weightEarly: 7,  weightLate: 42 },
+    mythic:    { id: 'mythic',    name: 'Mythic',    emoji: '🔴', mult: 7.0,  color: '#f43f5e', hex: 0xf43f5e, weightEarly: 0,  weightLate: 28 },
+    secret:    { id: 'secret',    name: 'Secret',    emoji: '🟢', mult: 12.0, color: '#10b981', hex: 0x10b981, weightEarly: 0,  weightLate: 16 },
+    eternal:   { id: 'eternal',   name: 'Eternal',   emoji: '💠', mult: 20.0, color: '#06b6d4', hex: 0x06b6d4, weightEarly: 0,  weightLate: 9  },
+    divine:    { id: 'divine',    name: 'Divine',    emoji: '👑', mult: 35.0, color: '#fef08a', hex: 0xfef08a, weightEarly: 0,  weightLate: 5  }
+  };
+  const EARLY_RARITY_IDS = ['common', 'rare', 'epic', 'legendary'];
+  const LATE_RARITY_IDS  = ['legendary', 'mythic', 'secret', 'eternal', 'divine'];
+
+  // 24 DIFFERENT 3D CREATURES & RELICS THAT HATCH INSIDE EGGS (3 PER RARITY TIER!)
   const SURPRISE_HATCHES = [
-    { id: 'robot',   name: 'Mini Robot',     emoji: '🤖', bonus: 0.20, color: '#38bdf8', hex: 0x38bdf8 },
-    { id: 'dragon',  name: 'Baby Dragon',    emoji: '🐉', bonus: 0.35, color: '#f97316', hex: 0xf97316 },
-    { id: 'unicorn', name: 'Mini Unicorn',   emoji: '🦄', bonus: 0.30, color: '#f472b6', hex: 0xf472b6 },
-    { id: 'alien',   name: 'Space Pet',      emoji: '👾', bonus: 0.25, color: '#84cc16', hex: 0x84cc16 },
-    { id: 'chest',   name: 'Treasure Chest', emoji: '💎', bonus: 0.40, color: '#facc15', hex: 0xfacc15 },
-    { id: 'ufo',     name: 'Mini UFO',       emoji: '🛸', bonus: 0.30, color: '#22d3ee', hex: 0x22d3ee },
-    { id: 'ghost',   name: 'Cute Ghost',     emoji: '👻', bonus: 0.15, color: '#e2e8f0', hex: 0xe2e8f0 },
-    { id: 'cat',     name: 'Golden Cat',     emoji: '🐱', bonus: 0.35, color: '#fbbf24', hex: 0xfbbf24 },
-    { id: 'slime',   name: 'Star Slime',     emoji: '🌟', bonus: 0.25, color: '#a855f7', hex: 0xa855f7 },
-    { id: 'crown',   name: 'Crown Relic',    emoji: '👑', bonus: 0.50, color: '#fde047', hex: 0xfde047 }
+    // Common (Biomes 1–7)
+    { id: 'chick',            rarity: 'common',    name: 'Baby Chick',         emoji: '🐣', color: '#fde047', hex: 0xfde047 },
+    { id: 'frog',             rarity: 'common',    name: 'Meadow Frog',        emoji: '🐸', color: '#4ade80', hex: 0x4ade80 },
+    { id: 'bunny',            rarity: 'common',    name: 'Fluffy Bunny',       emoji: '🐰', color: '#f8fafc', hex: 0xf8fafc },
+    // Rare (Biomes 1–7)
+    { id: 'fox',              rarity: 'rare',      name: 'Forest Fox',         emoji: '🦊', color: '#fb923c', hex: 0xfb923c },
+    { id: 'panda',            rarity: 'rare',      name: 'Bamboo Panda',       emoji: '🐼', color: '#e2e8f0', hex: 0xe2e8f0 },
+    { id: 'turtle',           rarity: 'rare',      name: 'Crystal Turtle',     emoji: '🐢', color: '#38bdf8', hex: 0x38bdf8 },
+    // Epic (Biomes 1–7)
+    { id: 'robot',            rarity: 'epic',      name: 'Cyber Robot',        emoji: '🤖', color: '#38bdf8', hex: 0x38bdf8 },
+    { id: 'unicorn',          rarity: 'epic',      name: 'Star Unicorn',       emoji: '🦄', color: '#f472b6', hex: 0xf472b6 },
+    { id: 'ghost',            rarity: 'epic',      name: 'Phantom Ghost',      emoji: '👻', color: '#c084fc', hex: 0xc084fc },
+    // Legendary (Biomes 1–7 AND Biomes 8–25)
+    { id: 'dragon',           rarity: 'legendary', name: 'Flame Dragon',       emoji: '🐉', color: '#f97316', hex: 0xf97316 },
+    { id: 'cat',              rarity: 'legendary', name: 'Golden Lucky Cat',   emoji: '🐱', color: '#fbbf24', hex: 0xfbbf24 },
+    { id: 'chest',            rarity: 'legendary', name: 'Treasure Mimic',     emoji: '💎', color: '#facc15', hex: 0xfacc15 },
+    // Mythic (Biomes 8–25)
+    { id: 'ufo',              rarity: 'mythic',    name: 'Galactic UFO',       emoji: '🛸', color: '#22d3ee', hex: 0x22d3ee },
+    { id: 'griffin',          rarity: 'mythic',    name: 'Inferno Griffin',    emoji: '🦅', color: '#f43f5e', hex: 0xf43f5e },
+    { id: 'slime',            rarity: 'mythic',    name: 'Nebula Slime King',  emoji: '🌟', color: '#ec4899', hex: 0xec4899 },
+    // Secret (Biomes 8–25)
+    { id: 'alien',            rarity: 'secret',    name: 'Glitch Alien',       emoji: '👾', color: '#84cc16', hex: 0x84cc16 },
+    { id: 'ninja',            rarity: 'secret',    name: 'Shadow Ninja',       emoji: '🥷', color: '#10b981', hex: 0x10b981 },
+    { id: 'golem',            rarity: 'secret',    name: 'Secret Core Golem',  emoji: '🔮', color: '#34d399', hex: 0x34d399 },
+    // Eternal (Biomes 8–25)
+    { id: 'chrono_phoenix',   rarity: 'eternal',   name: 'Chrono Phoenix',     emoji: '⏳', color: '#06b6d4', hex: 0x06b6d4 },
+    { id: 'infinity_serpent', rarity: 'eternal',   name: 'Infinity Serpent',   emoji: '🌀', color: '#38bdf8', hex: 0x38bdf8 },
+    { id: 'crown',            rarity: 'eternal',   name: 'Eternal Crown Relic',emoji: '👑', color: '#22d3ee', hex: 0x22d3ee },
+    // Divine (Biomes 8–25)
+    { id: 'seraph',           rarity: 'divine',    name: 'Seraphim Spirit',    emoji: '👼', color: '#fef08a', hex: 0xfef08a },
+    { id: 'solar_dragon',     rarity: 'divine',    name: 'Solar God Dragon',   emoji: '☀️', color: '#fde047', hex: 0xfde047 },
+    { id: 'deity',            rarity: 'divine',    name: 'Divine Star Deity',  emoji: '✨', color: '#ffffff', hex: 0xffffff }
   ];
+
+  function getHatchRarity(sp) {
+    return HATCH_RARITIES[(sp && sp.rarity) || 'common'] || HATCH_RARITIES.common;
+  }
+
+  function getDefaultHatchIdxForBiome(biomeIdx, seed = 0) {
+    const allowed = biomeIdx <= PREHISTORIC_BIOME_IDX ? EARLY_RARITY_IDS : LATE_RARITY_IDS;
+    const pool = SURPRISE_HATCHES.map((h, i) => ({ h, i })).filter(x => allowed.includes(x.h.rarity));
+    return pool[Math.abs(seed) % pool.length].i;
+  }
+
+  // TRAIL SHOP DEFINITIONS (3D Ribbon + Particle Trails with Speed & Hatch Luck Bonuses!)
+  const TRAILS = [
+    { id: 'none',      name: 'No Trail',          emoji: '❌', price: 0,              speedBonus: 0,    luckBonus: 0,    color1: '#94a3b8', color2: '#64748b', hex1: 0x94a3b8, hex2: 0x64748b, rainbow: false, desc: 'Classic clean runner with no trail.' },
+    { id: 'spark',     name: 'Starter Spark',     emoji: '✨', price: 150,            speedBonus: 0.05, luckBonus: 0.05, color1: '#fef08a', color2: '#f59e0b', hex1: 0xfef08a, hex2: 0xf59e0b, rainbow: false, desc: 'Sunny golden sparkles streaming behind you!' },
+    { id: 'meadow',    name: 'Farm Clover',       emoji: '🌿', price: 500,            speedBonus: 0.08, luckBonus: 0.08, color1: '#4ade80', color2: '#facc15', hex1: 0x4ade80, hex2: 0xfacc15, rainbow: false, desc: 'Fresh farm leaves & golden hay dust!' },
+    { id: 'ocean',     name: 'Aqua Wave',         emoji: '🌊', price: 1800,           speedBonus: 0.12, luckBonus: 0.10, color1: '#38bdf8', color2: '#06b6d4', hex1: 0x38bdf8, hex2: 0x06b6d4, rainbow: false, desc: 'Splashy turquoise ocean current ribbon!' },
+    { id: 'flame',     name: 'Blazing Fire',      emoji: '🔥', price: 6500,           speedBonus: 0.16, luckBonus: 0.12, color1: '#f97316', color2: '#ef4444', hex1: 0xf97316, hex2: 0xef4444, rainbow: false, desc: 'Roaring flames & glowing hot embers!' },
+    { id: 'lightning', name: 'Thunder Bolt',      emoji: '⚡', price: 25000,          speedBonus: 0.22, luckBonus: 0.15, color1: '#facc15', color2: '#a855f7', hex1: 0xfacc15, hex2: 0xa855f7, rainbow: false, desc: 'Crackling electric neon lightning streak!' },
+    { id: 'sakura',    name: 'Sakura Petals',     emoji: '🌸', price: 100000,         speedBonus: 0.28, luckBonus: 0.18, color1: '#f9a8d4', color2: '#ec4899', hex1: 0xf9a8d4, hex2: 0xec4899, rainbow: false, desc: 'Drifting cherry blossom petals & pink glow!' },
+    { id: 'lava',      name: 'Magma Core',        emoji: '🌋', price: 500000,         speedBonus: 0.35, luckBonus: 0.22, color1: '#ff4500', color2: '#fbbf24', hex1: 0xff4500, hex2: 0xfbbf24, rainbow: false, desc: 'Molten lava ribbon with volcanic sparks!' },
+    { id: 'rainbow',   name: 'Prismatic Rainbow', emoji: '🌈', price: 2500000,        speedBonus: 0.45, luckBonus: 0.28, color1: '#ec4899', color2: '#38bdf8', hex1: 0xec4899, hex2: 0x38bdf8, rainbow: true,  desc: 'Full-spectrum animated rainbow ribbon!' },
+    { id: 'galaxy',    name: 'Cosmic Galaxy',     emoji: '🌌', price: 25000000,       speedBonus: 0.60, luckBonus: 0.35, color1: '#818cf8', color2: '#ec4899', hex1: 0x818cf8, hex2: 0xec4899, rainbow: false, desc: 'Swirling deep space stardust & nebula!' },
+    { id: 'void',      name: 'Abyssal Void',      emoji: '🕳️', price: 1000000000,     speedBonus: 0.80, luckBonus: 0.45, color1: '#9333ea', color2: '#1e1b4b', hex1: 0x9333ea, hex2: 0x1e1b4b, rainbow: false, desc: 'Dark singularity rift trailing violet energy!' },
+    { id: 'eternal',   name: 'Eternal Frostfire', emoji: '💠', price: 50000000000,    speedBonus: 1.10, luckBonus: 0.60, color1: '#22d3ee', color2: '#facc15', hex1: 0x22d3ee, hex2: 0xfacc15, rainbow: false, desc: 'Timeless cyan-and-gold Eternal aura ribbon!' },
+    { id: 'divine',    name: 'Divine Celestial',  emoji: '👑', price: 1000000000000,  speedBonus: 1.50, luckBonus: 1.00, color1: '#ffffff', color2: '#fde047', hex1: 0xffffff, hex2: 0xfde047, rainbow: true,  desc: 'Radiant angelic Divine light (+150% Speed & 2x Luck)!' }
+  ];
+
+  function getEquippedTrailObj() {
+    return TRAILS.find(t => t.id === state.equippedTrail) || TRAILS[0];
+  }
+  function getTrailSpeedMult() {
+    return 1 + (getEquippedTrailObj().speedBonus || 0);
+  }
+  function getTrailLuckBonus() {
+    return getEquippedTrailObj().luckBonus || 0;
+  }
+
+  function rollEggHatch(biomeIdx, eggTypeIdx) {
+    const isEarly = biomeIdx <= PREHISTORIC_BIOME_IDX;
+    const rarityIds = isEarly ? EARLY_RARITY_IDS : LATE_RARITY_IDS;
+    // Higher egg types (Golden..Galaxy) + equipped Trail boost chances of rarer tiers!
+    const luckFactor = 1 + eggTypeIdx * 0.45 + getTrailLuckBonus();
+    const weighted = rarityIds.map((rid, tierPos) => {
+      const r = HATCH_RARITIES[rid];
+      const baseW = isEarly ? r.weightEarly : r.weightLate;
+      // Boost higher tiers more strongly with luckFactor
+      const boostedW = baseW * Math.pow(luckFactor, tierPos * 0.62);
+      return { rid, w: boostedW };
+    });
+    const totalW = weighted.reduce((acc, x) => acc + x.w, 0);
+    let roll = Math.random() * totalW;
+    let chosenRarity = rarityIds[0];
+    for (const item of weighted) {
+      roll -= item.w;
+      if (roll <= 0) { chosenRarity = item.rid; break; }
+    }
+    const candidates = SURPRISE_HATCHES
+      .map((h, i) => ({ h, i }))
+      .filter(x => x.h.rarity === chosenRarity);
+    return candidates[Math.floor(Math.random() * candidates.length)].i;
+  }
 
   const DIFFICULTIES = {
     hard: {
@@ -1658,8 +1883,8 @@
       costMult: 4.2
     },
     income: {
-      name: '💎 Golden Pedestals',
-      desc: 'Boost money earned by ALL animals in your Base (+50%/lvl)!',
+      name: '🌾 Golden Farm Pens',
+      desc: 'Boost money earned by ALL animals in your Farm Base (+50%/lvl)!',
       maxLevel: 10,
       baseCost: 220,
       costMult: 3.1
@@ -1685,8 +1910,11 @@
       back: 'none'
     },
     upgrades: { speed: 1, treadmill: 1, stamina: 1, jump: 1, shield: 0, income: 1 },
-    pedestals: new Array(16).fill(null), // stores { biomeIdx, eggTypeIdx } or null
+    pedestals: new Array(16).fill(null), // stores { biomeIdx, eggTypeIdx, surpriseIdx } or null
     collected: {}, // biomeId -> true
+    hatchedThings: {}, // surpriseId -> true
+    ownedTrails: ['none'],
+    equippedTrail: 'none',
     carryingEgg: null, // { biomeIdx, eggTypeIdx } or null
     activeChaserIdx: null,
     activeChaserSpeedMult: 1,
@@ -1781,7 +2009,7 @@
     return 0.35 + (state.upgrades.treadmill - 1) * 0.50 + Math.max(0, state.upgrades.treadmill - 10) * 2.2;
   }
   function getPlayerWalkSpeed() {
-    const baseWalk = 12.5 + (state.upgrades.speed - 1) * 5.0 + (state.level - 1) * 1.5 + Math.min(MAX_TRAINED_SPEED, state.trainedSpeed);
+    const baseWalk = (12.5 + (state.upgrades.speed - 1) * 5.0 + (state.level - 1) * 1.5 + Math.min(MAX_TRAINED_SPEED, state.trainedSpeed)) * getTrailSpeedMult();
     if (state.isOwner && state.ownerMaxSpeed) return Math.max(750, baseWalk);
     return baseWalk;
   }
@@ -1809,9 +2037,9 @@
         const baseInc = BIOMES[entry.biomeIdx].income;
         if (!Number.isFinite(baseInc)) return Infinity;
         const eggType = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
-        const sp = SURPRISE_HATCHES[entry.surpriseIdx];
-        const spMult = sp ? (1 + sp.bonus) : 1;
-        total += baseInc * eggType.mult * spMult;
+        const sp = SURPRISE_HATCHES[entry.surpriseIdx] || SURPRISE_HATCHES[0];
+        const rarMult = getHatchRarity(sp).mult;
+        total += baseInc * eggType.mult * rarMult;
       }
     }
     return Math.round(total * getIncomeMultiplier());
@@ -1844,7 +2072,10 @@
         avatar: state.avatar,
         upgrades: state.upgrades,
         pedestals: state.pedestals,
-        collected: state.collected
+        collected: state.collected,
+        hatchedThings: state.hatchedThings,
+        ownedTrails: state.ownedTrails,
+        equippedTrail: state.equippedTrail
       }));
     } catch (e) {}
   }
@@ -1879,13 +2110,13 @@
       if (Array.isArray(data.pedestals) && data.pedestals.length === 16) {
         state.pedestals = data.pedestals.map((v, pIdx) => {
           if (typeof v === 'number' && v >= 0 && v < BIOMES.length) {
-            return { biomeIdx: v, eggTypeIdx: 0, surpriseIdx: (v + pIdx) % SURPRISE_HATCHES.length };
+            return { biomeIdx: v, eggTypeIdx: 0, surpriseIdx: getDefaultHatchIdxForBiome(v, pIdx) };
           }
           if (v && typeof v.biomeIdx === 'number' && v.biomeIdx >= 0 && v.biomeIdx < BIOMES.length) {
             const eIdx = (typeof v.eggTypeIdx === 'number' && v.eggTypeIdx >= 0 && v.eggTypeIdx < EGG_TYPES.length) ? v.eggTypeIdx : 0;
             const sIdx = (typeof v.surpriseIdx === 'number' && v.surpriseIdx >= 0 && v.surpriseIdx < SURPRISE_HATCHES.length)
               ? v.surpriseIdx
-              : (v.biomeIdx + eIdx + pIdx) % SURPRISE_HATCHES.length;
+              : getDefaultHatchIdxForBiome(v.biomeIdx, eIdx + pIdx);
             return { biomeIdx: v.biomeIdx, eggTypeIdx: eIdx, surpriseIdx: sIdx };
           }
           return null;
@@ -1893,6 +2124,18 @@
       }
       if (data.collected && typeof data.collected === 'object') {
         state.collected = data.collected;
+      }
+      if (data.hatchedThings && typeof data.hatchedThings === 'object') {
+        state.hatchedThings = data.hatchedThings;
+      }
+      if (Array.isArray(data.ownedTrails)) {
+        const validIds = new Set(TRAILS.map(t => t.id));
+        const loaded = data.ownedTrails.filter(id => validIds.has(id));
+        if (!loaded.includes('none')) loaded.unshift('none');
+        state.ownedTrails = loaded;
+      }
+      if (typeof data.equippedTrail === 'string' && state.ownedTrails.includes(data.equippedTrail)) {
+        state.equippedTrail = data.equippedTrail;
       }
       state.shieldsRemaining = state.upgrades.shield;
       state.stamina = getMaxStamina();
@@ -2633,15 +2876,83 @@
     }
   }
 
-  // Build 10 totally different 3D Surprise Things that pop out inside every Egg!
+  // Build 24 totally different 3D Creatures & Relics that hatch inside Eggs across all 8 Rarity Tiers!
   function createSurprisePetMesh(surpriseIdx) {
     const sp = SURPRISE_HATCHES[surpriseIdx] || SURPRISE_HATCHES[0];
+    const rar = getHatchRarity(sp);
     const g = new THREE.Group();
     const id = sp.id;
     const mBasic = (c) => new THREE.MeshBasicMaterial({ color: c });
 
-    if (id === 'robot') {
-      // 🤖 Mini Robot
+    if (id === 'chick') {
+      // 🐣 Baby Chick (Common)
+      const yel = matLambert(0xfde047);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 10), yel); body.position.y = 0.65;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 10), yel); head.position.set(0, 1.18, 0.14);
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 6), mBasic(0xf97316)); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.14, 0.54);
+      const wl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.4), yel); wl.position.set(-0.48, 0.72, 0); wl.rotation.z = 0.28;
+      const wr = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.4), yel); wr.position.set(0.48, 0.72, 0); wr.rotation.z = -0.28;
+      const el = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), mBasic(0x111111)); el.position.set(-0.14, 1.24, 0.44);
+      const er = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), mBasic(0x111111)); er.position.set(0.14, 1.24, 0.44);
+      g.add(body, head, beak, wl, wr, el, er);
+    } else if (id === 'frog') {
+      // 🐸 Meadow Frog (Common)
+      const gr = matLambert(0x22c55e);
+      const belly = matLambert(0xbef264);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.52, 0.85), gr); body.position.y = 0.52;
+      const ch = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.25, 0.6), belly); ch.position.set(0, 0.36, 0.16);
+      [-0.28, 0.28].forEach(ex => {
+        const bump = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), gr); bump.position.set(ex, 0.9, 0.26);
+        const w = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), mBasic(0xffffff)); w.position.set(ex, 0.94, 0.38);
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), mBasic(0x111111)); p.position.set(ex, 0.94, 0.47);
+        g.add(bump, w, p);
+      });
+      g.add(body, ch);
+    } else if (id === 'bunny') {
+      // 🐰 Fluffy Bunny (Common)
+      const wh = matLambert(0xf8fafc);
+      const pk = matLambert(0xf9a8d4);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 10), wh); body.scale.set(1, 0.95, 1.15); body.position.y = 0.6;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 10), wh); head.position.set(0, 1.12, 0.22);
+      const earL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), wh); earL.position.set(-0.16, 1.66, 0.16); earL.rotation.z = 0.14;
+      const earR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), wh); earR.position.set(0.16, 1.66, 0.16); earR.rotation.z = -0.14;
+      const tail = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), wh); tail.position.set(0, 0.62, -0.55);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), pk); nose.position.set(0, 1.1, 0.56);
+      g.add(body, head, earL, earR, tail, nose);
+    } else if (id === 'fox') {
+      // 🦊 Forest Fox (Rare)
+      const org = matLambert(0xf97316);
+      const wh = matLambert(0xf8fafc);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.95), org); body.position.y = 0.62;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 0.58), org); head.position.set(0, 1.12, 0.42);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.34), wh); snout.position.set(0, 1.02, 0.78);
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 4), org); earL.position.set(-0.2, 1.5, 0.36);
+      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 4), org); earR.position.set(0.2, 1.5, 0.36);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.72), org); tail.position.set(0, 0.72, -0.78); tail.rotation.x = 0.35;
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.24), wh); tip.position.set(0, 0.85, -1.12);
+      g.add(body, head, snout, earL, earR, tail, tip);
+    } else if (id === 'panda') {
+      // 🐼 Bamboo Panda (Rare)
+      const wh = matLambert(0xf8fafc);
+      const bk = matLambert(0x18181b);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.76), wh); body.position.y = 0.66;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.28, 0.8), bk); band.position.y = 0.85;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.58, 0.6), wh); head.position.set(0, 1.32, 0.1);
+      const earL = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), bk); earL.position.set(-0.28, 1.66, 0.1);
+      const earR = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), bk); earR.position.set(0.28, 1.66, 0.1);
+      const patchL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.08), bk); patchL.position.set(-0.16, 1.34, 0.4);
+      const patchR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.08), bk); patchR.position.set(0.16, 1.34, 0.4);
+      g.add(body, band, head, earL, earR, patchL, patchR);
+    } else if (id === 'turtle') {
+      // 🐢 Crystal Turtle (Rare)
+      const gr = matLambert(0x10b981);
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), matStd(0x0ea5e9, { emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.25 }));
+      shell.scale.set(1.1, 0.68, 1.25); shell.position.y = 0.62;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.42), gr); head.position.set(0, 0.68, 0.82);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), mBasic(0x7dd3fc)); gem.position.set(0, 1.15, 0);
+      g.add(shell, head, gem);
+    } else if (id === 'robot') {
+      // 🤖 Cyber Robot (Epic)
       const metal = matStd(0x94a3b8, { metalness: 0.75, roughness: 0.25 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.85, 0.65), metal); body.position.y = 0.7;
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.55, 0.58), metal); head.position.y = 1.45;
@@ -2649,17 +2960,8 @@
       const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.35, 6), metal); ant.position.y = 1.9;
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), mBasic(0xfacc15)); bulb.position.y = 2.1;
       g.add(body, head, visor, ant, bulb);
-    } else if (id === 'dragon') {
-      // 🐉 Baby Dragon
-      const red = matStd(0xea580c, { emissive: 0x7c2d12, emissiveIntensity: 0.35 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 1.0), red); body.position.y = 0.75;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.62), red); head.position.set(0, 1.25, 0.55);
-      const wl = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.5), mBasic(0xfacc15)); wl.position.set(-0.68, 1.0, -0.05); wl.rotation.z = 0.35;
-      const wr = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.5), mBasic(0xfacc15)); wr.position.set(0.68, 1.0, -0.05); wr.rotation.z = -0.35;
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 6), mBasic(0xfde047)); flame.rotation.x = Math.PI / 2; flame.position.set(0, 1.18, 1.05);
-      g.add(body, head, wl, wr, flame);
     } else if (id === 'unicorn') {
-      // 🦄 Mini Unicorn
+      // 🦄 Star Unicorn (Epic)
       const white = matLambert(0xffffff);
       const pink = matLambert(0xf472b6);
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.6, 1.05), white); body.position.y = 0.75;
@@ -2667,20 +2969,34 @@
       const mane = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.45, 0.55), pink); mane.position.set(0, 1.42, 0.25);
       const horn = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.52, 8), mBasic(0xfacc15)); horn.position.set(0, 1.78, 0.68); horn.rotation.x = 0.3;
       g.add(body, head, mane, horn);
-    } else if (id === 'alien') {
-      // 👾 Space Alien Pet
-      const green = matStd(0x84cc16, { emissive: 0x365314, emissiveIntensity: 0.35 });
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), green); body.position.y = 0.85;
-      for (let i = -1; i <= 1; i++) {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mBasic(0x111111));
-        eye.position.set(i * 0.2, 1.0 + (i === 0 ? 0.1 : 0), 0.48);
-        g.add(eye);
-      }
-      const a1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.4, 6), green); a1.position.set(-0.22, 1.5, 0); a1.rotation.z = 0.3;
-      const a2 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.4, 6), green); a2.position.set(0.22, 1.5, 0); a2.rotation.z = -0.3;
-      g.add(body, a1, a2);
+    } else if (id === 'ghost') {
+      // 👻 Phantom Ghost (Epic)
+      const gh = new THREE.MeshStandardMaterial({ color: 0xe9d5ff, emissive: 0xa855f7, emissiveIntensity: 0.45, transparent: true, opacity: 0.9 });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.52, 10, 10), gh); head.position.y = 1.15;
+      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 0.75, 10), gh); skirt.position.y = 0.75;
+      const el = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), mBasic(0x111111)); el.position.set(-0.18, 1.22, 0.46);
+      const er = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), mBasic(0x111111)); er.position.set(0.18, 1.22, 0.46);
+      g.add(head, skirt, el, er);
+    } else if (id === 'dragon') {
+      // 🐉 Flame Dragon (Legendary)
+      const red = matStd(0xea580c, { emissive: 0x7c2d12, emissiveIntensity: 0.35 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 1.0), red); body.position.y = 0.75;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.62), red); head.position.set(0, 1.25, 0.55);
+      const wl = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.5), mBasic(0xfacc15)); wl.position.set(-0.68, 1.0, -0.05); wl.rotation.z = 0.35;
+      const wr = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.5), mBasic(0xfacc15)); wr.position.set(0.68, 1.0, -0.05); wr.rotation.z = -0.35;
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 6), mBasic(0xfde047)); flame.rotation.x = Math.PI / 2; flame.position.set(0, 1.18, 1.05);
+      g.add(body, head, wl, wr, flame);
+    } else if (id === 'cat') {
+      // 🐱 Golden Lucky Cat (Legendary)
+      const gold = matStd(0xfbbf24, { metalness: 0.75, roughness: 0.22 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.68, 0.75), gold); body.position.y = 0.65;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.58), gold); head.position.set(0, 1.25, 0.15);
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), gold); earL.position.set(-0.22, 1.65, 0.15);
+      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), gold); earR.position.set(0.22, 1.65, 0.15);
+      const paw = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.48, 0.2), gold); paw.position.set(0.4, 1.05, 0.28); paw.rotation.z = -0.25;
+      g.add(body, head, earL, earR, paw);
     } else if (id === 'chest') {
-      // 💎 Treasure Chest
+      // 💎 Treasure Mimic (Legendary)
       const wood = matLambert(0x92400e);
       const gold = matStd(0xfacc15, { metalness: 0.85, roughness: 0.2 });
       const boxM = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.65, 0.72), wood); boxM.position.y = 0.55;
@@ -2689,48 +3005,142 @@
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), mBasic(0x38bdf8)); gem.position.y = 1.25;
       g.add(boxM, trim, pile, gem);
     } else if (id === 'ufo') {
-      // 🛸 Mini UFO
+      // 🛸 Galactic UFO (Mythic)
       const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.92, 0.28, 14), matStd(0x94a3b8, { metalness: 0.8 })); saucer.position.y = 1.0;
       const dome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), mBasic(0x22d3ee)); dome.position.y = 1.18;
-      const beam = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.9, 10), new THREE.MeshBasicMaterial({ color: 0x84cc16, transparent: true, opacity: 0.35 })); beam.position.y = 0.45;
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.9, 10), new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.38 })); beam.position.y = 0.45;
       g.add(saucer, dome, beam);
-    } else if (id === 'ghost') {
-      // 👻 Cute Ghost
-      const gh = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xcbd5e1, emissiveIntensity: 0.35, transparent: true, opacity: 0.9 });
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.52, 10, 10), gh); head.position.y = 1.15;
-      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 0.75, 10), gh); skirt.position.y = 0.75;
-      const el = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), mBasic(0x111111)); el.position.set(-0.18, 1.22, 0.46);
-      const er = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), mBasic(0x111111)); er.position.set(0.18, 1.22, 0.46);
-      g.add(head, skirt, el, er);
-    } else if (id === 'cat') {
-      // 🐱 Golden Lucky Cat
-      const gold = matStd(0xfbbf24, { metalness: 0.75, roughness: 0.22 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.68, 0.75), gold); body.position.y = 0.65;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.58), gold); head.position.set(0, 1.25, 0.15);
-      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), gold); earL.position.set(-0.22, 1.65, 0.15);
-      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), gold); earR.position.set(0.22, 1.65, 0.15);
-      const paw = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.48, 0.2), gold); paw.position.set(0.4, 1.05, 0.28); paw.rotation.z = -0.25;
-      g.add(body, head, earL, earR, paw);
+    } else if (id === 'griffin') {
+      // 🦅 Inferno Griffin (Mythic)
+      const crim = matStd(0xe11d48, { emissive: 0x881337, emissiveIntensity: 0.45 });
+      const gold = matStd(0xfacc15, { metalness: 0.75, roughness: 0.2 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.68, 1.05), crim); body.position.y = 0.78;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.52, 0.56), gold); head.position.set(0, 1.35, 0.48);
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 5), mBasic(0xfef08a)); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.3, 0.9);
+      const wl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.55), mBasic(0xfb7185)); wl.position.set(-0.82, 1.12, 0); wl.rotation.z = 0.42;
+      const wr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.55), mBasic(0xfb7185)); wr.position.set(0.82, 1.12, 0); wr.rotation.z = -0.42;
+      g.add(body, head, beak, wl, wr);
     } else if (id === 'slime') {
-      // 🌟 Star Slime
-      const sl = matStd(0xa855f7, { emissive: 0x7e22ce, emissiveIntensity: 0.45, transparent: true, opacity: 0.88 });
-      const blob = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), sl); blob.scale.set(1.15, 0.82, 1.15); blob.position.y = 0.65;
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mBasic(0xfde047)); star.position.y = 1.45;
+      // 🌟 Nebula Slime King (Mythic)
+      const sl = matStd(0xec4899, { emissive: 0x9d174d, emissiveIntensity: 0.5, transparent: true, opacity: 0.9 });
+      const blob = new THREE.Mesh(new THREE.SphereGeometry(0.64, 12, 10), sl); blob.scale.set(1.15, 0.82, 1.15); blob.position.y = 0.65;
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), mBasic(0xfde047)); star.position.y = 1.48;
       const el = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mBasic(0xffffff)); el.position.set(-0.2, 0.78, 0.58);
       const er = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), mBasic(0xffffff)); er.position.set(0.2, 0.78, 0.58);
       g.add(blob, star, el, er);
-    } else {
-      // 👑 Floating Crown Relic
-      const gold = matStd(0xfacc15, { metalness: 0.9, roughness: 0.15, emissive: 0xb45309, emissiveIntensity: 0.4 });
+    } else if (id === 'alien') {
+      // 👾 Glitch Alien (Secret)
+      const green = matStd(0x10b981, { emissive: 0x059669, emissiveIntensity: 0.6 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), green); body.position.y = 0.88;
+      for (let i = -1; i <= 1; i++) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mBasic(0x111111));
+        eye.position.set(i * 0.2, 1.02 + (i === 0 ? 0.1 : 0), 0.48);
+        g.add(eye);
+      }
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2;
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), mBasic(0x34d399));
+        cube.position.set(Math.cos(a) * 0.85, 1.0 + (k % 2) * 0.35, Math.sin(a) * 0.85);
+        g.add(cube);
+      }
+      g.add(body);
+    } else if (id === 'ninja') {
+      // 🥷 Shadow Ninja (Secret)
+      const dark = matStd(0x09090b, { roughness: 0.4 });
+      const neon = mBasic(0x10b981);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.52), dark); body.position.y = 0.72;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.56, 0.56), dark); head.position.y = 1.42;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.6), neon); band.position.y = 1.54;
+      const eyes = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.08), mBasic(0x6ee7b7)); eyes.position.set(0, 1.4, 0.28);
+      const sword = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.35, 0.12), neon); sword.position.set(0.42, 1.15, -0.32); sword.rotation.z = -0.5;
+      g.add(body, head, band, eyes, sword);
+    } else if (id === 'golem') {
+      // 🔮 Secret Core Golem (Secret)
+      const obs = matStd(0x1e293b, { metalness: 0.7, roughness: 0.25 });
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.56, 0), matStd(0x10b981, { emissive: 0x059669, emissiveIntensity: 0.8 }));
+      core.position.y = 1.05;
+      const shL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.36), obs); shL.position.set(-0.72, 1.15, 0);
+      const shR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.36), obs); shR.position.set(0.72, 1.15, 0);
+      const baseRock = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.55, 6), obs); baseRock.rotation.x = Math.PI; baseRock.position.y = 0.42;
+      g.add(core, shL, shR, baseRock);
+    } else if (id === 'chrono_phoenix') {
+      // ⏳ Chrono Phoenix (Eternal)
+      const cy = matStd(0x06b6d4, { emissive: 0x0891b2, emissiveIntensity: 0.75 });
+      const gd = mBasic(0xfacc15);
+      const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), cy); body.position.y = 1.05;
+      const wl = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.1, 0.48), gd); wl.position.set(-0.82, 1.2, 0); wl.rotation.z = 0.45;
+      const wr = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.1, 0.48), gd); wr.position.set(0.82, 1.2, 0); wr.rotation.z = -0.45;
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 6, 20), mBasic(0x22d3ee)); ring1.position.y = 1.05;
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 6, 20), gd); ring2.rotation.y = Math.PI / 2; ring2.position.y = 1.05;
+      g.add(body, wl, wr, ring1, ring2);
+    } else if (id === 'infinity_serpent') {
+      // 🌀 Infinity Serpent (Eternal)
+      const cy = matStd(0x0ea5e9, { emissive: 0x06b6d4, emissiveIntensity: 0.7 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.24 - i * 0.015, 8, 8), cy);
+        seg.position.set(Math.cos(a) * 0.55, 0.55 + i * 0.2, Math.sin(a) * 0.55);
+        g.add(seg);
+      }
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.36, 0.56), mBasic(0x67e8f9)); head.position.set(0, 1.75, 0.35);
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.06, 6, 18), mBasic(0xfacc15)); halo.rotation.x = Math.PI / 2; halo.position.y = 2.08;
+      g.add(head, halo);
+    } else if (id === 'crown') {
+      // 👑 Eternal Crown Relic (Eternal)
+      const gold = matStd(0x22d3ee, { metalness: 0.85, roughness: 0.15, emissive: 0x0891b2, emissiveIntensity: 0.6 });
       const band = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 0.42, 10), gold); band.position.y = 0.95;
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2;
-        const p = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 6), gold);
-        p.position.set(Math.cos(a) * 0.48, 1.32, Math.sin(a) * 0.48);
+        const p = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 6), mBasic(0xfacc15));
+        p.position.set(Math.cos(a) * 0.48, 1.35, Math.sin(a) * 0.48);
         g.add(p);
       }
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), mBasic(0x34d399)); gem.position.y = 1.45;
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), mBasic(0xffffff)); gem.position.y = 1.5;
       g.add(band, gem);
+    } else if (id === 'seraph') {
+      // 👼 Seraphim Spirit (Divine)
+      const wh = matStd(0xffffff, { emissive: 0xfef08a, emissiveIntensity: 0.75 });
+      const gd = mBasic(0xfde047);
+      const body = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.15, 10), wh); body.position.y = 0.88;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 10), wh); head.position.y = 1.65;
+      for (let side of [-1, 1]) {
+        const w1 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.12, 0.42), gd); w1.position.set(side * 0.78, 1.35, -0.1); w1.rotation.z = side * -0.42;
+        const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.36), wh); w2.position.set(side * 0.68, 0.98, -0.15); w2.rotation.z = side * -0.15;
+        g.add(w1, w2);
+      }
+      const h1 = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 20), gd); h1.rotation.x = Math.PI / 2; h1.position.y = 2.15;
+      g.add(body, head, h1);
+    } else if (id === 'solar_dragon') {
+      // ☀️ Solar God Dragon (Divine)
+      const sun = matStd(0xfef08a, { emissive: 0xf59e0b, emissiveIntensity: 0.85, metalness: 0.6, roughness: 0.2 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 1.1), sun); body.position.y = 0.88;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.54, 0.66), mBasic(0xffffff)); head.position.set(0, 1.42, 0.58);
+      for (let side of [-1, 1]) {
+        const w1 = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.1, 0.52), mBasic(0xfde047)); w1.position.set(side * 0.9, 1.25, 0); w1.rotation.z = side * -0.45;
+        const w2 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.4), mBasic(0xffffff)); w2.position.set(side * 0.75, 0.88, -0.15); w2.rotation.z = side * -0.2;
+        g.add(w1, w2);
+      }
+      const corona = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.08, 8, 22), mBasic(0xfef08a)); corona.position.set(0, 1.15, -0.15);
+      g.add(body, head, corona);
+    } else {
+      // ✨ Divine Star Deity (Divine)
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.58, 0), mBasic(0xffffff)); core.position.y = 1.25;
+      const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.07, 8, 24), mBasic(0xfde047)); r1.rotation.x = Math.PI / 3; r1.position.y = 1.25;
+      const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.07, 8, 24), mBasic(0xfef08a)); r2.rotation.y = Math.PI / 3; r2.position.y = 1.25;
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.5, 2.2, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.35 }));
+      beam.position.y = 1.1;
+      g.add(core, r1, r2, beam);
+    }
+
+    // Glowing rarity base halo underneath Legendary / Mythic / Secret / Eternal / Divine hatches!
+    if (['legendary', 'mythic', 'secret', 'eternal', 'divine'].includes(rar.id)) {
+      const rarRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.78, 0.07, 6, 20),
+        new THREE.MeshBasicMaterial({ color: rar.hex, transparent: true, opacity: 0.9 })
+      );
+      rarRing.rotation.x = Math.PI / 2;
+      rarRing.position.y = 0.2;
+      g.add(rarRing);
     }
     return g;
   }
@@ -3657,32 +4067,71 @@
   }
 
   // =========================================================================
-  // 7. BUILD HOME BASE (ANIMAL PLACE) + 16 PEDESTALS + SHOP
+  // 7. BUILD FARM BASE (ANIMAL & MONSTER FARM) + 16 FARM PENS + SHOPS
   // =========================================================================
   const baseGroup = new THREE.Group();
   scene.add(baseGroup);
 
-  // Base Floor (Classic Roblox Studded Grass Baseplate! Z: 0 to +52, X: -28 to +28)
+  // Farm Pasture Floor (Lush Roblox Studded Grass! Z: 0 to +52, X: -28 to +28)
   const baseFloor = new THREE.Mesh(
     new THREE.BoxGeometry(BASE_HALF_WIDTH * 2, 1, BASE_DEPTH),
-    matRobloxStud(0x4ade80, 18, 17)
+    matRobloxStud(0x59c846, 18, 17)
   );
   baseFloor.position.set(0, -0.5, BASE_DEPTH / 2);
   baseFloor.receiveShadow = true;
   baseGroup.add(baseFloor);
 
-  // Central Roblox Studded Stone Walkway leading straight to the biome road!
+  // Surrounding rolling green meadow backdrop outside the back farm fence (for Barn, Silo & Windmill)
+  const backMeadow = new THREE.Mesh(
+    new THREE.BoxGeometry(BASE_HALF_WIDTH * 2 + 28, 1, 26),
+    matRobloxStud(0x4ade80, 22, 8)
+  );
+  backMeadow.position.set(0, -0.55, BASE_DEPTH + 13);
+  backMeadow.receiveShadow = true;
+  baseGroup.add(backMeadow);
+
+  // Central Packed Farm Dirt Path leading straight from the Red Barn to the Biome Road!
   const walkway = new THREE.Mesh(
-    new THREE.BoxGeometry(10, 0.08, BASE_DEPTH - 2),
-    matRobloxStud(0xd1d5db, 3, 16)
+    new THREE.BoxGeometry(10, 0.08, BASE_DEPTH - 1.5),
+    matRobloxStud(0xb87d4b, 3, 16)
   );
   walkway.position.set(0, 0.04, BASE_DEPTH / 2);
   walkway.receiveShadow = true;
   baseGroup.add(walkway);
 
-  // Base Perimeter Fences
-  const fenceMat = matRobloxStud(0x92400e, 10, 1);
-  const postMat = matLambert(0x78350f);
+  // Rustic wooden curb logs & warm farm lantern posts lining the dirt path
+  const farmWoodMat = matLambert(0x854d0e);
+  const darkWoodMat = matLambert(0x78350f);
+  const ranchWhiteMat = matLambert(0xf8fafc);
+  const hayMat = matRobloxStud(0xeab308, 2, 2);
+  const barnRedMat = matRobloxStud(0xb91c1c, 6, 4);
+
+  [-5.15, 5.15].forEach(lx => {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.22, BASE_DEPTH - 2), darkWoodMat);
+    curb.position.set(lx, 0.11, BASE_DEPTH / 2);
+    curb.receiveShadow = true;
+    baseGroup.add(curb);
+  });
+  [10, 22, 34, 46].forEach(lz => {
+    [-5.65, 5.65].forEach(lx => {
+      const lp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.7, 0.28), darkWoodMat);
+      lp.position.set(lx, 1.35, lz);
+      lp.castShadow = true;
+      const lantern = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.45, 0.45),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      lantern.position.set(lx, 2.85, lz);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.3, 4), darkWoodMat);
+      cap.position.set(lx, 3.2, lz);
+      cap.rotation.y = Math.PI / 4;
+      baseGroup.add(lp, lantern, cap);
+    });
+  });
+
+  // Classic White Post-and-Rail Ranch Perimeter Fences!
+  const fenceMat = ranchWhiteMat;
+  const postMat = darkWoodMat;
   function addWall(x, z, w, h, d, mat) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, h / 2, z);
@@ -3690,42 +4139,193 @@
     m.receiveShadow = true;
     baseGroup.add(m);
   }
-  addWall(-BASE_HALF_WIDTH, BASE_DEPTH / 2, 1.2, 2.4, BASE_DEPTH, fenceMat);
-  addWall(BASE_HALF_WIDTH, BASE_DEPTH / 2, 1.2, 2.4, BASE_DEPTH, fenceMat);
-  addWall(0, BASE_DEPTH, BASE_HALF_WIDTH * 2 + 1.2, 2.4, 1.2, fenceMat);
+  function addRanchFenceLine(x1, z1, x2, z2) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    const angle = Math.atan2(dx, dz);
+    const fg = new THREE.Group();
+    fg.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+    fg.rotation.y = angle;
+    [0.75, 1.65].forEach(ry => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, len), ranchWhiteMat);
+      rail.position.y = ry;
+      rail.castShadow = true;
+      fg.add(rail);
+    });
+    const postCount = Math.max(2, Math.round(len / 4.2));
+    for (let i = 0; i <= postCount; i++) {
+      const pz = -len / 2 + (i / postCount) * len;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.3, 0.4), ranchWhiteMat);
+      post.position.set(0, 1.15, pz);
+      post.castShadow = true;
+      fg.add(post);
+    }
+    baseGroup.add(fg);
+  }
+  addRanchFenceLine(-BASE_HALF_WIDTH, 0, -BASE_HALF_WIDTH, BASE_DEPTH);
+  addRanchFenceLine(BASE_HALF_WIDTH, 0, BASE_HALF_WIDTH, BASE_DEPTH);
+  addRanchFenceLine(-BASE_HALF_WIDTH, BASE_DEPTH, BASE_HALF_WIDTH, BASE_DEPTH);
+  addRanchFenceLine(-BASE_HALF_WIDTH, 0, -11.5, 0);
+  addRanchFenceLine(11.5, 0, BASE_HALF_WIDTH, 0);
 
-  // Safe Zone Archway Gate at Z = 0
-  const gatePillarMat = matStd(0x10b981, { emissive: 0x059669, emissiveIntensity: 0.25 });
+  // Safe Zone Farm Archway Gate at Z = 0
+  const gatePillarMat = matStd(0x92400e, { roughness: 0.7 });
   addWall(-11, 0, 2.2, 10, 2.2, gatePillarMat);
   addWall(11, 0, 2.2, 10, 2.2, gatePillarMat);
-  // Side connecting walls from gate to base edge
-  addWall(-20, 0, 16, 2.4, 1.2, fenceMat);
-  addWall(20, 0, 16, 2.4, 1.2, fenceMat);
+  const gateCrossBeam = new THREE.Mesh(new THREE.BoxGeometry(24.5, 1.2, 1.4), darkWoodMat);
+  gateCrossBeam.position.set(0, 8.6, 0);
+  baseGroup.add(gateCrossBeam);
 
-  const safeSignTex = createSignTexture('SAFE ZONE — MY ANIMAL BASE', '25 BIOMES STRAIGHT AHEAD ⬆', '#064e3b', '#34d399');
+  const safeSignTex = createSignTexture('🌾 SAFE ZONE — MY FARM BASE', '25 BIOMES STRAIGHT AHEAD ⬆', '#7c2d12', '#fde047');
   const safeBanner = new THREE.Mesh(
     new THREE.BoxGeometry(24, 4.2, 0.7),
     new THREE.MeshBasicMaterial({ map: safeSignTex })
   );
-  safeBanner.position.set(0, 10.6, 0);
+  safeBanner.position.set(0, 11.1, 0);
   baseGroup.add(safeBanner);
 
   // Glowing translucent green Safe Zone barrier curtain
   const safeCurtain = new THREE.Mesh(
-    new THREE.PlaneGeometry(20, 8.6),
-    new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+    new THREE.PlaneGeometry(20, 8.2),
+    new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.2, side: THREE.DoubleSide })
   );
-  safeCurtain.position.set(0, 4.3, 0);
+  safeCurtain.position.set(0, 4.1, 0);
   baseGroup.add(safeCurtain);
 
-  // Upgrade Shop Booth in Base (X = -21, Z = 7)
-  const shopPos = new THREE.Vector3(-21, 0, 7);
+  // =========================================================================
+  // ICONIC RED FARM BARN, GRAIN SILO, SPINNING WINDMILL & HAY BALES!
+  // =========================================================================
+  // 1. Classic Red Farm Barn behind the back fence (X = 0, Z = 60)
+  const barnGroup = new THREE.Group();
+  barnGroup.position.set(0, 0, BASE_DEPTH + 8);
+  const barnBody = new THREE.Mesh(new THREE.BoxGeometry(19, 10.5, 13), barnRedMat);
+  barnBody.position.y = 5.25;
+  barnBody.castShadow = true;
+  barnBody.receiveShadow = true;
+  barnGroup.add(barnBody);
+
+  // Pitched dark-timber Barn Roof
+  const roofL = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.85, 14.4), darkWoodMat);
+  roofL.position.set(-5.0, 13.0, 0);
+  roofL.rotation.z = 0.46;
+  const roofR = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.85, 14.4), darkWoodMat);
+  roofR.position.set(5.0, 13.0, 0);
+  roofR.rotation.z = -0.46;
+  const gable = new THREE.Mesh(new THREE.ConeGeometry(9.6, 5.2, 4), barnRedMat);
+  gable.position.set(0, 12.9, 0);
+  gable.rotation.y = Math.PI / 4;
+  gable.scale.set(1.36, 1, 0.92);
+  barnGroup.add(roofL, roofR, gable);
+
+  // White cross-braced double Barn Doors facing the Farm (-Z)
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(7.6, 6.4, 0.45), ranchWhiteMat);
+  doorFrame.position.set(0, 3.2, -6.52);
+  const doorInner = new THREE.Mesh(new THREE.BoxGeometry(6.8, 5.8, 0.5), barnRedMat);
+  doorInner.position.set(0, 3.15, -6.54);
+  const doorSplit = new THREE.Mesh(new THREE.BoxGeometry(0.32, 5.8, 0.58), ranchWhiteMat);
+  doorSplit.position.set(0, 3.15, -6.56);
+  [-1.7, 1.7].forEach(dx => {
+    const x1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 6.2, 0.56), ranchWhiteMat);
+    x1.position.set(dx, 3.15, -6.55); x1.rotation.z = 0.52;
+    const x2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 6.2, 0.56), ranchWhiteMat);
+    x2.position.set(dx, 3.15, -6.55); x2.rotation.z = -0.52;
+    barnGroup.add(x1, x2);
+  });
+  // Hayloft window + golden hay peeking out
+  const loftFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 0.45), ranchWhiteMat);
+  loftFrame.position.set(0, 8.5, -6.52);
+  const loftDark = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.0, 0.5), matLambert(0x27150a));
+  loftDark.position.set(0, 8.5, -6.55);
+  const loftHay = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.0, 1.2), hayMat);
+  loftHay.position.set(0, 7.9, -6.75);
+  const barnSign = new THREE.Mesh(
+    new THREE.BoxGeometry(11.5, 2.3, 0.35),
+    new THREE.MeshBasicMaterial({ map: createSignTexture('🌾 MONSTER FARM BARN', 'HATCH & COLLECT ALL RARITIES!', '#7f1d1d', '#fde047') })
+  );
+  barnSign.position.set(0, 11.2, -6.8);
+  barnGroup.add(doorFrame, doorInner, doorSplit, loftFrame, loftDark, loftHay, barnSign);
+  baseGroup.add(barnGroup);
+
+  // 2. Tall Farm Grain Silo (X = -15.5, Z = 59.5)
+  const siloGroup = new THREE.Group();
+  siloGroup.position.set(-15.5, 0, BASE_DEPTH + 7.5);
+  const siloTower = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 15, 16), matStd(0xe2e8f0, { roughness: 0.45, metalness: 0.3 }));
+  siloTower.position.y = 7.5;
+  siloTower.castShadow = true;
+  const siloDome = new THREE.Mesh(new THREE.SphereGeometry(3.45, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), matStd(0xb91c1c, { roughness: 0.35 }));
+  siloDome.position.y = 15;
+  siloGroup.add(siloTower, siloDome);
+  [3, 7, 11, 14.5].forEach(by => {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(3.58, 3.58, 0.28, 16), matStd(0x64748b, { metalness: 0.6 }));
+    band.position.y = by;
+    siloGroup.add(band);
+  });
+  baseGroup.add(siloGroup);
+
+  // 3. Spinning Farm Windmill (X = 16.5, Z = 59.5)
+  const windmillGroup = new THREE.Group();
+  windmillGroup.position.set(16.5, 0, BASE_DEPTH + 7.5);
+  const wmTower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 3.0, 15.5, 8), farmWoodMat);
+  wmTower.position.y = 7.75;
+  wmTower.castShadow = true;
+  const wmCap = new THREE.Mesh(new THREE.ConeGeometry(2.0, 2.8, 8), barnRedMat);
+  wmCap.position.y = 16.8;
+  const farmWindmillBlades = new THREE.Group();
+  farmWindmillBlades.position.set(0, 14.0, -1.9);
+  const wmHub = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.0, 10), darkWoodMat);
+  wmHub.rotation.x = Math.PI / 2;
+  farmWindmillBlades.add(wmHub);
+  for (let i = 0; i < 4; i++) {
+    const arm = new THREE.Group();
+    arm.rotation.z = (i * Math.PI) / 2;
+    const spar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 6.2, 0.22), darkWoodMat);
+    spar.position.y = 3.1;
+    const sail = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.8, 0.08), matLambert(0xfef3c7));
+    sail.position.set(0.82, 3.5, 0.05);
+    arm.add(spar, sail);
+    farmWindmillBlades.add(arm);
+  }
+  windmillGroup.add(wmTower, wmCap, farmWindmillBlades);
+  baseGroup.add(windmillGroup);
+
+  // Helper: Stacked Hay Bales & Pumpkin Crop Patch around Farm corners!
+  function addHayStack(x, z) {
+    const hg = new THREE.Group();
+    hg.position.set(x, 0, z);
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 1.5), hayMat); b1.position.set(-0.9, 0.65, 0); b1.castShadow = true;
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 1.5), hayMat); b2.position.set(1.2, 0.65, 0.2); b2.rotation.y = 0.2; b2.castShadow = true;
+    const b3 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 1.5), hayMat); b3.position.set(0.15, 1.95, 0.1); b3.rotation.y = -0.15; b3.castShadow = true;
+    hg.add(b1, b2, b3);
+    baseGroup.add(hg);
+  }
+  addHayStack(-24.5, 49.5);
+  addHayStack(24.5, 49.5);
+  addHayStack(-24.5, 2.2);
+  addHayStack(24.5, 2.2);
+
+  // Cute Farm Pumpkin & Wheat Patch near back corners
+  [[-15.5, 49.5], [15.5, 49.5]].forEach(([px, pz]) => {
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.18, 2.6), matLambert(0x5c3a21));
+    soil.position.set(px, 0.09, pz);
+    baseGroup.add(soil);
+    for (let k = -2; k <= 2; k++) {
+      const pump = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), matLambert(0xf97316));
+      pump.scale.set(1.15, 0.85, 1.15);
+      pump.position.set(px + k * 1.1, 0.42, pz + (k % 2 === 0 ? -0.45 : 0.45));
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.28, 6), matLambert(0x16a34a));
+      stem.position.set(pump.position.x, 0.82, pump.position.z);
+      baseGroup.add(pump, stem);
+    }
+  });
+
+  // Upgrade Shop Booth in Farm Base (X = -21, Z = 6.8)
+  const shopPos = new THREE.Vector3(-21, 0, 6.8);
   const shopGroup = new THREE.Group();
   shopGroup.position.copy(shopPos);
-  const shopCounter = new THREE.Mesh(new THREE.BoxGeometry(6, 2.0, 3.6), matStd(0xd97706));
+  const shopCounter = new THREE.Mesh(new THREE.BoxGeometry(6, 2.0, 3.6), matStd(0xb45309));
   shopCounter.position.y = 1.0;
   shopGroup.add(shopCounter);
-  const shopRoof = new THREE.Mesh(new THREE.BoxGeometry(7, 0.7, 4.6), matStd(0xf59e0b));
+  const shopRoof = new THREE.Mesh(new THREE.BoxGeometry(7, 0.7, 4.6), barnRedMat);
   shopRoof.position.y = 5.2;
   shopGroup.add(shopRoof);
   [-2.8, 2.8].forEach(px => {
@@ -3735,14 +4335,48 @@
   });
   const shopSign = new THREE.Mesh(
     new THREE.BoxGeometry(6.4, 1.8, 0.3),
-    new THREE.MeshBasicMaterial({ map: createSignTexture('UPGRADE SHOP', 'Press [E] or [B]!', '#78350f', '#fde047') })
+    new THREE.MeshBasicMaterial({ map: createSignTexture('🛒 UPGRADE SHOP', 'Press [E] or [B]!', '#78350f', '#fde047') })
   );
   shopSign.position.set(0, 6.4, 0);
   shopGroup.add(shopSign);
   baseGroup.add(shopGroup);
 
   // =========================================================================
-  // SPEED TREADMILL IN HOME BASE (X = +18, Z = +7)
+  // TRAIL SHOP BOOTH IN FARM BASE (X = -11, Z = 6.8)
+  // =========================================================================
+  const trailShopPos = new THREE.Vector3(-11, 0, 6.8);
+  const trailShopGroup = new THREE.Group();
+  trailShopGroup.position.copy(trailShopPos);
+  const tsCounter = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.0, 3.4), matStd(0x4c1d95, { roughness: 0.4 }));
+  tsCounter.position.y = 1.0;
+  trailShopGroup.add(tsCounter);
+  const tsRoof = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.7, 4.4), matStd(0xec4899, { emissive: 0x9d174d, emissiveIntensity: 0.35 }));
+  tsRoof.position.y = 5.2;
+  trailShopGroup.add(tsRoof);
+  [-2.6, 2.6].forEach(px => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 5, 0.38), matStd(0x38bdf8, { emissive: 0x0284c7, emissiveIntensity: 0.3 }));
+    p.position.set(px, 2.5, 1.5);
+    trailShopGroup.add(p);
+  });
+  // Floating glowing Trail Shop showcase crystal & rings!
+  const trailShopShowcase = new THREE.Group();
+  trailShopShowcase.position.set(0, 3.3, 0);
+  const tsOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+  const tsRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 20), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  const tsRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 20), new THREE.MeshBasicMaterial({ color: 0xec4899 }));
+  tsRing2.rotation.x = Math.PI / 2;
+  trailShopShowcase.add(tsOrb, tsRing1, tsRing2);
+  trailShopGroup.add(trailShopShowcase);
+  const tsSign = new THREE.Mesh(
+    new THREE.BoxGeometry(6.4, 1.8, 0.3),
+    new THREE.MeshBasicMaterial({ map: createSignTexture('✨ TRAIL SHOP', 'Press [E] or [T]!', '#581c87', '#f472b6') })
+  );
+  tsSign.position.set(0, 6.4, 0);
+  trailShopGroup.add(tsSign);
+  baseGroup.add(trailShopGroup);
+
+  // =========================================================================
+  // SPEED TREADMILL IN FARM BASE (X = +18, Z = +7)
   // =========================================================================
   const treadmillPos = new THREE.Vector3(18, 0, 7);
   const treadmillGroup = new THREE.Group();
@@ -3806,20 +4440,20 @@
   treadmillGroup.add(tmSign);
   baseGroup.add(treadmillGroup);
 
-  // Cozy trees around Base corners
+  // Cozy orchard trees framing the Farm Base outside the ranch fences
   function addBaseTree(x, z) {
     const tg = new THREE.Group();
     tg.position.set(x, 0, z);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 3.4, 8), postMat);
-    trunk.position.y = 1.7;
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.2, 8), matLambert(0x16a34a));
-    crown.position.y = 4.6;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 3.6, 8), postMat);
+    trunk.position.y = 1.8;
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(2.4, 4.4, 8), matLambert(0x16a34a));
+    crown.position.y = 4.8;
     tg.add(trunk, crown);
     baseGroup.add(tg);
   }
-  [[-25, 48], [25, 48], [-25, 2], [25, 2], [25, 11]].forEach(([x, z]) => addBaseTree(x, z));
+  [[-31, 48], [31, 48], [-31, 24], [31, 24], [-31, 4], [31, 4], [-25, 62], [25, 62]].forEach(([x, z]) => addBaseTree(x, z));
 
-  // 16 Animal Pedestals (where you put your stolen animals!)
+  // 16 FENCED ANIMAL FARM PENS (where you hatch & raise your animals and monsters!)
   const pedestalObjects = [];
   const pedestalCoords = [];
   const pRows = [14, 24, 34, 44];
@@ -3834,24 +4468,64 @@
     const pg = new THREE.Group();
     pg.position.set(pos.x, 0, pos.z);
 
-    // Stone pedestal base + glowing rim
-    const pad = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 3.6, 0.55, 16),
-      matStd(0x334155, { roughness: 0.5 })
+    // Rustic Wooden Farm Pen Floor + Golden Straw/Hay Bedding!
+    const timberBase = new THREE.Mesh(
+      new THREE.BoxGeometry(7.0, 0.32, 7.0),
+      farmWoodMat
     );
-    pad.position.y = 0.275;
-    pad.receiveShadow = true;
-    pg.add(pad);
+    timberBase.position.y = 0.16;
+    timberBase.receiveShadow = true;
+    pg.add(timberBase);
 
+    const strawPad = new THREE.Mesh(
+      new THREE.BoxGeometry(6.1, 0.38, 6.1),
+      hayMat
+    );
+    strawPad.position.y = 0.21;
+    strawPad.receiveShadow = true;
+    pg.add(strawPad);
+
+    // 3-sided Wooden Ranch Pen Fence (open toward the central dirt road!)
+    const openSideX = pos.x < 0 ? 3.35 : -3.35; // side facing center walkway is open
+    const backSideX = -openSideX;
+    // Corner posts
+    [[-3.35, -3.35], [-3.35, 3.35], [3.35, -3.35], [3.35, 3.35]].forEach(([fx, fz]) => {
+      const fPost = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.55, 0.32), darkWoodMat);
+      fPost.position.set(fx, 0.78, fz);
+      fPost.castShadow = true;
+      pg.add(fPost);
+    });
+    // Back rail (parallel to Z) + North/South rails (parallel to X)
+    [0.62, 1.22].forEach(ry => {
+      const rBack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 6.7), farmWoodMat);
+      rBack.position.set(backSideX, ry, 0);
+      const rNorth = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.18, 0.18), farmWoodMat);
+      rNorth.position.set(0, ry, -3.35);
+      const rSouth = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.18, 0.18), farmWoodMat);
+      rSouth.position.set(0, ry, 3.35);
+      pg.add(rBack, rNorth, rSouth);
+    });
+
+    // Cute mini Hay Bale & Wooden Water Trough tucked in the pen's back corner!
+    const miniHay = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 0.85), hayMat);
+    miniHay.position.set(backSideX * 0.68, 0.72, -2.35);
+    miniHay.rotation.y = 0.25;
+    const trough = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 1.45), darkWoodMat);
+    trough.position.set(backSideX * 0.72, 0.62, 2.05);
+    const troughWater = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 1.25), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    troughWater.position.set(backSideX * 0.72, 0.88, 2.05);
+    pg.add(miniHay, trough, troughWater);
+
+    // Glowing Rarity Ring embedded on the Farm Pen straw!
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(3.25, 0.14, 8, 28),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      new THREE.TorusGeometry(2.75, 0.13, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0x4ade80 })
     );
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.56;
+    ring.position.y = 0.44;
     pg.add(ring);
 
-    const label = createFloatingLabelSprite(`Slot #${idx + 1}`, 'Put Animal Here [E]', '#38bdf8');
+    const label = createFloatingLabelSprite(`🌾 Farm Pen #${idx + 1}`, 'Put Animal Here [E]', '#4ade80');
     label.position.set(0, 4.3, 0);
     pg.add(label);
 
@@ -3889,39 +4563,43 @@
     }
 
     if (!entry) {
-      ped.ring.material.color.setHex(0x38bdf8);
-      ped.label = createFloatingLabelSprite(`Slot #${idx + 1}`, 'Put Animal Here [E]', '#38bdf8');
+      ped.ring.material.color.setHex(0x4ade80);
+      ped.label = createFloatingLabelSprite(`🌾 Farm Pen #${idx + 1}`, 'Put Animal Here [E]', '#4ade80');
       ped.label.position.set(0, 4.3, 0);
       ped.group.add(ped.label);
     } else {
       const b = BIOMES[entry.biomeIdx];
       const eggType = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
       const sp = SURPRISE_HATCHES[entry.surpriseIdx] || SURPRISE_HATCHES[0];
-      const accentColor = entry.eggTypeIdx > 0 ? eggType.color : b.uiColor;
+      const rar = getHatchRarity(sp);
+      const accentColor = rar.mult >= 4 ? rar.color : (entry.eggTypeIdx > 0 ? eggType.color : rar.color);
       ped.ring.material.color.set(accentColor);
       const mesh = createMonsterMesh(b.id);
       applyEggVariantToMesh(mesh, entry.eggTypeIdx);
       const fitScale = Math.min(1.05, 1.15 / Math.max(0.95, b.scale * 0.85));
       mesh.scale.setScalar(fitScale);
-      mesh.position.set(0, 0.58, 0);
-      // Face toward center walkway
+      mesh.position.set(0, 0.44, 0);
+      // Face toward center farm dirt path
       mesh.rotation.y = ped.pos.x < 0 ? Math.PI / 2 : -Math.PI / 2;
       initMonsterBaseY(mesh);
       ped.group.add(mesh);
       ped.animalMesh = mesh;
 
-      // Place the unique Surprise Thing hatched inside the egg right beside the monster!
+      // Place the hatched Rarity Creature/Relic right inside the Farm Pen beside the monster!
       const sMesh = createSurprisePetMesh(entry.surpriseIdx ?? 0);
-      sMesh.position.set(ped.pos.x < 0 ? 1.55 : -1.55, 0.65, 1.55);
+      sMesh.position.set(ped.pos.x < 0 ? 1.55 : -1.55, 0.55, 1.55);
       ped.group.add(sMesh);
       ped.surpriseMesh = sMesh;
 
       ped.auraMesh = addPedestalEggAura(ped.group, entry.eggTypeIdx);
 
-      const spMult = 1 + sp.bonus;
-      const earned = !Number.isFinite(b.income) ? Infinity : Math.round(b.income * eggType.mult * spMult * getIncomeMultiplier());
+      const earned = !Number.isFinite(b.income) ? Infinity : Math.round(b.income * eggType.mult * rar.mult * getIncomeMultiplier());
       const prefix = entry.eggTypeIdx > 0 ? `${eggType.emoji} ${eggType.name} ` : `${b.emoji} `;
-      ped.label = createFloatingLabelSprite(`${prefix}${b.monsterName} + ${sp.emoji}`, `${sp.name} • ${formatMoney(earned)}/s`, accentColor);
+      ped.label = createFloatingLabelSprite(
+        `${prefix}${b.monsterName} + ${sp.emoji} ${sp.name}`,
+        `${rar.emoji} ${rar.name.toUpperCase()} (${rar.mult}x) • ${formatMoney(earned)}/s`,
+        accentColor
+      );
       ped.label.position.set(0, 5.5, 0);
       ped.group.add(ped.label);
     }
@@ -4764,6 +5442,172 @@
   }
 
   // =========================================================================
+  // 10B. 3D PLAYER TRAIL RIBBON & GLOWING TRAIL PARTICLES!
+  // =========================================================================
+  const TRAIL_SEGMENTS = 26;
+  const trailHistory = [];
+  const trailRibbonPositions = new Float32Array(TRAIL_SEGMENTS * 2 * 3);
+  const trailRibbonColors = new Float32Array(TRAIL_SEGMENTS * 2 * 3);
+  const trailRibbonIndices = [];
+  for (let i = 0; i < TRAIL_SEGMENTS - 1; i++) {
+    const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+    trailRibbonIndices.push(a, b, c, b, d, c);
+  }
+  const trailRibbonGeo = new THREE.BufferGeometry();
+  trailRibbonGeo.setAttribute('position', new THREE.BufferAttribute(trailRibbonPositions, 3));
+  trailRibbonGeo.setAttribute('color', new THREE.BufferAttribute(trailRibbonColors, 3));
+  trailRibbonGeo.setIndex(trailRibbonIndices);
+  const trailRibbonMat = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false
+  });
+  const trailRibbonMesh = new THREE.Mesh(trailRibbonGeo, trailRibbonMat);
+  trailRibbonMesh.frustumCulled = false;
+  trailRibbonMesh.visible = false;
+  scene.add(trailRibbonMesh);
+
+  const trailParticles = [];
+  const trailPartGeo = new THREE.OctahedronGeometry(0.22, 0);
+  const _tc1 = new THREE.Color();
+  const _tc2 = new THREE.Color();
+  const _tLerp = new THREE.Color();
+  let trailSpawnAccum = 0;
+
+  function resetPlayerTrail() {
+    trailHistory.length = 0;
+    trailRibbonMesh.visible = false;
+  }
+
+  function updatePlayerTrail(dt, elapsed, moving, onBeltRunning) {
+    const tr = getEquippedTrailObj();
+
+    // Update existing trail motes
+    for (let i = trailParticles.length - 1; i >= 0; i--) {
+      const tp = trailParticles[i];
+      tp.life -= dt;
+      if (tp.life <= 0) {
+        scene.remove(tp.mesh);
+        tp.mesh.material.dispose();
+        trailParticles.splice(i, 1);
+      } else {
+        tp.mesh.position.addScaledVector(tp.vel, dt);
+        tp.mesh.rotation.x += 5 * dt;
+        tp.mesh.rotation.y += 6 * dt;
+        const s = Math.max(0.01, tp.life / tp.maxLife);
+        tp.mesh.scale.setScalar(s);
+        tp.mesh.material.opacity = s * 0.9;
+      }
+    }
+
+    if (!tr || tr.id === 'none') {
+      trailRibbonMesh.visible = false;
+      trailHistory.length = 0;
+      return;
+    }
+
+    // Anchor slightly behind player's torso!
+    const backX = -Math.sin(playerBody.rotation.y) * 0.55;
+    const backZ = -Math.cos(playerBody.rotation.y) * 0.55;
+    const curPt = new THREE.Vector3(player.pos.x + backX, player.pos.y + 1.45, player.pos.z + backZ);
+
+    if (trailHistory.length === 0) {
+      for (let i = 0; i < TRAIL_SEGMENTS; i++) trailHistory.push(curPt.clone());
+    } else if (onBeltRunning) {
+      // On treadmill, flow trail backward along +Z!
+      for (let i = TRAIL_SEGMENTS - 1; i > 0; i--) {
+        trailHistory[i].copy(trailHistory[i - 1]);
+        trailHistory[i].z += dt * 11;
+      }
+      trailHistory[0].copy(curPt);
+    } else {
+      const movedDist = trailHistory[0].distanceTo(curPt);
+      if (movedDist > 22) {
+        // Teleported — reset cleanly so no giant stretch across the map!
+        for (let i = 0; i < TRAIL_SEGMENTS; i++) trailHistory[i].copy(curPt);
+      } else if (movedDist > 0.08) {
+        trailHistory.pop();
+        trailHistory.unshift(curPt);
+      } else {
+        // Gently reel tail toward player when standing still
+        for (let i = TRAIL_SEGMENTS - 1; i > 0; i--) {
+          trailHistory[i].lerp(trailHistory[i - 1], Math.min(1, dt * 8));
+        }
+        trailHistory[0].copy(curPt);
+      }
+    }
+
+    // Build vertical glowing ribbon strip + vertex color gradient!
+    _tc1.setHex(tr.hex1);
+    _tc2.setHex(tr.hex2);
+    const posAttr = trailRibbonGeo.attributes.position;
+    const colAttr = trailRibbonGeo.attributes.color;
+    for (let i = 0; i < TRAIL_SEGMENTS; i++) {
+      const p = trailHistory[i];
+      const frac = i / (TRAIL_SEGMENTS - 1);
+      const halfH = (1 - frac) * (tr.id === 'divine' ? 0.92 : 0.72);
+      const wave = Math.sin(elapsed * 9 - i * 0.45) * 0.12 * frac;
+      const vi = i * 2;
+      posAttr.setXYZ(vi,     p.x, p.y + halfH + wave, p.z);
+      posAttr.setXYZ(vi + 1, p.x, p.y - halfH + wave, p.z);
+
+      if (tr.rainbow) {
+        if (tr.id === 'divine') {
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 6 - i * 0.35);
+          _tLerp.setRGB(1.0, 0.92 + 0.08 * pulse, 0.55 + 0.45 * pulse);
+        } else {
+          _tLerp.setHSL((elapsed * 0.65 + frac * 0.85) % 1, 0.95, 0.6);
+        }
+      } else {
+        _tLerp.copy(_tc1).lerp(_tc2, frac);
+      }
+      const fade = 1 - frac * 0.65;
+      colAttr.setXYZ(vi,     _tLerp.r * fade, _tLerp.g * fade, _tLerp.b * fade);
+      colAttr.setXYZ(vi + 1, _tLerp.r * fade, _tLerp.g * fade, _tLerp.b * fade);
+    }
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+    trailRibbonMesh.visible = !state.firstPerson;
+
+    // Spawn floating trail sparkles while running!
+    if (moving || onBeltRunning) {
+      trailSpawnAccum += dt;
+      const interval = tr.id === 'divine' || tr.id === 'eternal' ? 0.032 : 0.052;
+      if (trailSpawnAccum >= interval && trailParticles.length < 75) {
+        trailSpawnAccum = 0;
+        const pCol = new THREE.Color();
+        if (tr.rainbow && tr.id !== 'divine') {
+          pCol.setHSL((elapsed * 0.8 + Math.random() * 0.2) % 1, 0.95, 0.6);
+        } else {
+          pCol.setHex(Math.random() < 0.5 ? tr.hex1 : tr.hex2);
+        }
+        const m = new THREE.Mesh(
+          trailPartGeo,
+          new THREE.MeshBasicMaterial({ color: pCol, transparent: true, opacity: 0.9 })
+        );
+        m.position.set(
+          curPt.x + (Math.random() - 0.5) * 0.85,
+          curPt.y + (Math.random() - 0.5) * 1.0,
+          curPt.z + (Math.random() - 0.5) * 0.85
+        );
+        scene.add(m);
+        trailParticles.push({
+          mesh: m,
+          vel: new THREE.Vector3(
+            (Math.random() - 0.5) * 1.8,
+            0.8 + Math.random() * 2.0,
+            onBeltRunning ? 6.5 : (Math.random() - 0.5) * 1.8
+          ),
+          life: 0.55,
+          maxLife: 0.55
+        });
+      }
+    }
+  }
+
+  // =========================================================================
   // 11. INPUT HANDLING (WASD, Pointer Lock + Mouse Drag, Keyboard Shortcuts)
   // =========================================================================
   const keys = {};
@@ -4783,6 +5627,7 @@
     if (!state.started) return;
 
     if (code === 'KeyB') { toggleModal('shop'); return; }
+    if (code === 'KeyT') { toggleModal('trails'); return; }
     if (code === 'KeyI') { toggleModal('index'); return; }
     if (code === 'KeyU') { toggleModal('avatar'); return; }
     if (code === 'Escape') {
@@ -4954,22 +5799,25 @@
     const { biomeIdx: bIdx, eggTypeIdx } = state.carryingEgg;
     const biome = BIOMES[bIdx];
     const et = EGG_TYPES[eggTypeIdx] || EGG_TYPES[0];
-    const surpriseIdx = Math.floor(Math.random() * SURPRISE_HATCHES.length);
+    const surpriseIdx = rollEggHatch(bIdx, eggTypeIdx);
     const sp = SURPRISE_HATCHES[surpriseIdx];
+    const rar = getHatchRarity(sp);
 
     state.pedestals[pedIdx] = { biomeIdx: bIdx, eggTypeIdx, surpriseIdx };
     state.collected[biome.id] = true;
+    state.hatchedThings[sp.id] = true;
 
-    // Hatch reward bonus & Level XP multiplied by egg rarity + surprise bonus!
+    // Hatch reward bonus & Level XP multiplied by egg type + tiered rarity multiplier!
     const hatchBonus = !Number.isFinite(biome.income)
       ? Infinity
-      : Math.round(biome.income * et.mult * (1 + sp.bonus) * 8 * getIncomeMultiplier());
+      : Math.round(biome.income * et.mult * rar.mult * 8 * getIncomeMultiplier());
     state.money = !Number.isFinite(hatchBonus) ? Infinity : state.money + hatchBonus;
-    const xpGain = Math.round((30 + bIdx * 20) * Math.sqrt(et.mult));
+    const xpGain = Math.round((30 + bIdx * 20) * Math.sqrt(et.mult * rar.mult));
     addXp(xpGain);
 
     refreshPedestalVisual(pedIdx);
-    spawnBurst(pedestalObjects[pedIdx].pos, et.hex, 36);
+    spawnBurst(pedestalObjects[pedIdx].pos, rar.hex, rar.mult >= 7 ? 54 : 36);
+    if (rar.mult >= 4) spawnBurst(pedestalObjects[pedIdx].pos, et.hex, 24);
 
     // Respawn the egg back in its biome!
     const br = biomeRuntime[bIdx];
@@ -4982,9 +5830,13 @@
     }
 
     setCarriedEgg(null);
-    SFX.hatch();
-    flashScreen('rgba(74, 222, 128, 0.32)');
-    showToast(`🎉 Hatched ${et.emoji} ${et.name} ${biome.monsterName} + ${sp.emoji} ${sp.name} (+${Math.round(sp.bonus * 100)}%)! +${formatMoney(hatchBonus)}!`, et.color);
+    if (rar.mult >= 4) SFX.rareHatch(rar.id);
+    else SFX.hatch();
+    flashScreen(rar.id === 'divine' ? 'rgba(254, 240, 138, 0.52)' : (rar.id === 'eternal' ? 'rgba(6, 182, 212, 0.45)' : 'rgba(74, 222, 128, 0.32)'));
+    showToast(
+      `🎉 HATCHED [${rar.emoji} ${rar.name.toUpperCase()} ${rar.mult}x] ${sp.emoji} ${sp.name} + ${et.emoji} ${biome.monsterName}! +${formatMoney(hatchBonus)}!`,
+      rar.color
+    );
     saveGame();
     updateHUD();
   }
@@ -4996,7 +5848,7 @@
     const et = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
     state.pedestals[pedIdx] = null;
     refreshPedestalVisual(pedIdx);
-    showToast(`Released ${et.emoji} ${et.name} ${b.monsterName} from Slot #${pedIdx + 1}`, '#94a3b8');
+    showToast(`Released ${et.emoji} ${et.name} ${b.monsterName} from Farm Pen #${pedIdx + 1}`, '#94a3b8');
     saveGame();
     updateHUD();
   }
@@ -5056,10 +5908,11 @@
     state.staminaExhaustedTimer = 0;
     setCarriedEgg(null);
 
-    // Respawn safely inside Base
+    // Respawn safely inside Farm Base
     player.pos.set(0, 0, 22);
     player.velY = 0;
     player.yaw = 0;
+    resetPlayerTrail();
     state.onTreadmill = false;
     state.stamina = getMaxStamina();
     state.shieldsRemaining = state.upgrades.shield;
@@ -5088,7 +5941,8 @@
     player.pos.set(0, 0, 22);
     player.velY = 0;
     player.yaw = 0;
-    showToast('🏠 Returned to Home Base!', '#10b981');
+    resetPlayerTrail();
+    showToast('🌾 Returned to Farm Base!', '#10b981');
   }
 
   function toggleTreadmill() {
@@ -5129,7 +5983,7 @@
       return;
     }
 
-    // 1. Check Speed Treadmill in Base
+    // 1. Check Speed Treadmill in Farm Base
     if (Math.hypot(player.pos.x - treadmillPos.x, player.pos.z - treadmillPos.z) < 5.2) {
       currentInteractAction = { type: 'treadmill' };
       promptEl.textContent = `🏃 [E] Run on Speed Treadmill (+${getTreadmillRate().toFixed(2)} Speed/s)`;
@@ -5138,8 +5992,17 @@
       return;
     }
 
-    // 2. Check Upgrade Shop in Base
-    if (player.pos.distanceTo(shopPos) < 6.2) {
+    // 2. Check Trail Shop Booth in Farm Base
+    if (Math.hypot(player.pos.x - trailShopPos.x, player.pos.z - trailShopPos.z) < 5.4) {
+      currentInteractAction = { type: 'trails' };
+      promptEl.textContent = '✨ [E] Open Trail Shop';
+      promptEl.className = '';
+      promptEl.style.display = 'block';
+      return;
+    }
+
+    // 3. Check Upgrade Shop Booth in Farm Base
+    if (Math.hypot(player.pos.x - shopPos.x, player.pos.z - shopPos.z) < 5.6) {
       currentInteractAction = { type: 'shop' };
       promptEl.textContent = '🛒 [E] Open Upgrade Shop';
       promptEl.className = '';
@@ -5147,7 +6010,7 @@
       return;
     }
 
-    // 3. Check Animal Pedestals in Base
+    // 4. Check Animal Farm Pens in Farm Base
     let bestPed = null;
     let bestPedDist = 4.6;
     for (const ped of pedestalObjects) {
@@ -5164,8 +6027,8 @@
         const et = EGG_TYPES[state.carryingEgg.eggTypeIdx];
         currentInteractAction = { type: 'place', pedIdx: bestPed.idx };
         promptEl.textContent = occupied
-          ? `🥚 [E] Replace Slot #${bestPed.idx + 1} with ${et.emoji} ${et.name} ${b.monsterName}`
-          : `🥚 [E] Place ${et.emoji} ${et.name} ${b.monsterName} Egg in Slot #${bestPed.idx + 1}!`;
+          ? `🥚 [E] Hatch & Replace Farm Pen #${bestPed.idx + 1} (${et.emoji} ${et.name} ${b.monsterName})`
+          : `🥚 [E] Hatch ${et.emoji} ${et.name} ${b.monsterName} Egg in Farm Pen #${bestPed.idx + 1}!`;
         promptEl.className = '';
         promptEl.style.display = 'block';
         return;
@@ -5174,14 +6037,14 @@
         const b = BIOMES[entry.biomeIdx];
         const et = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
         currentInteractAction = { type: 'remove', pedIdx: bestPed.idx };
-        promptEl.textContent = `🐾 [E] Release ${et.emoji} ${et.name} ${b.monsterName} from Slot #${bestPed.idx + 1}`;
+        promptEl.textContent = `🐾 [E] Release ${et.emoji} ${et.name} ${b.monsterName} from Farm Pen #${bestPed.idx + 1}`;
         promptEl.className = 'danger-prompt';
         promptEl.style.display = 'block';
         return;
       }
     }
 
-    // 4. Check all 6 Eggs in Biome Nests (pick closest egg within reach!)
+    // 5. Check all 6 Eggs in Biome Nests (pick closest egg within reach!)
     let bestEgg = null;
     let bestEggDist = 3.8;
     for (const br of biomeRuntime) {
@@ -5221,6 +6084,8 @@
       toggleTreadmill();
     } else if (currentInteractAction.type === 'shop') {
       toggleModal('shop');
+    } else if (currentInteractAction.type === 'trails') {
+      toggleModal('trails');
     } else if (currentInteractAction.type === 'place') {
       placeEggOnPedestal(currentInteractAction.pedIdx);
     } else if (currentInteractAction.type === 'remove') {
@@ -5295,18 +6160,102 @@
     }
   }
 
+  function renderTrailsShop() {
+    document.getElementById('trails-money').textContent = formatMoney(state.money);
+    const grid = document.getElementById('trails-grid');
+    grid.innerHTML = '';
+
+    const eqObj = getEquippedTrailObj();
+    document.getElementById('trails-summary').textContent =
+      `Equipped: ${eqObj.emoji} ${eqObj.name}` +
+      (eqObj.speedBonus > 0 ? ` (+${Math.round(eqObj.speedBonus * 100)}% Speed, +${Math.round(eqObj.luckBonus * 100)}% Luck)` : '');
+
+    TRAILS.forEach(tr => {
+      const owned = state.ownedTrails.includes(tr.id);
+      const equipped = state.equippedTrail === tr.id;
+      const canBuy = !owned && state.money >= tr.price;
+
+      const barBg = tr.rainbow
+        ? (tr.id === 'divine'
+          ? 'linear-gradient(90deg, #ffffff, #fef08a, #facc15, #ffffff)'
+          : 'linear-gradient(90deg, #ef4444, #f59e0b, #22c55e, #38bdf8, #a855f7, #ec4899)')
+        : `linear-gradient(90deg, ${tr.color1}, ${tr.color2})`;
+
+      const card = document.createElement('div');
+      card.className = 'trail-card' + (equipped ? ' equipped' : '');
+      card.innerHTML = `
+        <div class="trail-preview-bar" style="background:${barBg};"></div>
+        <div class="trail-card-top">
+          <h3>${tr.emoji} ${tr.name}</h3>
+          <span class="lvl-badge">${equipped ? 'EQUIPPED' : (owned ? 'OWNED' : formatMoney(tr.price))}</span>
+        </div>
+        <div class="trail-perks">
+          <span>🏃 +${Math.round(tr.speedBonus * 100)}% Speed</span>
+          <span>🍀 +${Math.round(tr.luckBonus * 100)}% Hatch Luck</span>
+        </div>
+        <p class="trail-desc">${tr.desc}</p>
+        <button class="trail-btn ${equipped ? 'equipped' : (owned ? 'equip' : '')}" ${(!owned && !canBuy) ? 'disabled' : ''}>
+          ${equipped ? '✅ EQUIPPED' : (owned ? '✨ Equip Trail' : `Buy Trail • ${formatMoney(tr.price)}`)}
+        </button>
+      `;
+
+      card.querySelector('.trail-btn').addEventListener('click', () => {
+        if (equipped) return;
+        if (!owned) {
+          if (state.money < tr.price) return;
+          if (Number.isFinite(state.money)) state.money -= tr.price;
+          state.ownedTrails.push(tr.id);
+          state.equippedTrail = tr.id;
+          SFX.rareHatch(tr.price >= 1e9 ? 'divine' : 'legendary');
+          spawnBurst(player.pos, tr.hex1, 30);
+          showToast(`✨ Bought & Equipped ${tr.emoji} ${tr.name} Trail!`, tr.color1);
+        } else {
+          state.equippedTrail = tr.id;
+          SFX.buy();
+          showToast(`✨ Equipped ${tr.emoji} ${tr.name} Trail!`, tr.color1);
+        }
+        resetPlayerTrail();
+        saveGame();
+        renderTrailsShop();
+        updateHUD();
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
   function renderIndex() {
     const legend = document.getElementById('egg-legend');
     legend.innerHTML = EGG_TYPES.map(et =>
       `<span class="egg-chip" style="border-color:${et.color};">${et.emoji} ${et.name} (${et.mult}x)</span>`
     ).join('');
 
+    const rarLegend = document.getElementById('rarity-legend');
+    if (rarLegend) {
+      const earlyChips = EARLY_RARITY_IDS.map(rid => {
+        const r = HATCH_RARITIES[rid];
+        return `<span class="rarity-pill" style="border-color:${r.color}; color:${r.color};">${r.emoji} ${r.name} (${r.mult}x)</span>`;
+      }).join('');
+      const lateChips = LATE_RARITY_IDS.map(rid => {
+        const r = HATCH_RARITIES[rid];
+        return `<span class="rarity-pill" style="border-color:${r.color}; color:${r.color};">${r.emoji} ${r.name} (${r.mult}x)</span>`;
+      }).join('');
+      rarLegend.innerHTML = `
+        <div class="rarity-tier-row"><span>🥚 Biomes 1–7 (Easy → Prehistoric):</span> ${earlyChips}</div>
+        <div class="rarity-tier-row"><span>🔥 Biomes 8–25 (Storm Land → Possible):</span> ${lateChips}</div>
+      `;
+    }
+
     const grid = document.getElementById('index-grid');
     grid.innerHTML = '';
     let count = 0;
-    BIOMES.forEach(b => {
+    BIOMES.forEach((b, idx) => {
       const unlocked = !!state.collected[b.id];
       if (unlocked) count++;
+      const isEarly = idx <= PREHISTORIC_BIOME_IDX;
+      const poolText = isEarly
+        ? '⚪ Common • 🔵 Rare • 🟣 Epic • 🟡 Legendary'
+        : '🟡 Legendary • 🔴 Mythic • 🟢 Secret • 💠 Eternal • 👑 Divine';
       const card = document.createElement('div');
       card.className = 'index-card' + (unlocked ? ' unlocked' : '');
       card.innerHTML = `
@@ -5314,17 +6263,20 @@
         <div class="index-name">${b.emoji} ${b.monsterName}</div>
         <span class="index-biome" style="background:${b.uiColor};">${b.name}</span>
         <div class="index-stats">
-          💰 Base ${!Number.isFinite(b.income) ? '$INF/s (INFINITE!!)' : formatMoney(Math.round(b.income * getIncomeMultiplier())) + '/s (up to 25x Galaxy!)'}<br>
+          💰 Base ${!Number.isFinite(b.income) ? '$INF/s (INFINITE!!)' : formatMoney(Math.round(b.income * getIncomeMultiplier())) + '/s'}<br>
+          🎁 Egg Hatches: ${poolText}<br>
           🏃 Monster Speed: ${Math.round(b.chaseSpeed * getDiff().monsterSpeedMult)} (${getDiff().label})${b.reqSpeed ? ` • 🔒 Requires ${b.reqSpeed.toLocaleString()} Speed!` : ''}
         </div>
       `;
       grid.appendChild(card);
     });
-    document.getElementById('index-summary').textContent = `Collected ${count} / ${BIOMES.length} Monsters`;
+    const hatchedCount = Object.keys(state.hatchedThings || {}).filter(k => state.hatchedThings[k]).length;
+    document.getElementById('index-summary').textContent = `Collected ${count} / ${BIOMES.length} Monsters • ${hatchedCount} / ${SURPRISE_HATCHES.length} Egg Creatures`;
   }
 
   function closeAllModals() {
     document.getElementById('shop-modal').classList.remove('open');
+    document.getElementById('trails-modal').classList.remove('open');
     document.getElementById('index-modal').classList.remove('open');
     document.getElementById('avatar-modal').classList.remove('open');
     state.modalOpen = false;
@@ -5488,6 +6440,7 @@
     if (!isOpen) {
       if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
       if (which === 'shop') renderShop();
+      if (which === 'trails') renderTrailsShop();
       if (which === 'index') renderIndex();
       if (which === 'avatar') renderAvatarEditor();
       modal.classList.add('open');
@@ -5506,7 +6459,7 @@
     const collectedCount = Object.keys(state.collected).filter(k => state.collected[k]).length;
     document.getElementById('collection-display').textContent = `Collection: ${collectedCount} / ${BIOMES.length}`;
     const placedCount = state.pedestals.filter(v => v !== null).length;
-    document.getElementById('base-slots-display').textContent = `Base: ${placedCount} / 16`;
+    document.getElementById('base-slots-display').textContent = `Farm: ${placedCount} / 16`;
     document.getElementById('shield-display').textContent = `🛡️ ${state.shieldsRemaining}`;
     const slowWalkSpeed = Math.min(14, getPlayerWalkSpeed() * 0.5);
     document.getElementById('speed-stat').textContent = state.slowMode
@@ -5651,6 +6604,8 @@
     saveGame();
     renderAvatarEditor();
   });
+  document.getElementById('open-trails-btn').addEventListener('click', () => toggleModal('trails'));
+  document.getElementById('close-trails-btn').addEventListener('click', closeAllModals);
   document.getElementById('open-shop-btn').addEventListener('click', () => toggleModal('shop'));
   document.getElementById('close-shop-btn').addEventListener('click', closeAllModals);
   document.getElementById('open-index-btn').addEventListener('click', () => toggleModal('index'));
@@ -5716,6 +6671,9 @@
         document.getElementById('money-display').textContent = formatMoney(state.money);
         if (state.modalOpen && document.getElementById('shop-modal').classList.contains('open')) {
           document.getElementById('shop-money').textContent = formatMoney(state.money);
+        }
+        if (state.modalOpen && document.getElementById('trails-modal').classList.contains('open')) {
+          document.getElementById('trails-money').textContent = formatMoney(state.money);
         }
       }
       lastIncomeTick = 0;
@@ -5888,6 +6846,15 @@
     }
 
     playerGroup.position.copy(player.pos);
+    updatePlayerTrail(dt, elapsed, moving, onBeltRunning);
+
+    // Animate Farm Windmill blades & Trail Shop showcase crystal when near Farm Base!
+    if (player.pos.z > -90) {
+      farmWindmillBlades.rotation.z = elapsed * 0.75;
+      trailShopShowcase.rotation.y = elapsed * 1.9;
+      trailShopShowcase.rotation.x = Math.sin(elapsed * 1.4) * 0.25;
+      trailShopShowcase.position.y = 3.3 + Math.sin(elapsed * 2.6) * 0.22;
+    }
 
     // Animate player limbs (extra fast sprint on treadmill!)
     const walkFreq = onBeltRunning ? 22 : (state.slowMode ? 8 : 14);
@@ -5944,7 +6911,7 @@
     const biomeDot = document.getElementById('biome-dot');
 
     if (bIdx === -1) {
-      biomeLabel.textContent = '🏠 Home Base (Safe Zone)';
+      biomeLabel.textContent = '🌾 Farm Base (Safe Zone)';
       biomeDot.style.background = '#4ade80';
       targetSkyColor.setHex(0x7dd3fc);
       targetFogColor.setHex(0xa5e4ff);
