@@ -526,6 +526,21 @@
     transform: translateX(-50%);
     box-shadow: 0 0 8px #fff;
     transition: left 0.08s linear;
+    z-index: 4;
+  }
+  #night-wall-map-bar {
+    display: none;
+    position: absolute;
+    top: -5px;
+    left: 3.3%;
+    width: 6px;
+    height: 20px;
+    background: linear-gradient(180deg, #c084fc, #4f46e5, #ef4444);
+    border: 1px solid #e0e7ff;
+    border-radius: 3px;
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px #818cf8;
+    z-index: 3;
   }
   .road-labels {
     display: flex;
@@ -1182,6 +1197,9 @@
         <span class="biome-dot" id="biome-dot"></span>
         <span id="biome-display">🌾 Farm Base (Safe Zone)</span>
       </div>
+      <div class="pill time-pill" id="time-pill">
+        <span id="time-display">☀️ Day Time • 5:00</span>
+      </div>
       <div class="pill" style="font-size:15px;">
         <span>🥚</span>
         <span id="collection-display">Collection: 0 / 25</span>
@@ -1191,7 +1209,7 @@
     </div>
 
     <div class="hud-center-top">
-      <div id="night-banner">🌙 NIGHT TIME (30s) — EGGS LOCKED! Cannot steal until Sunrise!</div>
+      <div id="night-banner">🧱🌙 NIGHT TIME (30s) — BIG NIGHT WALL CLOSED! Eggs Locked until Sunrise!</div>
       <div id="carrying-banner">🥚 Carrying Egg! Run back to Farm Base!</div>
       <div id="treadmill-banner">🏃 Training on Treadmill!</div>
       <div id="chase-banner">⚠️ MONSTER IS CHASING YOU!</div>
@@ -1253,6 +1271,7 @@
         </div>
         <div class="road-map">
           <div class="road-segments" id="road-segments">
+            <div id="night-wall-map-bar" title="🧱 Big Night Wall Closed!"></div>
             <div id="player-dot" style="left: 3%;"></div>
           </div>
           <div class="road-labels">
@@ -1892,11 +1911,15 @@
       setTimeout(() => playTone(140, 0.15, 'square', 0.14, 95), 95);
     },
     nightfall() {
-      playTone(440, 0.22, 'sine', 0.14, 330);
-      setTimeout(() => playTone(330, 0.28, 'sine', 0.14, 220), 180);
-      setTimeout(() => playTone(220, 0.45, 'triangle', 0.16, 165), 380);
+      // Deep earth-rumble wall slam + nightfall chimes!
+      playTone(110, 0.55, 'sawtooth', 0.22, 42);
+      playTone(75, 0.65, 'triangle', 0.24, 34);
+      setTimeout(() => playTone(440, 0.22, 'sine', 0.14, 330), 120);
+      setTimeout(() => playTone(330, 0.28, 'sine', 0.14, 220), 300);
+      setTimeout(() => playTone(220, 0.45, 'triangle', 0.16, 165), 480);
     },
     sunrise() {
+      playTone(90, 0.42, 'triangle', 0.16, 150);
       const notes = [392, 494, 587, 784];
       notes.forEach((n, idx) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.15), idx * 90));
     },
@@ -2185,7 +2208,10 @@
     modalOpen: false,
     isNight: false,
     phaseTimer: DAY_DURATION,
-    nightBlend: 0
+    nightBlend: 0,
+    nightWallRise: 0,
+    nightWarningShown: false,
+    wallBumpToastTimer: 0
   };
 
   function getDiff() {
@@ -4652,6 +4678,116 @@
   baseGroup.add(safeCurtain);
 
   // =========================================================================
+  // GIANT 3D NIGHT WALL (Rises every Night Time at Z = 0 to seal the border!)
+  // =========================================================================
+  const NIGHT_WALL_WIDTH = 62;
+  const NIGHT_WALL_HEIGHT = 36;
+  const NIGHT_WALL_THICKNESS = 3.8;
+  const NIGHT_WALL_COLLIDE_Z = 2.9;
+
+  const nightWallGroup = new THREE.Group();
+  nightWallGroup.position.set(0, -NIGHT_WALL_HEIGHT, 0);
+  nightWallGroup.visible = false;
+  scene.add(nightWallGroup);
+
+  // Massive dark-indigo studded fortress wall slab
+  const nightWallMainMat = matRobloxStud(0x1e1b4b, 20, 12, { roughness: 0.78 });
+  const nightWallBody = new THREE.Mesh(
+    new THREE.BoxGeometry(NIGHT_WALL_WIDTH, NIGHT_WALL_HEIGHT, NIGHT_WALL_THICKNESS),
+    nightWallMainMat
+  );
+  nightWallBody.position.set(0, NIGHT_WALL_HEIGHT / 2, 0);
+  nightWallBody.castShadow = true;
+  nightWallBody.receiveShadow = true;
+  nightWallGroup.add(nightWallBody);
+
+  // Reinforced obsidian buttress pillars on both faces
+  const nightPillarMat = matStd(0x0f172a, { roughness: 0.55, metalness: 0.35 });
+  const nightRuneMat = new THREE.MeshBasicMaterial({ color: 0x818cf8 });
+  const nightWarnMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+  const nightWallBeacons = [];
+
+  for (const px of [-27, -16, 16, 27]) {
+    const pillar = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, NIGHT_WALL_HEIGHT + 2.4, NIGHT_WALL_THICKNESS + 1.4),
+      nightPillarMat
+    );
+    pillar.position.set(px, (NIGHT_WALL_HEIGHT + 2.4) / 2, 0);
+    pillar.castShadow = true;
+    nightWallGroup.add(pillar);
+
+    // Vertical glowing energy conduit down each pillar (both faces)
+    const conduit = new THREE.Mesh(
+      new THREE.BoxGeometry(0.65, NIGHT_WALL_HEIGHT - 2, NIGHT_WALL_THICKNESS + 1.56),
+      nightRuneMat
+    );
+    conduit.position.set(px, NIGHT_WALL_HEIGHT / 2, 0);
+    nightWallGroup.add(conduit);
+
+    // Glowing warning beacon orb atop each pillar spire
+    const beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.15, 12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+    );
+    beacon.position.set(px, NIGHT_WALL_HEIGHT + 3.4, 0);
+    nightWallGroup.add(beacon);
+    nightWallBeacons.push(beacon);
+  }
+  // Center crown beacon atop the fortress gatehouse
+  const centerBeacon = new THREE.Mesh(
+    new THREE.SphereGeometry(1.45, 14, 12),
+    new THREE.MeshBasicMaterial({ color: 0x818cf8 })
+  );
+  centerBeacon.position.set(0, NIGHT_WALL_HEIGHT + 4.0, 0);
+  nightWallGroup.add(centerBeacon);
+  nightWallBeacons.push(centerBeacon);
+
+  // Horizontal glowing energy barrier bands (visible from far away at night!)
+  for (const bandY of [2.2, 10.5, 22.5, 34.2]) {
+    const isWarn = bandY === 2.2 || bandY === 34.2;
+    const band = new THREE.Mesh(
+      new THREE.BoxGeometry(NIGHT_WALL_WIDTH + 0.3, isWarn ? 0.85 : 0.65, NIGHT_WALL_THICKNESS + 0.25),
+      isWarn ? nightWarnMat : nightRuneMat
+    );
+    band.position.set(0, bandY, 0);
+    nightWallGroup.add(band);
+  }
+
+  // Towering fortress battlements / crenellations along the top edge
+  for (let cx = -28; cx <= 28; cx += 4.0) {
+    const merlon = new THREE.Mesh(
+      new THREE.BoxGeometry(2.3, 2.8, NIGHT_WALL_THICKNESS + 0.5),
+      nightPillarMat
+    );
+    merlon.position.set(cx, NIGHT_WALL_HEIGHT + 1.4, 0);
+    nightWallGroup.add(merlon);
+  }
+
+  // Giant illuminated NIGHT WALL CLOSED signs on BOTH sides (+Z Farm Base & -Z Biomes!)
+  const nightWallSignTex = createSignTexture('🧱 BIG NIGHT WALL CLOSED', 'WAIT FOR SUNRISE TO OPEN 🌙', '#1e1b4b', '#818cf8');
+  const nightWallSignMat = new THREE.MeshBasicMaterial({ map: nightWallSignTex });
+  const nightSignFront = new THREE.Mesh(new THREE.PlaneGeometry(28, 6.0), nightWallSignMat);
+  nightSignFront.position.set(0, 16.5, NIGHT_WALL_THICKNESS / 2 + 0.16);
+  nightWallGroup.add(nightSignFront);
+
+  const nightSignBack = new THREE.Mesh(new THREE.PlaneGeometry(28, 6.0), nightWallSignMat);
+  nightSignBack.position.set(0, 16.5, -(NIGHT_WALL_THICKNESS / 2 + 0.16));
+  nightSignBack.rotation.y = Math.PI;
+  nightWallGroup.add(nightSignBack);
+
+  // Eye-level warning plaques on both sides so close-up players immediately see why they're blocked
+  const nightLowSignTex = createSignTexture('🚫 NIGHT WALL — SEALED', 'EGGS LOCKED UNTIL SUNRISE (30s)', '#4c0519', '#f43f5e');
+  const nightLowSignMat = new THREE.MeshBasicMaterial({ map: nightLowSignTex });
+  const nightLowFront = new THREE.Mesh(new THREE.PlaneGeometry(18, 3.8), nightLowSignMat);
+  nightLowFront.position.set(0, 5.6, NIGHT_WALL_THICKNESS / 2 + 0.16);
+  nightWallGroup.add(nightLowFront);
+
+  const nightLowBack = new THREE.Mesh(new THREE.PlaneGeometry(18, 3.8), nightLowSignMat);
+  nightLowBack.position.set(0, 5.6, -(NIGHT_WALL_THICKNESS / 2 + 0.16));
+  nightLowBack.rotation.y = Math.PI;
+  nightWallGroup.add(nightLowBack);
+
+  // =========================================================================
   // ICONIC RED FARM BARN, GRAIN SILO, SPINNING WINDMILL & HAY BALES!
   // =========================================================================
   // 1. Classic Red Farm Barn behind the back fence (X = 0, Z = 60)
@@ -6149,6 +6285,27 @@
   }
 
   function pickNpcNextTask(npc) {
+    // During Night Time, NPCs inside Farm Base stay inside until the Big Night Wall lowers!
+    if (state.isNight && npc.pos.z >= 0) {
+      if (Math.random() < 0.38) {
+        npc.mode = 'train';
+        npc.targetPos.set(treadmillPos.x + (Math.random() < 0.5 ? -3.4 : 3.4), 0, treadmillPos.z + 1.5);
+        npc.waitTimer = 3.0 + Math.random() * 2.5;
+        setNpcStatusLabel(npc, '🏋️ Night Training!', '#818cf8');
+      } else {
+        npc.mode = 'farm_wander';
+        const spots = [
+          new THREE.Vector3((Math.random() - 0.5) * 14, 0, 5.5 + Math.random() * 4), // Waiting near Big Night Wall
+          new THREE.Vector3(-18, 0, 10),
+          new THREE.Vector3(-10, 0, 10),
+          new THREE.Vector3((Math.random() - 0.5) * 12, 0, 14 + Math.random() * 24)
+        ];
+        npc.targetPos.copy(spots[Math.floor(Math.random() * spots.length)]);
+        npc.waitTimer = 1.8 + Math.random() * 2.4;
+        setNpcStatusLabel(npc, '🧱 Waiting for Sunrise!', '#818cf8');
+      }
+      return;
+    }
     const roll = Math.random();
     if (roll < 0.18 && npc.pos.z > 0) {
       // Visit Upgrade Shop or Trail Shop or stroll the Farm Base!
@@ -6459,10 +6616,23 @@
           }
         }
       } else {
+        // If Night Time starts while an NPC inside Farm Base was heading to a biome, stay in Farm Base!
+        if (state.isNight && npc.mode === 'go_biome' && npc.pos.z >= 0) {
+          pickNpcNextTask(npc);
+        }
+
         // Navigate smoothly toward targetPos (through the Safe Zone gate when crossing Z = 0!)
         let tx = npc.targetPos.x;
         let tz = npc.targetPos.z;
-        const crossingGate = (npc.pos.z > 2 && tz < -2) || (npc.pos.z < -2 && tz > 2);
+        const nightWallSolid = state.isNight || state.nightWallRise > 0.15;
+        if (nightWallSolid) {
+          if (npc.pos.z >= 0 && tz < NIGHT_WALL_COLLIDE_Z + 0.5) {
+            tz = NIGHT_WALL_COLLIDE_Z + 1.2;
+          } else if (npc.pos.z < 0 && tz > -(NIGHT_WALL_COLLIDE_Z + 0.5)) {
+            tz = -(NIGHT_WALL_COLLIDE_Z + 1.2);
+          }
+        }
+        const crossingGate = !nightWallSolid && ((npc.pos.z > 2 && tz < -2) || (npc.pos.z < -2 && tz > 2));
         if (crossingGate && Math.abs(npc.pos.x) > 8.5) {
           tx = Math.max(-7, Math.min(7, npc.pos.x));
           tz = 0;
@@ -6478,9 +6648,18 @@
 
         if (dist > 1.6) {
           isMoving = true;
+          const prevNpcZ = npc.pos.z;
           const step = Math.min(dist, moveSpeed * dt);
           npc.pos.x += (dx / dist) * step;
           npc.pos.z += (dz / dist) * step;
+          // Anti-tunneling Night Wall clamp for AI NPCs!
+          if (nightWallSolid) {
+            if (prevNpcZ >= 0 && npc.pos.z < NIGHT_WALL_COLLIDE_Z + 0.3) {
+              npc.pos.z = NIGHT_WALL_COLLIDE_Z + 0.3;
+            } else if (prevNpcZ < 0 && npc.pos.z > -(NIGHT_WALL_COLLIDE_Z + 0.3)) {
+              npc.pos.z = -(NIGHT_WALL_COLLIDE_Z + 0.3);
+            }
+          }
           const targetAngle = Math.atan2(dx, dz);
           let da = targetAngle - npc.body.rotation.y;
           while (da > Math.PI) da -= Math.PI * 2;
@@ -6517,37 +6696,44 @@
           if (npc.mode === 'farm_wander') {
             npc.waitTimer -= dt;
             if (npc.waitTimer <= 0) pickNpcNextTask(npc);
+          } else if (npc.mode === 'return_egg' && nightWallSolid && npc.pos.z < 0) {
+            // Trapped outside the Big Night Wall holding an egg — wait for Sunrise!
+            setNpcStatusLabel(npc, '🧱 Stuck at Night Wall!', '#818cf8');
           } else if (npc.mode === 'go_biome') {
-            // Try to steal the actual egg from the biome nest (so nobody else can steal it while held!)
-            const br = biomeRuntime[npc.targetBiomeIdx];
-            let slot = br && br.eggs[npc.targetEggTypeIdx];
-            if (!slot || !slot.available) {
-              // Already stolen by another player! Look for another available egg in this biome
-              slot = br && br.eggs.find(s => s.available);
-            }
-            if (!slot) {
-              // All eggs in this biome are currently stolen — pick another biome!
-              setNpcStatusLabel(npc, '😅 Egg already taken!', '#94a3b8');
-              pickNpcNextTask(npc);
+            if (state.isNight) {
+              setNpcStatusLabel(npc, '🌙 Eggs Locked!', '#818cf8');
             } else {
-              npc.targetEggTypeIdx = slot.eggTypeIdx;
-              slot.available = false;
-              slot.eggMesh.visible = false;
-              slot.beacon.visible = false;
-              slot.lockDome.visible = false;
-              npc.stolenSlot = slot;
-              const b = BIOMES[npc.targetBiomeIdx];
-              const et = EGG_TYPES[npc.targetEggTypeIdx] || EGG_TYPES[0];
-              setNpcCarriedEgg(npc, npc.targetBiomeIdx, npc.targetEggTypeIdx);
-              if (nearPlayer) spawnBurst(npc.pos, et.hex, 16);
-              if (Math.hypot(npc.pos.x - player.pos.x, npc.pos.z - player.pos.z) < 55) {
-                showToast(`🤖 ${npc.name} stole the ${et.emoji} ${et.name} ${b.monsterName} Egg!`, et.color);
+              // Try to steal the actual egg from the biome nest (so nobody else can steal it while held!)
+              const br = biomeRuntime[npc.targetBiomeIdx];
+              let slot = br && br.eggs[npc.targetEggTypeIdx];
+              if (!slot || !slot.available) {
+                // Already stolen by another player! Look for another available egg in this biome
+                slot = br && br.eggs.find(s => s.available);
               }
-              npc.mode = 'return_egg';
-              npc.catchCheckTimer = 2.6;
-              const pen = pedestalObjects[Math.floor(Math.random() * pedestalObjects.length)];
-              npc.targetPos.set(pen.pos.x < 0 ? pen.pos.x + 3.6 : pen.pos.x - 3.6, 0, pen.pos.z);
-              setNpcStatusLabel(npc, `😱 Escaping w/ ${et.emoji} ${b.monsterName}!`, et.color);
+              if (!slot) {
+                // All eggs in this biome are currently stolen — pick another biome!
+                setNpcStatusLabel(npc, '😅 Egg already taken!', '#94a3b8');
+                pickNpcNextTask(npc);
+              } else {
+                npc.targetEggTypeIdx = slot.eggTypeIdx;
+                slot.available = false;
+                slot.eggMesh.visible = false;
+                slot.beacon.visible = false;
+                slot.lockDome.visible = false;
+                npc.stolenSlot = slot;
+                const b = BIOMES[npc.targetBiomeIdx];
+                const et = EGG_TYPES[npc.targetEggTypeIdx] || EGG_TYPES[0];
+                setNpcCarriedEgg(npc, npc.targetBiomeIdx, npc.targetEggTypeIdx);
+                if (nearPlayer) spawnBurst(npc.pos, et.hex, 16);
+                if (Math.hypot(npc.pos.x - player.pos.x, npc.pos.z - player.pos.z) < 55) {
+                  showToast(`🤖 ${npc.name} stole the ${et.emoji} ${et.name} ${b.monsterName} Egg!`, et.color);
+                }
+                npc.mode = 'return_egg';
+                npc.catchCheckTimer = 2.6;
+                const pen = pedestalObjects[Math.floor(Math.random() * pedestalObjects.length)];
+                npc.targetPos.set(pen.pos.x < 0 ? pen.pos.x + 3.6 : pen.pos.x - 3.6, 0, pen.pos.z);
+                setNpcStatusLabel(npc, `😱 Escaping w/ ${et.emoji} ${b.monsterName}!`, et.color);
+              }
             }
           } else if (npc.mode === 'return_egg') {
             // Reached a Farm Pen! Hatch a real tiered animal/monster & respawn the egg in its biome!
@@ -6759,6 +6945,12 @@
   }
 
   function stealEgg(biomeIdx, eggTypeIdx) {
+    if (state.isNight) {
+      SFX.locked();
+      flashScreen('rgba(99, 102, 241, 0.35)');
+      showToast(`🌙 NIGHT TIME! Eggs are LOCKED until Sunrise (${Math.ceil(state.phaseTimer)}s)!`, '#818cf8');
+      return;
+    }
     const reqSpd = BIOMES[biomeIdx] && BIOMES[biomeIdx].reqSpeed;
     if (reqSpd && Math.round(getPlayerSprintSpeed()) < reqSpd) {
       SFX.locked();
@@ -6834,8 +7026,8 @@
     if (slot) {
       slot.available = true;
       slot.eggMesh.visible = true;
-      slot.beacon.visible = true;
-      slot.lockDome.visible = false;
+      slot.beacon.visible = !state.isNight;
+      slot.lockDome.visible = state.isNight;
     }
 
     setCarriedEgg(null);
@@ -6944,6 +7136,11 @@
   function tryReturnToBase() {
     if (state.carryingEgg !== null || isBeingChased()) {
       showToast('❌ You cannot teleport while carrying an egg or being chased!', '#ef4444');
+      return;
+    }
+    if (state.isNight && player.pos.z < 0) {
+      SFX.locked();
+      showToast(`🧱 The Big Night Wall blocks returning to Farm Base! Wait ${Math.ceil(state.phaseTimer)}s for Sunrise!`, '#818cf8');
       return;
     }
     state.onTreadmill = false;
@@ -7072,7 +7269,10 @@
       currentInteractAction = { type: 'steal', biomeIdx: bestEgg.biomeIdx, eggTypeIdx: bestEgg.eggTypeIdx };
       const reqSpd = bestEgg.biome.reqSpeed;
       const curSpd = Math.round(getPlayerSprintSpeed());
-      if (reqSpd && curSpd < reqSpd) {
+      if (state.isNight) {
+        promptEl.textContent = `🌙 EGGS LOCKED AT NIGHT! Wait ${Math.ceil(state.phaseTimer)}s for Sunrise`;
+        promptEl.className = 'night-locked-prompt';
+      } else if (reqSpd && curSpd < reqSpd) {
         promptEl.textContent = `🔒 NEED ${reqSpd.toLocaleString()} SPEED FOR ${bestEgg.biome.name.toUpperCase()}! (${curSpd} / ${reqSpd})`;
         promptEl.className = 'night-locked-prompt';
       } else {
@@ -7940,8 +8140,11 @@
   const NIGHT_HEMI_COLOR = new THREE.Color(0x6366f1);
   const DAY_DIR_COLOR = new THREE.Color(0xffffff);
   const NIGHT_DIR_COLOR = new THREE.Color(0x93c5fd);
+  const DAY_CLOUD_COLOR = new THREE.Color(0xffffff);
+  const NIGHT_CLOUD_COLOR = new THREE.Color(0x334155);
   let lastIncomeTick = 0;
   let lastSaveTick = 0;
+  let lastCycleRealMs = performance.now();
   let treadmillSfxTick = 0;
   let treadmillSparkTick = 0;
 
@@ -7992,9 +8195,110 @@
       if (c.mesh.position.x > 110) c.mesh.position.x = -110;
     }
 
-    // Permanent bright Day Time (No Night Time!)
-    state.isNight = false;
-    state.nightBlend = 0;
+    // -----------------------------------------------------------------------
+    // Real-Time Day / Night Cycle (5-min Day, 30-sec Night + Big Night Wall!)
+    // -----------------------------------------------------------------------
+    const nowRealMs = performance.now();
+    const realCycleDt = Math.min(1.0, Math.max(0, (nowRealMs - lastCycleRealMs) / 1000));
+    lastCycleRealMs = nowRealMs;
+
+    if (state.wallBumpToastTimer > 0) state.wallBumpToastTimer = Math.max(0, state.wallBumpToastTimer - dt);
+
+    if (state.started) {
+      state.phaseTimer -= realCycleDt;
+
+      // 10-second warning before Night Time & the Big Wall rises!
+      if (!state.isNight && state.phaseTimer <= 10 && state.phaseTimer > 0 && !state.nightWarningShown) {
+        state.nightWarningShown = true;
+        playTone(520, 0.16, 'triangle', 0.12, 420);
+        showToast('🌇 10 seconds until NIGHT TIME! Get to Farm Base before the BIG WALL rises!', '#f97316');
+      }
+
+      if (state.phaseTimer <= 0) {
+        state.isNight = !state.isNight;
+        state.phaseTimer = state.isNight ? NIGHT_DURATION : DAY_DURATION;
+        state.nightWarningShown = false;
+
+        if (state.isNight) {
+          SFX.nightfall();
+          flashScreen('rgba(30, 27, 75, 0.52)');
+          showToast(`🧱🌙 NIGHT TIME (${NIGHT_DURATION}s)! A BIG NIGHT WALL sealed the gate & eggs are LOCKED!`, '#818cf8');
+          // Dramatic dust & indigo energy bursts along the rising wall!
+          for (const bx of [-22, -11, 0, 11, 22]) {
+            spawnBurst(new THREE.Vector3(bx, 1.5, 0), 0x818cf8, 12);
+          }
+          // Push player cleanly out of the wall footprint if standing right at Z = 0
+          if (Math.abs(player.pos.z) < NIGHT_WALL_COLLIDE_Z) {
+            player.pos.z = player.pos.z >= 0 ? (NIGHT_WALL_COLLIDE_Z + 0.5) : -(NIGHT_WALL_COLLIDE_Z + 0.5);
+          }
+          // Push any AI NPC standing right inside Z = 0 out to their side
+          for (const npc of aiNpcs) {
+            if (Math.abs(npc.pos.z) < NIGHT_WALL_COLLIDE_Z + 0.2) {
+              npc.pos.z = npc.pos.z >= 0 ? (NIGHT_WALL_COLLIDE_Z + 0.6) : -(NIGHT_WALL_COLLIDE_Z + 0.6);
+            }
+          }
+        } else {
+          SFX.sunrise();
+          flashScreen('rgba(253, 224, 71, 0.30)');
+          showToast('☀️ SUNRISE! The Big Night Wall is lowering & all eggs are UNLOCKED!', '#facc15');
+          for (const bx of [-18, 0, 18]) {
+            spawnBurst(new THREE.Vector3(bx, 2.0, 0), 0xfacc15, 10);
+          }
+        }
+      }
+    }
+
+    const targetNight = state.isNight ? 1 : 0;
+    state.nightBlend += (targetNight - state.nightBlend) * Math.min(1, dt * 2.2);
+
+    // Smooth dramatic rise / sink animation for the Giant 3D Night Wall!
+    const wallSpeed = 1.15;
+    if (state.isNight) {
+      state.nightWallRise = Math.min(1, state.nightWallRise + dt * wallSpeed);
+    } else {
+      state.nightWallRise = Math.max(0, state.nightWallRise - dt * wallSpeed);
+    }
+    if (state.nightWallRise > 0.005) {
+      nightWallGroup.visible = true;
+      const easedRise = 1 - Math.pow(1 - state.nightWallRise, 3);
+      nightWallGroup.position.y = -NIGHT_WALL_HEIGHT * (1 - easedRise);
+      const isMovingWall = state.nightWallRise > 0.02 && state.nightWallRise < 0.98;
+      nightWallGroup.position.x = isMovingWall ? Math.sin(elapsed * 58) * 0.22 : 0;
+      const beaconPulse = 1 + Math.sin(elapsed * 6.5) * 0.22;
+      for (let bi = 0; bi < nightWallBeacons.length; bi++) {
+        nightWallBeacons[bi].scale.setScalar(beaconPulse);
+      }
+      safeCurtain.visible = state.nightWallRise < 0.25;
+    } else {
+      nightWallGroup.visible = false;
+      nightWallGroup.position.x = 0;
+      safeCurtain.visible = true;
+    }
+
+    // Update Time-of-Day Pill, Night Banner, Night Vignette & Map Wall Bar
+    const secsLeft = Math.max(0, Math.ceil(state.phaseTimer));
+    const minsLeft = Math.floor(secsLeft / 60);
+    const remSecs = secsLeft % 60;
+    const dayClockStr = minsLeft > 0 ? `${minsLeft}:${String(remSecs).padStart(2, '0')}` : `${remSecs}s`;
+    const timePill = document.getElementById('time-pill');
+    const timeDisplay = document.getElementById('time-display');
+    const nightBanner = document.getElementById('night-banner');
+    const nightVig = document.getElementById('night-vignette');
+    const nightWallMapBar = document.getElementById('night-wall-map-bar');
+    if (state.isNight) {
+      timePill.classList.add('night-mode');
+      timeDisplay.textContent = `🌙 Night Time • ${secsLeft}s (BIG WALL UP!)`;
+      nightBanner.textContent = `🧱🌙 NIGHT TIME (${secsLeft}s) — BIG NIGHT WALL CLOSED! Eggs Locked until Sunrise!`;
+      nightBanner.style.display = 'block';
+      nightVig.classList.add('active');
+      if (nightWallMapBar) nightWallMapBar.style.display = 'block';
+    } else {
+      timePill.classList.remove('night-mode');
+      timeDisplay.textContent = `☀️ Day Time • ${dayClockStr}`;
+      nightBanner.style.display = 'none';
+      nightVig.classList.remove('active');
+      if (nightWallMapBar) nightWallMapBar.style.display = 'none';
+    }
 
     // -----------------------------------------------------------------------
     // Player Movement + Speed Treadmill Training
@@ -8092,6 +8396,7 @@
         }
         if (state.dashTimer > 0) speed *= 1.75;
 
+        const prevPlayerZ = player.pos.z;
         if (moveDir.lengthSq() > 0.001) {
           moving = true;
           moveDir.normalize();
@@ -8134,6 +8439,28 @@
         const maxX = player.pos.z > 0 ? (BASE_HALF_WIDTH - 1.5) : (ROAD_HALF_WIDTH - 1.3);
         player.pos.x = Math.max(-maxX, Math.min(maxX, player.pos.x));
         player.pos.z = Math.max(endWallZ + 2, Math.min(BASE_DEPTH - 1.8, player.pos.z));
+
+        // Solid Big Night Wall collision at Z = 0 (anti-tunneling using prevPlayerZ!)
+        if (state.isNight || state.nightWallRise > 0.15) {
+          let hitNightWall = false;
+          if (prevPlayerZ >= 0 && player.pos.z < NIGHT_WALL_COLLIDE_Z) {
+            player.pos.z = NIGHT_WALL_COLLIDE_Z;
+            hitNightWall = true;
+          } else if (prevPlayerZ < 0 && player.pos.z > -NIGHT_WALL_COLLIDE_Z) {
+            player.pos.z = -NIGHT_WALL_COLLIDE_Z;
+            hitNightWall = true;
+          }
+          if (hitNightWall && state.wallBumpToastTimer <= 0) {
+            state.wallBumpToastTimer = 2.4;
+            SFX.locked();
+            showToast(
+              prevPlayerZ >= 0
+                ? `🧱 BIG NIGHT WALL CLOSED! Wait ${secsLeft}s for Sunrise!`
+                : `🧱 BIG NIGHT WALL CLOSED! Survive outside until Sunrise (${secsLeft}s)!`,
+              '#818cf8'
+            );
+          }
+        }
       }
     } else {
       tmBanner.style.display = 'none';
@@ -8218,14 +8545,29 @@
       targetFogColor.setHex(b.fogColor);
     }
 
-    // Permanent sunny Day lighting (no night!)
-    hemiLight.intensity = 0.95;
-    hemiLight.color.copy(DAY_HEMI_COLOR);
-    dirLight.intensity = 0.90;
-    dirLight.color.copy(DAY_DIR_COLOR);
-    playerNightLight.intensity = 0;
-    moonGroup.visible = false;
-    starField.visible = false;
+    // Apply Night Time sky, fog, lighting, moon, stars, clouds & player lantern!
+    if (state.nightBlend > 0.001) {
+      targetSkyColor.lerp(NIGHT_SKY_COLOR, state.nightBlend * 0.9);
+      targetFogColor.lerp(NIGHT_FOG_COLOR, state.nightBlend * 0.86);
+    }
+    hemiLight.intensity = 0.95 - state.nightBlend * 0.60;
+    hemiLight.color.lerpColors(DAY_HEMI_COLOR, NIGHT_HEMI_COLOR, state.nightBlend);
+    dirLight.intensity = 0.90 - state.nightBlend * 0.60;
+    dirLight.color.lerpColors(DAY_DIR_COLOR, NIGHT_DIR_COLOR, state.nightBlend);
+    cloudMat.color.lerpColors(DAY_CLOUD_COLOR, NIGHT_CLOUD_COLOR, state.nightBlend);
+    playerNightLight.intensity = state.nightBlend * 1.35;
+
+    nightSkyGroup.position.set(player.pos.x, 0, player.pos.z);
+    moonGroup.visible = state.nightBlend > 0.02;
+    if (moonGroup.visible) {
+      moonGroup.position.y = -25 + state.nightBlend * 98;
+      moonHalo.scale.setScalar(1 + Math.sin(elapsed * 2.0) * 0.05);
+    }
+    starField.visible = state.nightBlend > 0.02;
+    if (starField.visible) {
+      starMat.opacity = state.nightBlend * (0.78 + Math.sin(elapsed * 3.1) * 0.14);
+      starField.rotation.y = elapsed * 0.012;
+    }
 
     // Subtle lightning flash in Storm Land!
     if (bIdx === 7 && Math.random() < 0.008) {
