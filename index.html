@@ -340,6 +340,69 @@
   }
   .btn-bats-hero:hover { filter: brightness(1.14); transform: translateY(-1px); }
   .btn-bats-hero:active { transform: translateY(3px); }
+  .btn-codes-hero {
+    background: linear-gradient(135deg, #eab308 0%, #f59e0b 55%, #ec4899 100%);
+    border: 3px solid #fef08a;
+    border-radius: 16px;
+    padding: 9px 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.75);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 4px 0 #78350f, 0 0 16px rgba(250, 204, 21, 0.55);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .btn-codes-hero:hover { filter: brightness(1.14); transform: translateY(-1px); }
+  .btn-codes-hero:active { transform: translateY(3px); }
+  .codes-box {
+    max-width: 480px;
+  }
+  .code-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .code-input {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.9);
+    border: 3px solid rgba(250, 204, 21, 0.55);
+    border-radius: 14px;
+    padding: 12px 15px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    outline: none;
+  }
+  .code-input:focus { border-color: #fde047; box-shadow: 0 0 18px rgba(250, 204, 21, 0.45); }
+  .code-feedback {
+    min-height: 24px;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .code-redeemed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .code-badge-item {
+    background: rgba(34, 197, 94, 0.16);
+    border: 2px solid #4ade80;
+    border-radius: 12px;
+    padding: 9px 14px;
+    color: #dcfce7;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
   #bat-bar-btn {
     cursor: pointer;
     pointer-events: auto;
@@ -1386,6 +1449,7 @@
       <div class="hud-quick-row">
         <button type="button" class="btn-crystal-hero" id="open-crystal-btn" title="Roll Crystals & Mutate Farm Animals (G)">💎 Crystals (G)</button>
         <button type="button" class="btn-bats-hero" id="open-bats-btn" title="Buy & Equip 3D Bonk Bats">🏏 Bats</button>
+        <button type="button" class="btn-codes-hero" id="open-codes-btn" title="Redeem Secret Codes">🎁 Codes</button>
       </div>
     </div>
 
@@ -1592,6 +1656,30 @@
     <div class="modal-footer">
       <span id="trade-footer-msg">Pick one of your Farm Pen animals and accept the AI's random offer!</span>
       <span>Tip: Click any AI player on the leaderboard to trade!</span>
+    </div>
+  </div>
+</div>
+
+<!-- Secret Codes Modal -->
+<div class="modal-backdrop" id="codes-modal">
+  <div class="modal-box codes-box">
+    <div class="modal-header">
+      <h2>🎁 Secret Codes</h2>
+      <button class="close-btn" id="close-codes-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:#cbd5e1; font-size:14px; margin:0 0 12px 0; text-align:center;">
+        Type a secret code below to unlock special powers!
+      </p>
+      <div class="code-input-row">
+        <input type="text" class="code-input" id="code-input" placeholder="Enter code..." maxlength="32" autocomplete="off">
+        <button type="button" class="buy-btn" id="redeem-code-btn" style="width:auto; padding:10px 18px; font-size:15px;">✅ Redeem</button>
+      </div>
+      <div class="code-feedback" id="code-feedback"></div>
+      <div class="code-redeemed-list" id="code-redeemed-list"></div>
+    </div>
+    <div class="modal-footer">
+      <span>Only 2 secret codes exist in Steal an Egg!</span>
     </div>
   </div>
 </div>
@@ -2479,6 +2567,9 @@
     trainedSpeed: 0,
     isOwner: false,
     ownerMaxSpeed: false,
+    infMoney: false,
+    infSpeed: false,
+    redeemedCodes: [],
     slowMode: false,
     aiNpcsEnabled: true,
     difficulty: 'hard',
@@ -2600,11 +2691,13 @@
     return 0.35 + (state.upgrades.treadmill - 1) * 0.50 + Math.max(0, state.upgrades.treadmill - 10) * 2.2;
   }
   function getPlayerWalkSpeed() {
+    if (state.infSpeed) return Infinity;
     const baseWalk = (12.5 + (state.upgrades.speed - 1) * 5.0 + (state.level - 1) * 1.5 + Math.min(MAX_TRAINED_SPEED, state.trainedSpeed)) * getTrailSpeedMult();
     if (state.isOwner && state.ownerMaxSpeed) return Math.max(750, baseWalk);
     return baseWalk;
   }
   function getPlayerSprintSpeed() {
+    if (state.infSpeed) return Infinity;
     if (state.isOwner && state.ownerMaxSpeed) return Math.max(1050, getPlayerWalkSpeed() * 1.40);
     return getPlayerWalkSpeed() * 1.40;
   }
@@ -2612,6 +2705,7 @@
   // Keeps world/background travel calm & controllable even at 1,000–1,000,000+ Speed
   // while strictly preserving speed advantage (higher Speed ALWAYS outruns lower Speed!).
   function toWorldSpeed(rawSpeed) {
+    if (rawSpeed === Infinity) return 90;
     if (!Number.isFinite(rawSpeed) || rawSpeed <= 0) return 0;
     if (rawSpeed <= 24) return rawSpeed;
     const compressed = 24 + 11 * Math.log1p((rawSpeed - 24) / 22);
@@ -2619,10 +2713,12 @@
     return 72 + 18 * (1 - Math.exp(-(compressed - 72) / 18));
   }
   function getBodySpeedIntensity(rawSpeed) {
+    if (rawSpeed === Infinity) return 1;
     if (!Number.isFinite(rawSpeed) || rawSpeed <= 18) return 0;
     return Math.min(1, Math.log1p((rawSpeed - 18) / 24) / 3.0);
   }
   function getBodyWalkFreq(rawSpeed) {
+    if (rawSpeed === Infinity) return 68;
     if (!Number.isFinite(rawSpeed) || rawSpeed <= 14) return 14;
     return Math.min(68, 14 + Math.log1p((rawSpeed - 14) / 9) * 13.0);
   }
@@ -2630,7 +2726,7 @@
     return 100 + (state.upgrades.stamina - 1) * 22;
   }
   function getDashCooldownMax() {
-    if (state.isOwner && state.ownerMaxSpeed) return 0.6;
+    if (state.infSpeed || (state.isOwner && state.ownerMaxSpeed)) return 0.6;
     return Math.max(1.8, 5.0 - (state.upgrades.stamina - 1) * 0.34);
   }
   function getJumpVelocity() {
@@ -2675,6 +2771,9 @@
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         money: Number.isFinite(state.money) ? Math.floor(state.money) : 'INF',
+        infMoney: !!state.infMoney,
+        infSpeed: !!state.infSpeed,
+        redeemedCodes: state.redeemedCodes,
         level: state.level,
         xp: Math.floor(state.xp),
         trainedSpeed: Math.round(state.trainedSpeed * 10) / 10,
@@ -2699,8 +2798,18 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
-      if (data.money === 'INF') state.money = 1000000000;
-      else if (typeof data.money === 'number' && Number.isFinite(data.money)) state.money = data.money;
+      if (data.infMoney) {
+        state.infMoney = true;
+        state.money = Infinity;
+      } else if (data.money === 'INF') {
+        state.money = 1000000000;
+      } else if (typeof data.money === 'number' && Number.isFinite(data.money)) {
+        state.money = data.money;
+      }
+      if (data.infSpeed) state.infSpeed = true;
+      if (Array.isArray(data.redeemedCodes)) {
+        state.redeemedCodes = data.redeemedCodes.filter(c => c === 'I LOVE HENRY' || c === 'I LOVE THIS GAME');
+      }
       if (typeof data.level === 'number') state.level = Math.min(MAX_LEVEL, Math.max(1, Math.floor(data.level)));
       if (typeof data.xp === 'number') state.xp = Math.max(0, data.xp);
       if (typeof data.trainedSpeed === 'number') state.trainedSpeed = Math.min(MAX_TRAINED_SPEED, Math.max(0, data.trainedSpeed));
@@ -9024,11 +9133,67 @@
   function closeAllModals() {
     document.getElementById('shop-modal').classList.remove('open');
     document.getElementById('crystal-modal').classList.remove('open');
+    document.getElementById('codes-modal').classList.remove('open');
     document.getElementById('trails-modal').classList.remove('open');
     document.getElementById('trade-modal').classList.remove('open');
     document.getElementById('index-modal').classList.remove('open');
     document.getElementById('avatar-modal').classList.remove('open');
     state.modalOpen = false;
+  }
+
+  // =========================================================================
+  // SECRET CODES SYSTEM (ONLY 2 CODES!)
+  // =========================================================================
+  function renderCodesModal() {
+    const list = document.getElementById('code-redeemed-list');
+    if (!list) return;
+    if (state.redeemedCodes.length === 0) {
+      list.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px;">No codes redeemed yet.</div>';
+      return;
+    }
+    list.innerHTML = state.redeemedCodes.map(code => {
+      const reward = code === 'I LOVE HENRY' ? '💰 INF MONEY ($INF)' : '⚡ INF SPEED (∞ Speed)';
+      return `<div class="code-badge-item"><span>✅ ${code}</span><span style="color:#fde047;">${reward}</span></div>`;
+    }).join('');
+  }
+
+  function redeemSecretCode() {
+    const input = document.getElementById('code-input');
+    const fb = document.getElementById('code-feedback');
+    if (!input || !fb) return;
+    const normalized = input.value.trim().replace(/\s+/g, ' ').toUpperCase();
+    input.value = '';
+
+    if (normalized === 'I LOVE HENRY') {
+      state.infMoney = true;
+      state.money = Infinity;
+      if (!state.redeemedCodes.includes('I LOVE HENRY')) state.redeemedCodes.push('I LOVE HENRY');
+      SFX.crystalWin(true);
+      flashScreen('rgba(250, 204, 21, 0.5)');
+      spawnBurst(player.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0xfde047, 45);
+      fb.style.color = '#4ade80';
+      fb.textContent = '🎉 CODE REDEEMED! You now have 💰 INF MONEY ($INF)!!';
+      saveGame();
+      updateHUD();
+      renderCodesModal();
+      showToast('👑 CODE "I LOVE HENRY" REDEEMED! 💰 INFINITE MONEY UNLOCKED!!', '#fde047');
+    } else if (normalized === 'I LOVE THIS GAME') {
+      state.infSpeed = true;
+      if (!state.redeemedCodes.includes('I LOVE THIS GAME')) state.redeemedCodes.push('I LOVE THIS GAME');
+      SFX.crystalWin(true);
+      flashScreen('rgba(56, 189, 248, 0.5)');
+      spawnBurst(player.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0x38bdf8, 45);
+      fb.style.color = '#38bdf8';
+      fb.textContent = '🎉 CODE REDEEMED! You now have ⚡ INF SPEED (∞ Speed)!!';
+      saveGame();
+      updateHUD();
+      renderCodesModal();
+      showToast('⚡ CODE "I LOVE THIS GAME" REDEEMED! ∞ INFINITE SPEED UNLOCKED!!', '#38bdf8');
+    } else {
+      SFX.locked();
+      fb.style.color = '#fb7185';
+      fb.textContent = '❌ Invalid code! Try again.';
+    }
   }
 
   const AVATAR_PRESETS = [
@@ -9190,6 +9355,12 @@
       if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
       if (which === 'shop') renderShop();
       if (which === 'crystal') renderCrystalModal();
+      if (which === 'codes') {
+        const fb = document.getElementById('code-feedback');
+        if (fb) fb.textContent = '';
+        renderCodesModal();
+        setTimeout(() => { const inp = document.getElementById('code-input'); if (inp) inp.focus(); }, 40);
+      }
       if (which === 'trails') renderTrailsShop();
       if (which === 'trade') {
         tradeState.npcIdx = Math.floor(Math.random() * aiNpcs.length);
@@ -9217,14 +9388,17 @@
     document.getElementById('base-slots-display').textContent = `Farm: ${placedCount} / 16`;
     document.getElementById('shield-display').textContent = `🛡️ ${state.shieldsRemaining}`;
     const slowWalkSpeed = Math.min(14, getPlayerWalkSpeed() * 0.5);
+    const curSprintSpd = getPlayerSprintSpeed();
     document.getElementById('speed-stat').textContent = state.slowMode
       ? Math.round(slowWalkSpeed * 1.4).toLocaleString()
-      : Math.round(getPlayerSprintSpeed()).toLocaleString();
+      : (curSprintSpd === Infinity ? '∞' : Math.round(curSprintSpd).toLocaleString());
     document.getElementById('trained-stat').textContent = state.slowMode
       ? '(🐢 SLOW)'
-      : ((state.isOwner && state.ownerMaxSpeed)
-        ? '(👑 MAX)'
-        : `(+${state.trainedSpeed.toFixed(1)} gym)`);
+      : (state.infSpeed
+        ? '(♾️ INF)'
+        : ((state.isOwner && state.ownerMaxSpeed)
+          ? '(👑 MAX)'
+          : `(+${state.trainedSpeed.toFixed(1)} gym)`));
 
     // Level & XP HUD (Max Level 20)
     const lvlEl = document.getElementById('level-display');
@@ -9397,6 +9571,15 @@
   document.getElementById('shop-tab-bats').addEventListener('click', () => { activeShopTab = 'bats'; renderShop(); });
   document.getElementById('open-crystal-btn').addEventListener('click', () => toggleModal('crystal'));
   document.getElementById('close-crystal-btn').addEventListener('click', closeAllModals);
+  document.getElementById('open-codes-btn').addEventListener('click', () => toggleModal('codes'));
+  document.getElementById('close-codes-btn').addEventListener('click', closeAllModals);
+  document.getElementById('redeem-code-btn').addEventListener('click', redeemSecretCode);
+  document.getElementById('code-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      redeemSecretCode();
+    }
+  });
   document.getElementById('bat-bar-btn').addEventListener('click', trySwingBat);
   document.getElementById('close-shop-btn').addEventListener('click', closeAllModals);
   document.getElementById('open-index-btn').addEventListener('click', () => toggleModal('index'));
@@ -9794,7 +9977,7 @@
           playerBody.rotation.y += diffAngle * Math.min(1, dt * 14);
 
           // Tight stamina drain (+35% heavier when carrying an egg; exhaustion cooldown at 0!)
-          if (wantsSprint && state.dashTimer <= 0 && !(state.isOwner && state.ownerMaxSpeed)) {
+          if (wantsSprint && state.dashTimer <= 0 && !state.infSpeed && !(state.isOwner && state.ownerMaxSpeed)) {
             const eggDrainMult = state.carryingEgg ? 1.35 : 1.0;
             state.stamina = Math.max(0, state.stamina - 42 * eggDrainMult * dt);
             if (state.stamina <= 0) {
