@@ -1892,6 +1892,16 @@
       setTimeout(() => playTone(180, 0.22, 'sawtooth', 0.22, 95), 70);
       setTimeout(() => playTone(120, 0.28, 'sine', 0.2, 62), 140);
     },
+    flyAway() {
+      // Comic monster knockback POW + flying whistle whoosh!
+      playTone(160, 0.14, 'sawtooth', 0.28, 55);
+      playTone(340, 0.16, 'triangle', 0.24, 155);
+      setTimeout(() => playTone(460, 0.42, 'sine', 0.2, 980), 65);
+      setTimeout(() => playTone(880, 0.35, 'triangle', 0.14, 280), 340);
+    },
+    bounce() {
+      playTone(170, 0.12, 'triangle', 0.18, 85);
+    },
     shieldBlock() {
       playTone(620, 0.18, 'triangle', 0.24, 980);
       setTimeout(() => playTone(480, 0.2, 'sine', 0.2, 760), 60);
@@ -2211,7 +2221,8 @@
     nightBlend: 0,
     nightWallRise: 0,
     nightWarningShown: false,
-    wallBumpToastTimer: 0
+    wallBumpToastTimer: 0,
+    droppedResidents: [] // { originBiomeIdx, eggTypeIdx, liveBiomeIdx, x, z }
   };
 
   function getDiff() {
@@ -2373,7 +2384,8 @@
         collected: state.collected,
         hatchedThings: state.hatchedThings,
         ownedTrails: state.ownedTrails,
-        equippedTrail: state.equippedTrail
+        equippedTrail: state.equippedTrail,
+        droppedResidents: state.droppedResidents
       }));
     } catch (e) {}
   }
@@ -2436,6 +2448,21 @@
       }
       if (typeof data.equippedTrail === 'string' && state.ownedTrails.includes(data.equippedTrail)) {
         state.equippedTrail = data.equippedTrail;
+      }
+      if (Array.isArray(data.droppedResidents)) {
+        state.droppedResidents = data.droppedResidents
+          .filter(r => r && typeof r.originBiomeIdx === 'number' && typeof r.liveBiomeIdx === 'number'
+            && r.originBiomeIdx >= 0 && r.originBiomeIdx < BIOMES.length
+            && r.liveBiomeIdx >= 0 && r.liveBiomeIdx < BIOMES.length
+            && r.originBiomeIdx !== r.liveBiomeIdx)
+          .slice(-24)
+          .map(r => ({
+            originBiomeIdx: r.originBiomeIdx,
+            eggTypeIdx: (typeof r.eggTypeIdx === 'number' && r.eggTypeIdx >= 0 && r.eggTypeIdx < EGG_TYPES.length) ? r.eggTypeIdx : 0,
+            liveBiomeIdx: r.liveBiomeIdx,
+            x: typeof r.x === 'number' ? r.x : 0,
+            z: typeof r.z === 'number' ? r.z : (-(r.liveBiomeIdx + 0.5) * BIOME_LENGTH)
+          }));
       }
       state.shieldsRemaining = state.upgrades.shield;
       state.stamina = getMaxStamina();
@@ -5781,6 +5808,178 @@
 
   // Back wall at the very end of Biome 25 (Possible / Impossible)
   const endWallZ = -BIOMES.length * BIOME_LENGTH;
+
+  // =========================================================================
+  // 8B. DROPPED BIOME RESIDENTS (Creatures dropped in another biome LIVE there!)
+  // =========================================================================
+  const MAX_DROPPED_RESIDENTS = 24;
+  const droppedResidentObjs = [];
+
+  function clampResidentPosInBiome(liveBiomeIdx, x, z) {
+    const zStart = -liveBiomeIdx * BIOME_LENGTH;
+    const zEnd = zStart - BIOME_LENGTH;
+    const cx = Math.max(-(ROAD_HALF_WIDTH - 4.2), Math.min(ROAD_HALF_WIDTH - 4.2, x));
+    const cz = Math.max(zEnd + 6, Math.min(zStart - 6, z));
+    return { x: cx, z: cz, zStart, zEnd };
+  }
+
+  function spawnDroppedResidentVisual(data) {
+    const originBiome = BIOMES[data.originBiomeIdx];
+    const liveBiome = BIOMES[data.liveBiomeIdx];
+    const et = EGG_TYPES[data.eggTypeIdx] || EGG_TYPES[0];
+    if (!originBiome || !liveBiome) return null;
+
+    const clamped = clampResidentPosInBiome(data.liveBiomeIdx, data.x, data.z);
+    data.x = clamped.x;
+    data.z = clamped.z;
+
+    const root = new THREE.Group();
+    const creatureMesh = createMonsterMesh(originBiome.id);
+    const resScale = Math.min(1.35, originBiome.scale * 0.78);
+    creatureMesh.scale.setScalar(resScale);
+    initMonsterBaseY(creatureMesh);
+    if (creatureMesh.userData.sleepSprite) creatureMesh.userData.sleepSprite.visible = false;
+    if (creatureMesh.userData.angrySprite) creatureMesh.userData.angrySprite.visible = false;
+    root.add(creatureMesh);
+
+    // Glowing home ring underneath so players immediately spot visitors living in another biome!
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.15, 1.55, 22),
+      new THREE.MeshBasicMaterial({ color: et.hex, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.08;
+    root.add(ring);
+
+    const tag = createFloatingLabelSprite(
+      `🏠 ${et.emoji} ${originBiome.monsterName}`,
+      `Lives in ${liveBiome.name}!`,
+      et.color
+    );
+    tag.position.set(0, 3.6 + resScale * 1.15, 0);
+    tag.scale.set(4.2, 1.32, 1);
+    root.add(tag);
+
+    root.position.set(data.x, 0, data.z);
+    scene.add(root);
+
+    const obj = {
+      data,
+      root,
+      creatureMesh,
+      ring,
+      pos: new THREE.Vector3(data.x, 0, data.z),
+      targetX: data.x,
+      targetZ: data.z,
+      waitTimer: 0.8 + Math.random() * 1.8,
+      hopTimer: 1.5 + Math.random() * 3.0,
+      velY: 0,
+      phase: Math.random() * Math.PI * 2
+    };
+    droppedResidentObjs.push(obj);
+    return obj;
+  }
+
+  function addDroppedResident(originBiomeIdx, eggTypeIdx, liveBiomeIdx, dropX, dropZ) {
+    while (state.droppedResidents.length >= MAX_DROPPED_RESIDENTS) {
+      state.droppedResidents.shift();
+      const old = droppedResidentObjs.shift();
+      if (old) scene.remove(old.root);
+    }
+    const clamped = clampResidentPosInBiome(liveBiomeIdx, dropX, dropZ);
+    const data = { originBiomeIdx, eggTypeIdx, liveBiomeIdx, x: clamped.x, z: clamped.z };
+    state.droppedResidents.push(data);
+    const obj = spawnDroppedResidentVisual(data);
+    if (obj) {
+      const et = EGG_TYPES[eggTypeIdx] || EGG_TYPES[0];
+      spawnBurst(obj.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), et.hex, 30);
+    }
+    return obj;
+  }
+
+  function pickUpDroppedResident(resObj) {
+    if (!resObj) return;
+    if (state.carryingEgg !== null) {
+      showToast('🥚 Bring your current egg back to Base first!', '#f59e0b');
+      return;
+    }
+    const { originBiomeIdx, eggTypeIdx, liveBiomeIdx } = resObj.data;
+    const originBiome = BIOMES[originBiomeIdx];
+    const liveBiome = BIOMES[liveBiomeIdx];
+    const et = EGG_TYPES[eggTypeIdx] || EGG_TYPES[0];
+
+    scene.remove(resObj.root);
+    const oi = droppedResidentObjs.indexOf(resObj);
+    if (oi >= 0) droppedResidentObjs.splice(oi, 1);
+    const di = state.droppedResidents.indexOf(resObj.data);
+    if (di >= 0) state.droppedResidents.splice(di, 1);
+
+    setCarriedEgg(originBiomeIdx, eggTypeIdx);
+    spawnBurst(resObj.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), et.hex, 22);
+    SFX.steal();
+    showToast(`🏠 Picked up ${et.emoji} ${originBiome.monsterName} (from ${liveBiome.name})! Bring it to Farm Base!`, et.color);
+    saveGame();
+    updateHUD();
+  }
+
+  function updateDroppedResidents(dt, elapsed) {
+    for (const res of droppedResidentObjs) {
+      const near = Math.abs(player.pos.z - res.pos.z) < 260;
+      res.root.visible = near;
+      if (!near) continue;
+
+      res.ring.rotation.z = elapsed * 1.4 + res.phase;
+
+      // Playful wandering inside its adopted biome home!
+      const dx = res.targetX - res.pos.x;
+      const dz = res.targetZ - res.pos.z;
+      const dist = Math.hypot(dx, dz);
+      let walking = false;
+      if (dist > 0.8) {
+        walking = true;
+        const step = Math.min(dist, 5.2 * dt);
+        res.pos.x += (dx / dist) * step;
+        res.pos.z += (dz / dist) * step;
+        const targetAng = Math.atan2(dx, dz);
+        let da = targetAng - res.creatureMesh.rotation.y;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        res.creatureMesh.rotation.y += da * Math.min(1, dt * 6);
+      } else {
+        res.waitTimer -= dt;
+        if (res.waitTimer <= 0) {
+          res.waitTimer = 1.6 + Math.random() * 2.8;
+          const zStart = -res.data.liveBiomeIdx * BIOME_LENGTH;
+          const zEnd = zStart - BIOME_LENGTH;
+          res.targetX = (Math.random() - 0.5) * (ROAD_HALF_WIDTH * 1.45);
+          res.targetZ = zEnd + 7 + Math.random() * (BIOME_LENGTH - 14);
+          res.data.x = res.pos.x;
+          res.data.z = res.pos.z;
+        }
+      }
+
+      // Happy little hops!
+      res.hopTimer -= dt;
+      if (res.hopTimer <= 0 && res.pos.y <= 0.01) {
+        res.velY = 6.8;
+        res.hopTimer = 2.4 + Math.random() * 3.8;
+      }
+      res.velY -= 24 * dt;
+      res.pos.y += res.velY * dt;
+      if (res.pos.y < 0) {
+        res.pos.y = 0;
+        res.velY = 0;
+      }
+
+      res.root.position.set(res.pos.x, res.pos.y, res.pos.z);
+      animateMonster(res.creatureMesh, elapsed + res.phase, walking ? 1.15 : 0.45);
+    }
+  }
+
+  // Restore any creatures that previously moved into other biomes!
+  for (const savedRes of state.droppedResidents) {
+    spawnDroppedResidentVisual(savedRes);
+  }
   const endWall = new THREE.Mesh(
     new THREE.BoxGeometry(ROAD_HALF_WIDTH * 2 + 5, 16, 2),
     matStd(0x18040b, { emissive: 0xff2255, emissiveIntensity: 0.5 })
@@ -6080,7 +6279,14 @@
     pitch: -0.22,
     walkPhase: 0,
     rawMoveSpeed: 14,
-    footSparkTimer: 0
+    footSparkTimer: 0,
+    flyTimer: 0,
+    flyVelX: 0,
+    flyVelZ: 0,
+    flySpinX: 0,
+    flySpinZ: 0,
+    flyBounces: 0,
+    flyTrailTimer: 0
   };
   const camSmoothPos = new THREE.Vector3(0, 5, 38);
   let camSmoothInit = false;
@@ -6703,7 +6909,32 @@
       if (npc.mode === 'return_egg') moveSpeed = npc.speed * 1.18;
       if (npc.mode === 'farm_wander') moveSpeed = Math.min(20, npc.speed * 0.55);
 
-      if (npc.mode === 'celebrate' || npc.mode === 'oof_pause') {
+      if (npc.flyTimer > 0) {
+        // NPC got hit by a monster — FLYING AWAY through the air spinning!
+        npc.flyTimer -= dt;
+        const drag = Math.exp(-dt * 0.55);
+        npc.flyVelX *= drag;
+        npc.flyVelZ *= drag;
+        npc.pos.x += npc.flyVelX * dt;
+        npc.pos.z += npc.flyVelZ * dt;
+        const nMaxX = npc.pos.z > 0 ? (BASE_HALF_WIDTH - 2.5) : (ROAD_HALF_WIDTH - 2.2);
+        if (npc.pos.x > nMaxX || npc.pos.x < -nMaxX) {
+          npc.pos.x = Math.max(-nMaxX, Math.min(nMaxX, npc.pos.x));
+          npc.flyVelX *= -0.6;
+        }
+        npc.pos.z = Math.max(endWallZ + 3, Math.min(BASE_DEPTH - 2.5, npc.pos.z));
+        npc.body.rotation.x += (npc.flySpinX || 10) * dt;
+        npc.body.rotation.z += (npc.flySpinZ || 6) * dt;
+        if (npc.flyTimer <= 0) {
+          npc.flyTimer = 0;
+          npc.body.rotation.x = 0;
+          npc.body.rotation.z = 0;
+          npc.mode = 'oof_pause';
+          npc.waitTimer = 1.2;
+        }
+      } else if (npc.mode === 'celebrate' || npc.mode === 'oof_pause') {
+        npc.body.rotation.x = 0;
+        npc.body.rotation.z = 0;
         npc.waitTimer -= dt;
         if (npc.waitTimer <= 0) {
           pickNpcNextTask(npc);
@@ -6794,14 +7025,24 @@
             if (npc.catchCheckTimer <= 0) {
               npc.catchCheckTimer = 3.2;
               if (Math.random() < 0.08) {
-                // Got caught by the monster! Drop & respawn the egg back in its biome!
-                if (nearPlayer) spawnBurst(npc.pos, 0xef4444, 16);
+                // Got hit by the monster — send the AI player FLYING away!
+                if (nearPlayer) {
+                  spawnBurst(npc.pos, 0xfef08a, 20);
+                  spawnBurst(npc.pos, 0xef4444, 14);
+                }
                 releaseNpcStolenSlot(npc);
                 setNpcCarriedEgg(npc, null);
-                npc.pos.set((Math.random() - 0.5) * 8, 0, 20 + Math.random() * 10);
+                npc.flyTimer = 2.2;
+                npc.flyBounces = 0;
+                npc.velY = 25;
+                npc.onGround = false;
+                npc.flyVelX = (Math.random() - 0.5) * 28;
+                npc.flyVelZ = 42 + Math.random() * 14;
+                npc.flySpinX = 11;
+                npc.flySpinZ = (Math.random() < 0.5 ? 1 : -1) * 7.5;
                 npc.mode = 'oof_pause';
-                npc.waitTimer = 2.0;
-                setNpcStatusLabel(npc, '💥 OOF! Caught!', '#ef4444');
+                npc.waitTimer = 2.4;
+                setNpcStatusLabel(npc, '✈️💥 Sent Flying!', '#ef4444');
               }
             }
           }
@@ -6869,13 +7110,29 @@
         }
       }
 
-      // Gravity for NPC jumps
+      // Gravity for NPC jumps & knockback fly-away bounces!
       npc.velY -= 34 * dt;
       npc.pos.y += npc.velY * dt;
       if (npc.pos.y <= 0) {
-        npc.pos.y = 0;
-        npc.velY = 0;
-        npc.onGround = true;
+        if (npc.flyTimer > 0 && Math.abs(npc.velY) > 7 && (npc.flyBounces || 0) < 2) {
+          npc.pos.y = 0.06;
+          npc.velY = Math.abs(npc.velY) * 0.42;
+          npc.flyVelX *= 0.55;
+          npc.flyVelZ *= 0.55;
+          npc.flyBounces = (npc.flyBounces || 0) + 1;
+          if (nearPlayer) spawnBurst(npc.pos, 0xf8fafc, 8);
+        } else {
+          npc.pos.y = 0;
+          npc.velY = 0;
+          npc.onGround = true;
+          if (npc.flyTimer > 0) {
+            npc.flyTimer = 0;
+            npc.body.rotation.x = 0;
+            npc.body.rotation.z = 0;
+            npc.mode = 'oof_pause';
+            npc.waitTimer = 1.2;
+          }
+        }
       }
 
       npc.group.position.copy(npc.pos);
@@ -7189,15 +7446,21 @@
       return;
     }
 
-    // Caught! Drop egg, lose cash penalty, calm ALL chasing monsters, and send player back to Base
+    // Hit by monster! Launch player FLYING away through the air!
+    // If hit inside the egg's original biome -> monster takes it back!
+    // If dropped in a DIFFERENT biome -> the creature moves in and LIVES in that biome!
     const diff = getDiff();
     const cashLost = Number.isFinite(state.money) ? Math.floor(state.money * diff.catchCashLoss) : 0;
     if (cashLost > 0) state.money = Math.max(0, state.money - cashLost);
+    const lossMsg = cashLost > 0 ? ` (Lost ${formatMoney(cashLost)})` : '';
 
-    SFX.caught();
-    flashScreen('rgba(220, 38, 38, 0.65)');
-    const lossMsg = cashLost > 0 ? ` Lost ${formatMoney(cashLost)}!` : '';
-    showToast(`💥 Caught by ${br.biome.emoji} ${br.biome.monsterName}!${lossMsg} Back to Base!`, '#ef4444');
+    const hitBiomeIdx = getCurrentBiomeIndex();
+    const carried = state.carryingEgg ? { ...state.carryingEgg } : null;
+
+    SFX.flyAway();
+    flashScreen('rgba(239, 68, 68, 0.55)');
+    spawnBurst(player.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), 0xfef08a, 34);
+    spawnBurst(player.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), 0xef4444, 22);
 
     clearAllProjectiles();
     for (const m of biomeRuntime) {
@@ -7210,32 +7473,74 @@
         m.monsterMesh.userData.angrySprite.visible = false;
       }
     }
-    if (state.carryingEgg) {
-      const originBr = biomeRuntime[state.carryingEgg.biomeIdx];
-      const slot = originBr && originBr.eggs[state.carryingEgg.eggTypeIdx];
+
+    if (carried) {
+      const originBr = biomeRuntime[carried.biomeIdx];
+      const et = EGG_TYPES[carried.eggTypeIdx] || EGG_TYPES[0];
+      const slot = originBr && originBr.eggs[carried.eggTypeIdx];
       if (slot) {
         slot.available = true;
         slot.eggMesh.visible = true;
         slot.beacon.visible = !state.isNight;
         slot.lockDome.visible = state.isNight;
       }
+
+      if (hitBiomeIdx >= 0 && hitBiomeIdx !== carried.biomeIdx) {
+        // Dropped in ANOTHER biome — the creature settles in and LIVES there!
+        addDroppedResident(carried.biomeIdx, carried.eggTypeIdx, hitBiomeIdx, player.pos.x, player.pos.z);
+        const dropBiome = BIOMES[hitBiomeIdx];
+        showToast(
+          `✈️🏠 ${br.biome.emoji} ${br.biome.monsterName} sent you FLYING! Your dropped ${et.emoji} ${originBr.biome.monsterName} now LIVES in ${dropBiome.name}!${lossMsg}`,
+          et.color
+        );
+      } else {
+        // Hit inside the SAME biome where you got the egg — monster takes it back!
+        showToast(
+          `✈️💥 ${br.biome.emoji} ${br.biome.monsterName} sent you FLYING and took its egg back to ${originBr.biome.name}!${lossMsg}`,
+          '#ef4444'
+        );
+      }
+    } else {
+      showToast(`✈️💥 ${br.biome.emoji} ${br.biome.monsterName} sent you FLYING!${lossMsg}`, '#ef4444');
     }
 
     state.activeChaserIdx = null;
     state.activeChaserSpeedMult = 1;
     state.slowTimer = 0;
     state.staminaExhaustedTimer = 0;
+    state.invulnTimer = 3.2;
     setCarriedEgg(null);
 
-    // Respawn safely inside Farm Base
-    player.pos.set(0, 0, 22);
+    // Compute dramatic knockback launch vector AWAY from the monster!
+    let kx = player.pos.x - br.monsterMesh.position.x;
+    let kz = player.pos.z - br.monsterMesh.position.z;
+    const kLen = Math.hypot(kx, kz);
+    if (kLen < 0.1) {
+      kx = (Math.random() - 0.5) * 0.6;
+      kz = 1.0;
+    } else {
+      kx /= kLen;
+      kz /= kLen;
+    }
+    // Slight +Z bias so flights soar dramatically down the biome corridor instead of slamming into side walls
+    if (kz < 0.25) kz += 0.45;
+    const kNorm = Math.hypot(kx, kz) || 1;
+    kx /= kNorm;
+    kz /= kNorm;
+
+    const launchPower = 46 + Math.min(26, br.biome.scale * 11);
+    player.flyVelX = kx * launchPower;
+    player.flyVelZ = kz * launchPower;
+    player.velY = 25 + Math.min(12, br.biome.scale * 5);
+    player.onGround = false;
+    player.flyTimer = 5.0;
+    player.flyBounces = 0;
+    player.flySpinX = 11.5;
+    player.flySpinZ = (Math.random() < 0.5 ? 1 : -1) * 7.5;
+    player.flyTrailTimer = 0;
     player.velX = 0;
     player.velZ = 0;
-    player.velY = 0;
-    player.yaw = 0;
-    camSmoothInit = false;
     clearSpeedGhosts();
-    resetPlayerTrail();
     state.onTreadmill = false;
     state.stamina = getMaxStamina();
     state.shieldsRemaining = state.upgrades.shield;
@@ -7270,6 +7575,11 @@
     player.velX = 0;
     player.velZ = 0;
     player.velY = 0;
+    player.flyTimer = 0;
+    player.flyVelX = 0;
+    player.flyVelZ = 0;
+    playerBody.rotation.x = 0;
+    playerBody.rotation.z = 0;
     player.yaw = 0;
     camSmoothInit = false;
     clearSpeedGhosts();
@@ -7414,6 +7724,30 @@
       return;
     }
 
+    // 6. Check Dropped Living Residents in other biomes!
+    if (state.carryingEgg === null) {
+      let bestRes = null;
+      let bestResDist = 4.4;
+      for (const res of droppedResidentObjs) {
+        if (!res.root.visible) continue;
+        const dist = Math.hypot(player.pos.x - res.pos.x, player.pos.z - res.pos.z);
+        if (dist < bestResDist) {
+          bestResDist = dist;
+          bestRes = res;
+        }
+      }
+      if (bestRes) {
+        const ob = BIOMES[bestRes.data.originBiomeIdx];
+        const lb = BIOMES[bestRes.data.liveBiomeIdx];
+        const et = EGG_TYPES[bestRes.data.eggTypeIdx] || EGG_TYPES[0];
+        currentInteractAction = { type: 'pickup_resident', resObj: bestRes };
+        promptEl.textContent = `🏠 [E] Pick Up ${et.emoji} ${ob.monsterName} (Lives in ${lb.name})`;
+        promptEl.className = '';
+        promptEl.style.display = 'block';
+        return;
+      }
+    }
+
     promptEl.style.display = 'none';
   }
 
@@ -7431,6 +7765,8 @@
       removeAnimalFromPedestal(currentInteractAction.pedIdx);
     } else if (currentInteractAction.type === 'steal') {
       stealEgg(currentInteractAction.biomeIdx, currentInteractAction.eggTypeIdx);
+    } else if (currentInteractAction.type === 'pickup_resident') {
+      pickUpDroppedResident(currentInteractAction.resObj);
     }
   }
 
@@ -8502,7 +8838,74 @@
         }
       }
 
-      if (!state.onTreadmill) {
+      if (player.flyTimer > 0) {
+        // Flying away through the air after getting hit by an animal/monster!
+        tmBanner.style.display = 'none';
+        player.flyTimer -= dt;
+        const prevPlayerZ = player.pos.z;
+        const airDrag = Math.exp(-dt * 0.55);
+        player.flyVelX *= airDrag;
+        player.flyVelZ *= airDrag;
+        player.pos.x += player.flyVelX * dt;
+        player.pos.z += player.flyVelZ * dt;
+
+        // Gravity & playful bouncing on landing!
+        player.velY -= 32 * dt;
+        player.pos.y += player.velY * dt;
+
+        // Bounce cleanly off corridor walls so you never get stuck
+        const flyMaxX = player.pos.z > 0 ? (BASE_HALF_WIDTH - 1.5) : (ROAD_HALF_WIDTH - 1.3);
+        if (player.pos.x > flyMaxX || player.pos.x < -flyMaxX) {
+          player.pos.x = Math.max(-flyMaxX, Math.min(flyMaxX, player.pos.x));
+          player.flyVelX *= -0.6;
+        }
+        if (player.pos.z < endWallZ + 2 || player.pos.z > BASE_DEPTH - 1.8) {
+          player.pos.z = Math.max(endWallZ + 2, Math.min(BASE_DEPTH - 1.8, player.pos.z));
+          player.flyVelZ *= -0.5;
+        }
+        // Only bounce off Big Night Wall if flying lower than its top (you can soar right over it!)
+        if ((state.isNight || state.nightWallRise > 0.15) && player.pos.y < NIGHT_WALL_HEIGHT * state.nightWallRise) {
+          if (prevPlayerZ >= 0 && player.pos.z < NIGHT_WALL_COLLIDE_Z) {
+            player.pos.z = NIGHT_WALL_COLLIDE_Z;
+            player.flyVelZ = Math.abs(player.flyVelZ) * 0.5;
+          } else if (prevPlayerZ < 0 && player.pos.z > -NIGHT_WALL_COLLIDE_Z) {
+            player.pos.z = -NIGHT_WALL_COLLIDE_Z;
+            player.flyVelZ = -Math.abs(player.flyVelZ) * 0.5;
+          }
+        }
+
+        // Comic air-trail puffs while soaring!
+        player.flyTrailTimer -= dt;
+        if (player.flyTrailTimer <= 0) {
+          player.flyTrailTimer = 0.065;
+          spawnBurst(new THREE.Vector3(player.pos.x, player.pos.y + 1.2, player.pos.z), 0xfef08a, 3);
+        }
+
+        if (player.pos.y <= 0) {
+          if (player.flyBounces < 2 && Math.abs(player.velY) > 7.5) {
+            player.pos.y = 0.06;
+            player.velY = Math.abs(player.velY) * 0.42;
+            player.flyVelX *= 0.58;
+            player.flyVelZ *= 0.58;
+            player.flySpinX *= 0.65;
+            player.flySpinZ *= 0.65;
+            player.flyBounces++;
+            SFX.bounce();
+            spawnBurst(player.pos, 0xf8fafc, 12);
+          } else {
+            player.pos.y = 0;
+            player.velY = 0;
+            player.onGround = true;
+            player.flyTimer = 0;
+            player.flyVelX = 0;
+            player.flyVelZ = 0;
+            playerBody.rotation.x = 0;
+            playerBody.rotation.z = 0;
+            SFX.bounce();
+            spawnBurst(player.pos, 0xf8fafc, 10);
+          }
+        }
+      } else if (!state.onTreadmill) {
         tmBanner.style.display = 'none';
         const fwd = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
         const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
@@ -8623,8 +9026,9 @@
     }
 
     playerGroup.position.copy(player.pos);
-    updatePlayerTrail(dt, elapsed, moving, onBeltRunning);
+    updatePlayerTrail(dt, elapsed, moving || player.flyTimer > 0, onBeltRunning);
     updateAINpcs(dt, elapsed);
+    updateDroppedResidents(dt, elapsed);
 
     // Animate Farm Windmill blades & Trail Shop showcase crystal calmly when near Farm Base!
     if (player.pos.z > -90) {
@@ -8634,78 +9038,94 @@
       trailShopShowcase.position.y = 3.3 + Math.sin(elapsed * 2.0) * 0.20;
     }
 
-    // Animate player body SUPER FAST based on true raw Speed stat (while background stays calm!)
-    const activeBodyRawSpeed = onBeltRunning
-      ? Math.max(85, getPlayerSprintSpeed())
-      : (state.slowMode ? 12 : (player.rawMoveSpeed || getPlayerWalkSpeed()));
-    const bodyIntensity = (moving || onBeltRunning) && !state.slowMode
-      ? getBodySpeedIntensity(activeBodyRawSpeed)
-      : 0;
-    const walkFreq = onBeltRunning
-      ? Math.max(24, getBodyWalkFreq(activeBodyRawSpeed))
-      : (state.slowMode ? 8 : getBodyWalkFreq(activeBodyRawSpeed));
-
-    if (moving || onBeltRunning) {
-      player.walkPhase += dt * walkFreq;
-    }
-    const walkAnim = (moving || onBeltRunning) ? Math.sin(player.walkPhase) : 0;
-    const legSwing = 0.72 + bodyIntensity * 0.56;
-    const armSwing = 0.65 + bodyIntensity * 0.58;
-
-    pLegL.rotation.x = walkAnim * legSwing;
-    pLegR.rotation.x = -walkAnim * legSwing;
-    if (state.carryingEgg !== null) {
-      // Raise arms to hold egg (slight energetic tremor at high speed!)
-      const carryBounce = bodyIntensity * Math.sin(player.walkPhase * 2) * 0.06;
-      pArmL.rotation.x = Math.PI * 0.88 + carryBounce;
-      pArmR.rotation.x = Math.PI * 0.88 - carryBounce;
-      if (carriedEggVisual) {
-        carriedEggVisual.rotation.y = elapsed * 2.2;
-        if (carriedEggVisual.userData.spinGroup) carriedEggVisual.userData.spinGroup.rotation.y = elapsed * 3.0;
-        if (carriedEggVisual.userData.rainbowMat) {
-          carriedEggVisual.userData.rainbowMat.emissive.setHSL((elapsed * 0.5) % 1, 0.9, 0.45);
-        }
-      }
+    if (player.flyTimer > 0) {
+      // Wild tumbling ragdoll spin while flying through the air!
+      playerBody.rotation.x += player.flySpinX * dt;
+      playerBody.rotation.z += player.flySpinZ * dt;
+      playerBody.position.y = 0;
+      const flail = Math.sin(elapsed * 26);
+      pLegL.rotation.x = flail * 1.15;
+      pLegR.rotation.x = -flail * 1.15;
+      pArmL.rotation.x = Math.PI * 0.92 + flail * 0.45;
+      pArmR.rotation.x = Math.PI * 0.92 - flail * 0.45;
+      speedBlurL.visible = false;
+      speedBlurR.visible = false;
+      updateSpeedGhosts(dt, false, 0, 0);
     } else {
-      pArmL.rotation.x = -walkAnim * armSwing;
-      pArmR.rotation.x = walkAnim * armSwing;
-    }
+      // Animate player body SUPER FAST based on true raw Speed stat (while background stays calm!)
+      const activeBodyRawSpeed = onBeltRunning
+        ? Math.max(85, getPlayerSprintSpeed())
+        : (state.slowMode ? 12 : (player.rawMoveSpeed || getPlayerWalkSpeed()));
+      const bodyIntensity = (moving || onBeltRunning) && !state.slowMode
+        ? getBodySpeedIntensity(activeBodyRawSpeed)
+        : 0;
+      const walkFreq = onBeltRunning
+        ? Math.max(24, getBodyWalkFreq(activeBodyRawSpeed))
+        : (state.slowMode ? 8 : getBodyWalkFreq(activeBodyRawSpeed));
 
-    // Heroic forward sprint lean & rapid stride bounce when body runs fast!
-    const targetLean = (moving || onBeltRunning) ? (0.05 + bodyIntensity * 0.28) : 0;
-    playerBody.rotation.x += (targetLean - playerBody.rotation.x) * Math.min(1, dt * 14);
-    const targetBodyBounce = (moving || onBeltRunning)
-      ? Math.abs(Math.sin(player.walkPhase)) * (0.04 + bodyIntensity * 0.14)
-      : 0;
-    playerBody.position.y += (targetBodyBounce - playerBody.position.y) * Math.min(1, dt * 20);
+      if (moving || onBeltRunning) {
+        player.walkPhase += dt * walkFreq;
+      }
+      const walkAnim = (moving || onBeltRunning) ? Math.sin(player.walkPhase) : 0;
+      const legSwing = 0.72 + bodyIntensity * 0.56;
+      const armSwing = 0.65 + bodyIntensity * 0.58;
 
-    // Sonic/Flash spinning leg speed-blur rings (fade in above ~45 raw Speed!)
-    const blurOpacity = ((moving || onBeltRunning) && !state.slowMode && activeBodyRawSpeed >= 45)
-      ? Math.min(0.72, bodyIntensity * 0.78)
-      : 0;
-    const trObj = getEquippedTrailObj();
-    const blurHex = (trObj && trObj.id !== 'none') ? trObj.hex1 : 0x38bdf8;
-    legBlurMatL.color.setHex(blurHex);
-    legBlurMatR.color.setHex(blurHex);
-    legBlurMatL.opacity += (blurOpacity - legBlurMatL.opacity) * Math.min(1, dt * 12);
-    legBlurMatR.opacity = legBlurMatL.opacity;
-    speedBlurL.visible = legBlurMatL.opacity > 0.02;
-    speedBlurR.visible = speedBlurL.visible;
-    if (speedBlurL.visible) {
-      speedBlurL.rotation.z += dt * walkFreq * 0.95;
-      speedBlurR.rotation.z -= dt * walkFreq * 0.95;
-      const ringScale = 0.85 + bodyIntensity * 0.35;
-      speedBlurL.scale.setScalar(ringScale);
-      speedBlurR.scale.setScalar(ringScale);
-    }
+      pLegL.rotation.x = walkAnim * legSwing;
+      pLegR.rotation.x = -walkAnim * legSwing;
+      if (state.carryingEgg !== null) {
+        // Raise arms to hold egg (slight energetic tremor at high speed!)
+        const carryBounce = bodyIntensity * Math.sin(player.walkPhase * 2) * 0.06;
+        pArmL.rotation.x = Math.PI * 0.88 + carryBounce;
+        pArmR.rotation.x = Math.PI * 0.88 - carryBounce;
+        if (carriedEggVisual) {
+          carriedEggVisual.rotation.y = elapsed * 2.2;
+          if (carriedEggVisual.userData.spinGroup) carriedEggVisual.userData.spinGroup.rotation.y = elapsed * 3.0;
+          if (carriedEggVisual.userData.rainbowMat) {
+            carriedEggVisual.userData.rainbowMat.emissive.setHSL((elapsed * 0.5) % 1, 0.9, 0.45);
+          }
+        }
+      } else {
+        pArmL.rotation.x = -walkAnim * armSwing;
+        pArmR.rotation.x = walkAnim * armSwing;
+      }
 
-    // 3D Speed Afterimages & fast foot sparks behind rapidly pumping feet!
-    updateSpeedGhosts(dt, moving && !onBeltRunning, activeBodyRawSpeed, bodyIntensity);
-    if (moving && !onBeltRunning && !state.slowMode && player.onGround && activeBodyRawSpeed >= 55) {
-      player.footSparkTimer -= dt;
-      if (player.footSparkTimer <= 0) {
-        player.footSparkTimer = Math.max(0.05, 0.16 - bodyIntensity * 0.10);
-        spawnBurst(new THREE.Vector3(player.pos.x, player.pos.y + 0.15, player.pos.z), blurHex, 2);
+      // Heroic forward sprint lean & rapid stride bounce when body runs fast!
+      const targetLean = (moving || onBeltRunning) ? (0.05 + bodyIntensity * 0.28) : 0;
+      playerBody.rotation.x += (targetLean - playerBody.rotation.x) * Math.min(1, dt * 14);
+      playerBody.rotation.z *= Math.max(0, 1 - dt * 14);
+      const targetBodyBounce = (moving || onBeltRunning)
+        ? Math.abs(Math.sin(player.walkPhase)) * (0.04 + bodyIntensity * 0.14)
+        : 0;
+      playerBody.position.y += (targetBodyBounce - playerBody.position.y) * Math.min(1, dt * 20);
+
+      // Sonic/Flash spinning leg speed-blur rings (fade in above ~45 raw Speed!)
+      const blurOpacity = ((moving || onBeltRunning) && !state.slowMode && activeBodyRawSpeed >= 45)
+        ? Math.min(0.72, bodyIntensity * 0.78)
+        : 0;
+      const trObj = getEquippedTrailObj();
+      const blurHex = (trObj && trObj.id !== 'none') ? trObj.hex1 : 0x38bdf8;
+      legBlurMatL.color.setHex(blurHex);
+      legBlurMatR.color.setHex(blurHex);
+      legBlurMatL.opacity += (blurOpacity - legBlurMatL.opacity) * Math.min(1, dt * 12);
+      legBlurMatR.opacity = legBlurMatL.opacity;
+      speedBlurL.visible = legBlurMatL.opacity > 0.02;
+      speedBlurR.visible = speedBlurL.visible;
+      if (speedBlurL.visible) {
+        speedBlurL.rotation.z += dt * walkFreq * 0.95;
+        speedBlurR.rotation.z -= dt * walkFreq * 0.95;
+        const ringScale = 0.85 + bodyIntensity * 0.35;
+        speedBlurL.scale.setScalar(ringScale);
+        speedBlurR.scale.setScalar(ringScale);
+      }
+
+      // 3D Speed Afterimages & fast foot sparks behind rapidly pumping feet!
+      updateSpeedGhosts(dt, moving && !onBeltRunning, activeBodyRawSpeed, bodyIntensity);
+      if (moving && !onBeltRunning && !state.slowMode && player.onGround && activeBodyRawSpeed >= 55) {
+        player.footSparkTimer -= dt;
+        if (player.footSparkTimer <= 0) {
+          player.footSparkTimer = Math.max(0.05, 0.16 - bodyIntensity * 0.10);
+          spawnBurst(new THREE.Vector3(player.pos.x, player.pos.y + 0.15, player.pos.z), blurHex, 2);
+        }
       }
     }
 
