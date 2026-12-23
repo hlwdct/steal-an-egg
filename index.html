@@ -356,6 +356,143 @@
   }
   .btn-codes-hero:hover { filter: brightness(1.14); transform: translateY(-1px); }
   .btn-codes-hero:active { transform: translateY(3px); }
+  .btn-mp {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #06b6d4 100%);
+    border-color: #93c5fd;
+  }
+  .btn-mp.online {
+    background: linear-gradient(135deg, #16a34a 0%, #059669 55%, #0d9488 100%);
+    border-color: #bbf7d0;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 5px 0 rgba(0,0,0,0.45), 0 0 22px rgba(34, 197, 94, 0.72);
+  }
+  .mp-invite-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.28), rgba(6, 182, 212, 0.25));
+    border: 2px solid #4ade80;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    color: #dcfce7;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .start-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    align-items: center;
+  }
+  #play-mp-btn {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    border: 3px solid #bae6fd;
+    border-radius: 22px;
+    padding: 16px 26px;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 3px 0 rgba(0,0,0,0.45);
+    box-shadow: 0 7px 0 #1e3a8a, 0 12px 26px rgba(37, 99, 235, 0.55);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  #play-mp-btn:hover { filter: brightness(1.12); transform: translateY(-2px); }
+  #play-mp-btn:active { transform: translateY(3px); }
+  /* Multiplayer Room Modal */
+  .mp-status-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .mp-room-code-big {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #fde047;
+    text-shadow: 0 2px 12px rgba(250, 204, 21, 0.45);
+    margin: 4px 0 8px 0;
+  }
+  .mp-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) {
+    .mp-actions-grid { grid-template-columns: 1fr; }
+  }
+  .mp-card {
+    background: rgba(30, 41, 59, 0.72);
+    border: 2px solid rgba(255,255,255,0.16);
+    border-radius: 16px;
+    padding: 13px;
+  }
+  .mp-card h3 { margin: 0 0 6px 0; font-size: 16px; color: #f8fafc; }
+  .mp-card p { margin: 0 0 10px 0; font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+  /* Live Multiplayer Chat Box */
+  #mp-chat-box {
+    display: none;
+    position: fixed;
+    left: 18px;
+    bottom: 118px;
+    width: 300px;
+    max-width: calc(100vw - 36px);
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(6px);
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 8px 10px;
+    pointer-events: auto;
+    z-index: 22;
+  }
+  #mp-chat-box.active { display: block; }
+  #mp-chat-log {
+    max-height: 112px;
+    overflow-y: auto;
+    font-size: 12.5px;
+    line-height: 1.38;
+    color: #f1f5f9;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .mp-chat-line { margin-bottom: 3px; }
+  .mp-chat-row { display: flex; gap: 6px; }
+  #mp-chat-input {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(148, 163, 184, 0.5);
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: #fff;
+    outline: none;
+  }
+  #mp-chat-input:focus { border-color: #38bdf8; }
+  #mp-chat-send {
+    background: linear-gradient(180deg, #38bdf8, #0284c7);
+    border: none;
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+  }
+  .live-badge {
+    font-size: 10px;
+    font-weight: 900;
+    background: #16a34a;
+    color: #fff;
+    padding: 1px 5px;
+    border-radius: 6px;
+    margin-left: 4px;
+  }
   .codes-box {
     max-width: 480px;
   }
@@ -1461,6 +1598,7 @@
     </div>
 
     <div class="hud-actions">
+      <button class="btn btn-mp" id="open-mp-btn" title="Play Online Multiplayer With Friends! (M)">🌐 Multiplayer (M)</button>
       <button class="btn btn-diff" id="diff-btn" title="Switch Difficulty in Farm Base">🔥 Hard</button>
       <button class="btn btn-owner" id="owner-speed-btn" style="display:none;">👑 Max Speed: OFF</button>
       <button class="btn btn-slow" id="slow-mode-btn" title="Toggle Slow Mode (C) — Move slowly for easy control">🐢 Slow Mode: OFF</button>
@@ -1480,10 +1618,19 @@
   <!-- Classic Roblox Server Players Leaderboard -->
   <div id="npc-leaderboard">
     <div class="npc-lb-head" id="npc-lb-toggle" title="Click to collapse/expand">
-      <span>🏆 Server Players (7)</span>
+      <span id="npc-lb-title">🏆 Server Players (7)</span>
       <span id="npc-lb-arrow">▾</span>
     </div>
     <div id="npc-lb-list"></div>
+  </div>
+
+  <!-- Live Online Multiplayer Chat -->
+  <div id="mp-chat-box">
+    <div id="mp-chat-log"></div>
+    <div class="mp-chat-row">
+      <input type="text" id="mp-chat-input" placeholder="Chat with friends... (Press /)" maxlength="90" autocomplete="off">
+      <button type="button" id="mp-chat-send">Send</button>
+    </div>
   </div>
 
   <div class="hud-bottom">
@@ -1580,7 +1727,66 @@
         <span class="diff-desc">+48% speed, rapid fireballs, deadly hits &amp; 40% cash drop! (3.5x 💰)</span>
       </button>
     </div>
-    <button id="play-btn">▶ PLAY NOW!</button>
+    <div class="mp-invite-banner" id="start-mp-invite"></div>
+    <div class="start-btn-row">
+      <button id="play-btn">▶ PLAY NOW!</button>
+      <button id="play-mp-btn" type="button">🌐 PLAY MULTIPLAYER</button>
+    </div>
+  </div>
+</div>
+
+<!-- Online Multiplayer Modal -->
+<div class="modal-backdrop" id="mp-modal">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-header">
+      <h2>🌐 Online Multiplayer</h2>
+      <button class="close-btn" id="close-mp-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="mp-status-card" id="mp-status-card">
+        <div id="mp-status-text" style="font-size:15px; font-weight:800; color:#93c5fd;">
+          Not connected to a room yet — Host, Join, or Quick Join Public Server!
+        </div>
+        <div class="mp-room-code-big" id="mp-room-code-display" style="display:none;"></div>
+        <div id="mp-connected-controls" style="display:none; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="buy-btn" id="mp-copy-link-btn" style="width:auto; padding:8px 14px; font-size:13px;">📋 Copy Invite Link</button>
+          <button type="button" class="reset-btn" id="mp-leave-btn" style="padding:8px 14px; font-size:13px;">🚪 Leave Room</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <button type="button" class="buy-btn" id="mp-quick-join-btn" style="background:linear-gradient(135deg,#16a34a,#0ea5e9); font-size:16px; padding:12px 16px;">
+          🌍 Quick Join Public Server (Play With Anyone Online!)
+        </button>
+      </div>
+
+      <div class="mp-actions-grid">
+        <div class="mp-card">
+          <h3>🏠 Host Private Room</h3>
+          <p>Create a room code and send the link to friends so they can join your 3D world!</p>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" class="code-input" id="mp-host-code" placeholder="e.g. HENRY" maxlength="12" style="padding:8px 10px; font-size:14px;">
+            <button type="button" class="trade-reroll-btn" id="mp-rand-code-btn" style="padding:6px 10px;">🎲</button>
+          </div>
+          <button type="button" class="buy-btn" id="mp-host-btn">🏠 Host Room</button>
+        </div>
+
+        <div class="mp-card">
+          <h3>🚪 Join Friend's Room</h3>
+          <p>Enter your friend's Room Code below to jump straight into their server!</p>
+          <input type="text" class="code-input" id="mp-join-code" placeholder="Enter Room Code..." maxlength="12" style="width:100%; padding:8px 10px; font-size:14px; margin-bottom:8px; box-sizing:border-box;">
+          <button type="button" class="buy-btn" id="mp-join-btn" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8);">🚪 Join Room</button>
+        </div>
+      </div>
+
+      <div class="mp-card" style="padding:10px 12px;">
+        <div style="font-size:13px; font-weight:800; color:#fde047; margin-bottom:6px;" id="mp-players-heading">👥 Online Players in Room (0)</div>
+        <div id="mp-players-list" style="font-size:13px; color:#cbd5e1;">Join or host a room to see live online players!</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span>Friends see your 3D avatar, trails, carried eggs, bat swings, and live chat!</span>
+    </div>
   </div>
 </div>
 
@@ -1724,6 +1930,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (() => {
   'use strict';
@@ -7402,18 +7609,26 @@
   function renderNpcLeaderboard() {
     const lb = document.getElementById('npc-leaderboard');
     const list = document.getElementById('npc-lb-list');
+    const titleEl = document.getElementById('npc-lb-title');
     if (!lb || !list) return;
-    lb.style.display = state.aiNpcsEnabled ? 'block' : 'none';
-    if (!state.aiNpcsEnabled) return;
+    const livePeers = (typeof mp !== 'undefined' && mp.remotePlayers) ? Array.from(mp.remotePlayers.values()) : [];
+    const showLb = state.aiNpcsEnabled || livePeers.length > 0;
+    lb.style.display = showLb ? 'block' : 'none';
+    if (!showLb) return;
 
     const myRawName = (state.avatar.name || '').trim();
     const myName = myRawName || (state.isOwner ? 'Owner (You)' : 'You');
     const myPlaced = state.pedestals.filter(v => v !== null).length;
     const rows = [
-      { name: myName, money: state.money, hatches: myPlaced, color: '#facc15', isYou: true }
+      { name: myName, money: state.money, hatches: myPlaced, color: '#facc15', isYou: true, isLive: false }
     ];
-    for (const npc of aiNpcs) {
-      rows.push({ name: npc.name, money: npc.money, hatches: npc.hatches, color: npc.tagColor, isYou: false, npcIdx: npc.idx });
+    for (const rp of livePeers) {
+      rows.push({ name: rp.name || 'Player', money: rp.money || 0, hatches: rp.hatches || 0, color: '#4ade80', isYou: false, isLive: true });
+    }
+    if (state.aiNpcsEnabled) {
+      for (const npc of aiNpcs) {
+        rows.push({ name: npc.name, money: npc.money, hatches: npc.hatches, color: npc.tagColor, isYou: false, isLive: false, npcIdx: npc.idx });
+      }
     }
     rows.sort((a, b) => {
       const aInf = !Number.isFinite(a.money), bInf = !Number.isFinite(b.money);
@@ -7421,12 +7636,17 @@
       if (bInf && !aInf) return 1;
       return b.money - a.money;
     });
+    if (titleEl) {
+      titleEl.textContent = livePeers.length > 0
+        ? `🌐 Online Players (${rows.length})`
+        : `🏆 Server Players (${rows.length})`;
+    }
 
     list.innerHTML = rows.map((r, i) => `
-      <div class="npc-lb-row ${r.isYou ? 'is-you' : 'clickable-npc'}" ${r.isYou ? '' : `data-lb-npc="${r.npcIdx}" title="Click to Trade with ${r.name}!"`}>
+      <div class="npc-lb-row ${r.isYou ? 'is-you' : (r.isLive ? '' : 'clickable-npc')}" ${(!r.isYou && !r.isLive) ? `data-lb-npc="${r.npcIdx}" title="Click to Trade with ${r.name}!"` : ''}>
         <span class="npc-lb-name">
           <span class="npc-lb-dot" style="background:${r.color};"></span>
-          <span>${i + 1}. ${r.isYou ? '⭐ ' : ''}${r.name}</span>
+          <span>${i + 1}. ${r.isYou ? '⭐ ' : ''}${r.name}${r.isLive ? '<span class="live-badge">LIVE</span>' : ''}</span>
         </span>
         <span class="npc-lb-stats">
           <span>🥚${r.hatches}</span>
@@ -7441,6 +7661,716 @@
       });
     });
   }
+
+  // =========================================================================
+  // 10C. REAL LIVE ONLINE MULTIPLAYER (PeerJS WebRTC Rooms + Public Lobby!)
+  // =========================================================================
+  const MP_PREFIX = 'steal-an-egg-v1-';
+  const MP_ICE_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+  };
+  const mp = {
+    peer: null,
+    myId: null,
+    role: 'offline', // 'offline' | 'connecting' | 'host' | 'guest'
+    roomCode: '',
+    hostConns: new Map(),     // peerId -> DataConnection (when host)
+    guestConn: null,          // DataConnection to host (when guest)
+    remotePlayers: new Map(), // peerId -> 3D remote player object
+    sendAccum: 0,
+    lastAvatarSig: '',
+    pendingInviteRoom: ''
+  };
+
+  function sanitizeRoomCode(raw) {
+    return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  }
+  function makeRandomRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'EGG';
+    for (let i = 0; i < 3; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+  function getMyDisplayName() {
+    const n = (state.avatar.name || '').trim();
+    if (n) return n;
+    return state.isOwner ? 'HenryOwner' : ('Player' + (mp.myId ? mp.myId.slice(-3).toUpperCase() : Math.floor(100 + Math.random() * 900)));
+  }
+
+  function addMpChatMessage(sender, text, color = '#e2e8f0') {
+    const log = document.getElementById('mp-chat-log');
+    if (!log) return;
+    const line = document.createElement('div');
+    line.className = 'mp-chat-line';
+    const b = document.createElement('b');
+    b.style.color = color;
+    b.textContent = sender + ': ';
+    const span = document.createElement('span');
+    span.textContent = text;
+    line.appendChild(b);
+    line.appendChild(span);
+    log.appendChild(line);
+    while (log.children.length > 35) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function buildRemoteBatMesh(batGroup, batId) {
+    while (batGroup.children.length > 0) batGroup.remove(batGroup.children[0]);
+    const bat = BATS.find(b => b.id === batId) || BATS[0];
+    const gripMat = matStd(bat.hex2, { roughness: 0.7 });
+    const barrelMat = matStd(bat.hex1, { roughness: 0.25, metalness: bat.id === 'wood' ? 0.1 : 0.6, emissive: bat.hex1, emissiveIntensity: bat.id === 'wood' ? 0.05 : 0.4 });
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.65, 8), gripMat);
+    handle.position.y = 0.14;
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.085, 1.18, 10), barrelMat);
+    barrel.position.y = 1.02;
+    batGroup.add(handle, barrel);
+  }
+
+  function applyRemoteAvatarVisual(rp, av, nameStr) {
+    const safeAv = Object.assign({ skin: '#facc15', shirt: '#2563eb', pants: '#22c55e', face: 'smile', hat: 'none', back: 'none' }, av || {});
+    rp.skinMat.color.set(safeAv.skin);
+    rp.shirtMat.color.set(safeAv.shirt);
+    rp.pantsMat.color.set(safeAv.pants);
+    if (rp.headMats[4].map) rp.headMats[4].map.dispose();
+    rp.headMats[4].map = createRobloxFaceTexture(safeAv.skin, safeAv.face);
+    rp.headMats[4].needsUpdate = true;
+    buildAvatarAccessories(rp.hatGroup, rp.backGroup, rp.cap, safeAv);
+    if (rp.nameTag) rp.body.remove(rp.nameTag);
+    const labelName = (nameStr || safeAv.name || 'Player').slice(0, 16);
+    rp.name = labelName;
+    rp.nameTag = createFloatingLabelSprite(`🟢 ${labelName}`, 'ONLINE PLAYER', '#4ade80');
+    rp.nameTag.position.set(0, 3.85, 0);
+    rp.nameTag.scale.set(4.1, 1.22, 1);
+    rp.body.add(rp.nameTag);
+  }
+
+  function createRemotePlayer3D(peerId, initData) {
+    if (mp.remotePlayers.has(peerId)) return mp.remotePlayers.get(peerId);
+    const group = new THREE.Group();
+    const body = new THREE.Group();
+    body.rotation.order = 'YXZ';
+    group.add(body);
+
+    const skinMat = matLambert(0xfacc15);
+    const shirtMat = matLambert(0x2563eb);
+    const pantsMat = matLambert(0x22c55e);
+    const faceTex = createRobloxFaceTexture('#facc15', 'smile');
+    const headMats = [skinMat, skinMat, skinMat, skinMat, new THREE.MeshLambertMaterial({ map: faceTex }), skinMat];
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.15, 0.56), shirtMat);
+    torso.position.y = 1.52;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), headMats);
+    head.position.y = 2.52;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 10), skinMat);
+    cap.position.y = 2.93;
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.12, 0.48), skinMat);
+    armL.position.set(-0.79, 1.52, 0);
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.12, 0.48), skinMat);
+    armR.position.set(0.79, 1.52, 0);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.52), pantsMat);
+    legL.position.set(-0.27, 0.5, 0);
+    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.52), pantsMat);
+    legR.position.set(0.27, 0.5, 0);
+
+    const batGroup = new THREE.Group();
+    batGroup.position.set(0.06, -0.46, 0.34);
+    batGroup.rotation.x = Math.PI * 0.34;
+    armR.add(batGroup);
+    buildRemoteBatMesh(batGroup, 'wood');
+
+    const hatGroup = new THREE.Group();
+    hatGroup.position.set(0, 2.9, 0);
+    const backGroup = new THREE.Group();
+    backGroup.position.set(0, 1.58, -0.32);
+    body.add(torso, head, cap, armL, armR, legL, legR, hatGroup, backGroup);
+
+    const eggHolder = new THREE.Group();
+    eggHolder.position.set(0, 3.65, 0);
+    group.add(eggHolder);
+
+    const startPos = new THREE.Vector3(initData && typeof initData.x === 'number' ? initData.x : 0, 0, initData && typeof initData.z === 'number' ? initData.z : 24);
+    group.position.copy(startPos);
+    scene.add(group);
+
+    // 3D Trail Ribbon for remote online player!
+    const tPos = new Float32Array(NPC_TRAIL_SEGS * 2 * 3);
+    const tCol = new Float32Array(NPC_TRAIL_SEGS * 2 * 3);
+    const tIdx = [];
+    for (let i = 0; i < NPC_TRAIL_SEGS - 1; i++) {
+      const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+      tIdx.push(a, b, c, b, d, c);
+    }
+    const tGeo = new THREE.BufferGeometry();
+    tGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
+    tGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
+    tGeo.setIndex(tIdx);
+    const tMesh = new THREE.Mesh(tGeo, new THREE.MeshBasicMaterial({
+      vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.78, depthWrite: false
+    }));
+    tMesh.frustumCulled = false;
+    tMesh.visible = false;
+    scene.add(tMesh);
+    const tHist = [];
+    for (let i = 0; i < NPC_TRAIL_SEGS; i++) tHist.push(startPos.clone().add(new THREE.Vector3(0, 1.4, 0)));
+
+    // Road Map Dot
+    const mapDot = document.createElement('div');
+    mapDot.className = 'npc-map-dot';
+    mapDot.style.background = '#4ade80';
+    mapDot.style.boxShadow = '0 0 8px #4ade80';
+    mapDot.style.width = '8px';
+    mapDot.style.height = '8px';
+    const roadEl = document.getElementById('road-segments');
+    if (roadEl) roadEl.appendChild(mapDot);
+
+    const rp = {
+      peerId,
+      name: (initData && initData.name) ? initData.name : 'Player',
+      group, body, skinMat, shirtMat, pantsMat, headMats, cap, hatGroup, backGroup,
+      armL, armR, legL, legR, batGroup, eggHolder, eggVisual: null, nameTag: null,
+      trailMesh: tMesh, trailGeo: tGeo, trailHist: tHist, mapDot,
+      pos: startPos.clone(),
+      targetPos: startPos.clone(),
+      yaw: 0, targetYaw: 0,
+      rotX: 0, targetRotX: 0,
+      rotZ: 0, targetRotZ: 0,
+      moving: false, flying: false, batSwing: 0, rawSpeed: 14, walkPhase: 0,
+      money: 0, hatches: 0,
+      equippedTrail: 'none', equippedBat: 'wood',
+      carryingKey: '', avatarSig: '',
+      lastSeen: performance.now()
+    };
+    applyRemoteAvatarVisual(rp, initData && initData.avatar, rp.name);
+    mp.remotePlayers.set(peerId, rp);
+    mapDot.title = `🟢 ${rp.name}`;
+    updateMpUI();
+    renderNpcLeaderboard();
+    return rp;
+  }
+
+  function removeRemotePlayer3D(peerId) {
+    const rp = mp.remotePlayers.get(peerId);
+    if (!rp) return;
+    scene.remove(rp.group);
+    scene.remove(rp.trailMesh);
+    if (rp.mapDot && rp.mapDot.parentNode) rp.mapDot.parentNode.removeChild(rp.mapDot);
+    mp.remotePlayers.delete(peerId);
+    updateMpUI();
+    renderNpcLeaderboard();
+  }
+
+  function clearAllRemotePlayers() {
+    for (const pid of Array.from(mp.remotePlayers.keys())) removeRemotePlayer3D(pid);
+  }
+
+  function applyRemoteStatePacket(peerId, pkt) {
+    if (!peerId || peerId === mp.myId) return;
+    const rp = mp.remotePlayers.get(peerId) || createRemotePlayer3D(peerId, pkt);
+    rp.lastSeen = performance.now();
+    if (typeof pkt.x === 'number') rp.targetPos.set(pkt.x, pkt.y || 0, pkt.z || 0);
+    if (typeof pkt.yaw === 'number') rp.targetYaw = pkt.yaw;
+    if (typeof pkt.rotX === 'number') rp.targetRotX = pkt.rotX;
+    if (typeof pkt.rotZ === 'number') rp.targetRotZ = pkt.rotZ;
+    rp.moving = !!pkt.moving;
+    rp.flying = !!pkt.flying;
+    rp.batSwing = pkt.batSwing || 0;
+    rp.rawSpeed = pkt.rawSpeed === 'INF' ? Infinity : (pkt.rawSpeed || 14);
+    rp.money = pkt.money === 'INF' ? Infinity : (pkt.money || 0);
+    rp.hatches = pkt.hatches || 0;
+    if (pkt.equippedTrail && pkt.equippedTrail !== rp.equippedTrail) {
+      rp.equippedTrail = pkt.equippedTrail;
+    }
+    if (pkt.equippedBat && pkt.equippedBat !== rp.equippedBat) {
+      rp.equippedBat = pkt.equippedBat;
+      buildRemoteBatMesh(rp.batGroup, rp.equippedBat);
+    }
+    if (pkt.avatar) {
+      const sig = JSON.stringify(pkt.avatar) + '|' + (pkt.name || '');
+      if (sig !== rp.avatarSig) {
+        rp.avatarSig = sig;
+        applyRemoteAvatarVisual(rp, pkt.avatar, pkt.name);
+        rp.mapDot.title = `🟢 ${rp.name}`;
+      }
+    }
+    // Sync carried egg visual
+    const carryKey = pkt.carrying ? `${pkt.carrying.biomeIdx}_${pkt.carrying.eggTypeIdx}` : '';
+    if (carryKey !== rp.carryingKey) {
+      rp.carryingKey = carryKey;
+      if (rp.eggVisual) { rp.eggHolder.remove(rp.eggVisual); rp.eggVisual = null; }
+      if (pkt.carrying && BIOMES[pkt.carrying.biomeIdx]) {
+        rp.eggVisual = createEggMesh(BIOMES[pkt.carrying.biomeIdx], pkt.carrying.eggTypeIdx || 0, false);
+        rp.eggVisual.scale.setScalar(0.82);
+        rp.eggHolder.add(rp.eggVisual);
+      }
+    }
+  }
+
+  function makeMyStatePacket(includeAvatar = false) {
+    const pkt = {
+      type: 'state',
+      peerId: mp.myId,
+      name: getMyDisplayName(),
+      x: Math.round(player.pos.x * 100) / 100,
+      y: Math.round(player.pos.y * 100) / 100,
+      z: Math.round(player.pos.z * 100) / 100,
+      yaw: Math.round(playerBody.rotation.y * 100) / 100,
+      rotX: Math.round(playerBody.rotation.x * 100) / 100,
+      rotZ: Math.round(playerBody.rotation.z * 100) / 100,
+      moving: Math.hypot(player.velX, player.velZ) > 0.35 || state.onTreadmill,
+      flying: player.flyTimer > 0,
+      batSwing: state.batSwingTimer > 0 ? Math.round(state.batSwingTimer * 100) / 100 : 0,
+      rawSpeed: Number.isFinite(player.rawMoveSpeed) ? Math.round(player.rawMoveSpeed) : 'INF',
+      money: Number.isFinite(state.money) ? Math.floor(state.money) : 'INF',
+      hatches: state.pedestals.filter(v => v !== null).length,
+      equippedTrail: state.equippedTrail,
+      equippedBat: state.equippedBat,
+      carrying: state.carryingEgg ? { biomeIdx: state.carryingEgg.biomeIdx, eggTypeIdx: state.carryingEgg.eggTypeIdx } : null
+    };
+    const sig = JSON.stringify(state.avatar) + '|' + pkt.name;
+    if (includeAvatar || sig !== mp.lastAvatarSig) {
+      mp.lastAvatarSig = sig;
+      pkt.avatar = state.avatar;
+    }
+    return pkt;
+  }
+
+  function mpBroadcast(pkt, excludePeerId = null) {
+    if (mp.role === 'host') {
+      for (const [pid, conn] of mp.hostConns.entries()) {
+        if (pid !== excludePeerId && conn && conn.open) {
+          try { conn.send(pkt); } catch (e) {}
+        }
+      }
+    } else if (mp.role === 'guest' && mp.guestConn && mp.guestConn.open) {
+      try { mp.guestConn.send(pkt); } catch (e) {}
+    }
+  }
+
+  function handleIncomingMpPacket(pkt, fromPeerId) {
+    if (!pkt || typeof pkt !== 'object') return;
+    const senderId = pkt.peerId || fromPeerId;
+
+    // Host relays packets to all other guests!
+    if (mp.role === 'host' && fromPeerId) {
+      if (pkt.type === 'state' || pkt.type === 'chat' || pkt.type === 'egg_steal' || pkt.type === 'egg_respawn' || pkt.type === 'bonk') {
+        pkt.peerId = senderId;
+        mpBroadcast(pkt, fromPeerId);
+      }
+    }
+
+    if (pkt.type === 'hello') {
+      applyRemoteStatePacket(senderId, pkt);
+      const rp = mp.remotePlayers.get(senderId);
+      const joinName = rp ? rp.name : 'Player';
+      addMpChatMessage('🌐 Server', `${joinName} joined the game!`, '#4ade80');
+      showToast(`🟢 ${joinName} joined your Multiplayer room!`, '#4ade80');
+      SFX.buy();
+      if (mp.role === 'host' && fromPeerId) {
+        const conn = mp.hostConns.get(fromPeerId);
+        // Send host + all existing players to the newcomer!
+        const roster = [makeMyStatePacket(true)];
+        for (const [pid, other] of mp.remotePlayers.entries()) {
+          if (pid === fromPeerId) continue;
+          roster.push({
+            type: 'state', peerId: pid, name: other.name,
+            x: other.pos.x, y: other.pos.y, z: other.pos.z,
+            yaw: other.yaw, equippedTrail: other.equippedTrail, equippedBat: other.equippedBat,
+            money: Number.isFinite(other.money) ? other.money : 'INF', hatches: other.hatches
+          });
+        }
+        if (conn && conn.open) {
+          try { conn.send({ type: 'roster', players: roster }); } catch (e) {}
+        }
+        // Tell everyone else about the newcomer
+        pkt.type = 'hello';
+        pkt.peerId = senderId;
+        mpBroadcast(pkt, fromPeerId);
+      }
+    } else if (pkt.type === 'roster' && Array.isArray(pkt.players)) {
+      for (const p of pkt.players) applyRemoteStatePacket(p.peerId, p);
+    } else if (pkt.type === 'state') {
+      applyRemoteStatePacket(senderId, pkt);
+    } else if (pkt.type === 'leave') {
+      const rp = mp.remotePlayers.get(pkt.peerId);
+      if (rp) {
+        addMpChatMessage('🌐 Server', `${rp.name} left the game.`, '#94a3b8');
+        showToast(`🔴 ${rp.name} left the room`, '#94a3b8');
+        removeRemotePlayer3D(pkt.peerId);
+      }
+    } else if (pkt.type === 'chat') {
+      addMpChatMessage(pkt.name || 'Player', String(pkt.text || '').slice(0, 90), '#38bdf8');
+      playTone(540, 0.06, 'sine', 0.07, 680);
+    } else if (pkt.type === 'bonk' && pkt.targetId === mp.myId) {
+      // A real friend BONKED US FLYING with their Bat!!
+      if (player.flyTimer <= 0) {
+        SFX.batBonk();
+        SFX.flyAway();
+        flashScreen('rgba(250, 204, 21, 0.45)');
+        spawnBurst(player.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), 0xfde047, 30);
+        const kb = Math.min(3.6, Math.max(1.0, pkt.knockback || 1.4));
+        player.flyVelX = (pkt.dx || 0) * (34 + kb * 14);
+        player.flyVelZ = (pkt.dz || 1) * (34 + kb * 14);
+        player.velY = 24 + kb * 5;
+        player.onGround = false;
+        player.flyTimer = 4.5;
+        player.flyBounces = 0;
+        player.flySpinX = 12;
+        player.flySpinZ = (Math.random() < 0.5 ? 1 : -1) * 8.5;
+        state.onTreadmill = false;
+        showToast(`🏏💥 ${pkt.fromName || 'A friend'} BONKED you flying with ${pkt.batName || 'a Bat'}!`, '#facc15');
+      }
+    } else if (pkt.type === 'egg_steal') {
+      const br = biomeRuntime[pkt.biomeIdx];
+      const slot = br && br.eggs[pkt.eggTypeIdx];
+      if (slot) {
+        slot.available = false;
+        slot.eggMesh.visible = false;
+        slot.beacon.visible = false;
+        slot.lockDome.visible = false;
+      }
+      if (br) {
+        const et = EGG_TYPES[pkt.eggTypeIdx] || EGG_TYPES[0];
+        showToast(`🌐 ${pkt.byName || 'Friend'} stole the ${et.emoji} ${et.name} ${br.biome.monsterName} Egg!`, et.color);
+      }
+    } else if (pkt.type === 'egg_respawn') {
+      const br = biomeRuntime[pkt.biomeIdx];
+      const slot = br && br.eggs[pkt.eggTypeIdx];
+      if (slot) {
+        slot.available = true;
+        slot.eggMesh.visible = true;
+        slot.beacon.visible = !state.isNight;
+        slot.lockDome.visible = state.isNight;
+      }
+    }
+  }
+
+  function updateMpUI() {
+    const hudBtn = document.getElementById('open-mp-btn');
+    const statusText = document.getElementById('mp-status-text');
+    const codeDisp = document.getElementById('mp-room-code-display');
+    const connCtrls = document.getElementById('mp-connected-controls');
+    const chatBox = document.getElementById('mp-chat-box');
+    const pHead = document.getElementById('mp-players-heading');
+    const pList = document.getElementById('mp-players-list');
+
+    const totalOnline = mp.role === 'host' || mp.role === 'guest' ? (1 + mp.remotePlayers.size) : 0;
+    if (hudBtn) {
+      if (mp.role === 'host' || mp.role === 'guest') {
+        hudBtn.classList.add('online');
+        hudBtn.textContent = `🟢 Online (${totalOnline}) • ${mp.roomCode}`;
+      } else if (mp.role === 'connecting') {
+        hudBtn.classList.remove('online');
+        hudBtn.textContent = '🌐 Connecting...';
+      } else {
+        hudBtn.classList.remove('online');
+        hudBtn.textContent = '🌐 Multiplayer (M)';
+      }
+    }
+    if (chatBox) {
+      chatBox.classList.toggle('active', state.started && (mp.role === 'host' || mp.role === 'guest'));
+    }
+    if (statusText) {
+      if (mp.role === 'host') {
+        statusText.style.color = '#4ade80';
+        statusText.textContent = `🟢 HOSTING LIVE ROOM — Share this code or invite link with friends!`;
+      } else if (mp.role === 'guest') {
+        statusText.style.color = '#4ade80';
+        statusText.textContent = `🟢 CONNECTED LIVE TO ROOM — Playing together in real time!`;
+      } else if (mp.role === 'connecting') {
+        statusText.style.color = '#fde047';
+        statusText.textContent = `⏳ Connecting to Room ${mp.roomCode}...`;
+      } else {
+        statusText.style.color = '#93c5fd';
+        statusText.textContent = 'Not connected to a room yet — Host, Join, or Quick Join Public Server!';
+      }
+    }
+    if (codeDisp && connCtrls) {
+      const connected = mp.role === 'host' || mp.role === 'guest';
+      codeDisp.style.display = connected ? 'block' : 'none';
+      codeDisp.textContent = mp.roomCode;
+      connCtrls.style.display = connected ? 'flex' : 'none';
+    }
+    if (pHead && pList) {
+      pHead.textContent = `👥 Online Players in Room (${totalOnline})`;
+      if (totalOnline === 0) {
+        pList.textContent = 'Join or host a room to see live online players!';
+      } else {
+        const names = [`⭐ ${getMyDisplayName()} (${mp.role === 'host' ? 'Host' : 'You'})`];
+        for (const rp of mp.remotePlayers.values()) names.push(`🟢 ${rp.name}`);
+        pList.innerHTML = names.map(n => `<span class="egg-chip" style="display:inline-block; margin:3px;">${n}</span>`).join('');
+      }
+    }
+  }
+
+  function leaveMultiplayerRoom(silent = false) {
+    if (mp.role === 'guest' && mp.guestConn && mp.guestConn.open) {
+      try { mp.guestConn.send({ type: 'leave', peerId: mp.myId }); } catch (e) {}
+      try { mp.guestConn.close(); } catch (e) {}
+    }
+    for (const conn of mp.hostConns.values()) {
+      try { conn.close(); } catch (e) {}
+    }
+    mp.hostConns.clear();
+    mp.guestConn = null;
+    if (mp.peer) {
+      try { mp.peer.destroy(); } catch (e) {}
+      mp.peer = null;
+    }
+    mp.role = 'offline';
+    mp.roomCode = '';
+    mp.myId = null;
+    clearAllRemotePlayers();
+    updateMpUI();
+    renderNpcLeaderboard();
+    if (!silent) showToast('🚪 Left Multiplayer room (back to local mode)', '#94a3b8');
+  }
+
+  function hostMultiplayerRoom(rawCode) {
+    if (typeof Peer === 'undefined') {
+      showToast('❌ Multiplayer library failed to load (check internet connection!)', '#ef4444');
+      return;
+    }
+    const code = sanitizeRoomCode(rawCode) || makeRandomRoomCode();
+    leaveMultiplayerRoom(true);
+    mp.role = 'connecting';
+    mp.roomCode = code;
+    updateMpUI();
+
+    const peer = new Peer(MP_PREFIX + code, { config: MP_ICE_CONFIG });
+    mp.peer = peer;
+    peer.on('open', (id) => {
+      mp.myId = id;
+      mp.role = 'host';
+      mp.lastAvatarSig = '';
+      updateMpUI();
+      addMpChatMessage('🌐 Server', `Room ${code} is LIVE! Share the invite link for friends to join!`, '#4ade80');
+      showToast(`🌐 Hosting Live Room: ${code}! Click Copy Invite Link to invite friends!`, '#4ade80');
+      SFX.crystalWin(false);
+    });
+    peer.on('connection', (conn) => {
+      conn.on('open', () => {
+        if (mp.hostConns.size >= 11) { conn.close(); return; }
+        mp.hostConns.set(conn.peer, conn);
+      });
+      conn.on('data', (data) => handleIncomingMpPacket(data, conn.peer));
+      conn.on('close', () => {
+        mp.hostConns.delete(conn.peer);
+        const rp = mp.remotePlayers.get(conn.peer);
+        if (rp) {
+          addMpChatMessage('🌐 Server', `${rp.name} left the room.`, '#94a3b8');
+          showToast(`🔴 ${rp.name} disconnected`, '#94a3b8');
+          removeRemotePlayer3D(conn.peer);
+          mpBroadcast({ type: 'leave', peerId: conn.peer });
+        }
+      });
+    });
+    peer.on('error', (err) => {
+      if (err && err.type === 'unavailable-id') {
+        showToast(`⚠️ Room ${code} already exists! Joining it instead...`, '#facc15');
+        joinMultiplayerRoom(code);
+      } else {
+        leaveMultiplayerRoom(true);
+        showToast(`❌ Could not host room ${code} (${err && err.type ? err.type : 'network error'})`, '#ef4444');
+      }
+    });
+  }
+
+  function joinMultiplayerRoom(rawCode, fallbackToHost = false) {
+    if (typeof Peer === 'undefined') {
+      showToast('❌ Multiplayer library failed to load (check internet connection!)', '#ef4444');
+      return;
+    }
+    const code = sanitizeRoomCode(rawCode);
+    if (code.length < 3) {
+      showToast('⚠️ Enter a Room Code (at least 3 letters/numbers)!', '#f59e0b');
+      return;
+    }
+    leaveMultiplayerRoom(true);
+    mp.role = 'connecting';
+    mp.roomCode = code;
+    updateMpUI();
+
+    const peer = new Peer({ config: MP_ICE_CONFIG });
+    mp.peer = peer;
+    let openedConn = false;
+    const connectTimer = setTimeout(() => {
+      if (!openedConn && mp.role === 'connecting') {
+        if (fallbackToHost) {
+          hostMultiplayerRoom(code);
+        } else {
+          leaveMultiplayerRoom(true);
+          showToast(`❌ Room ${code} not found! Ask your friend to host first or host it yourself!`, '#ef4444');
+        }
+      }
+    }, 6500);
+
+    peer.on('open', (id) => {
+      mp.myId = id;
+      const conn = peer.connect(MP_PREFIX + code, { reliable: true });
+      mp.guestConn = conn;
+      conn.on('open', () => {
+        openedConn = true;
+        clearTimeout(connectTimer);
+        mp.role = 'guest';
+        mp.lastAvatarSig = '';
+        const hello = makeMyStatePacket(true);
+        hello.type = 'hello';
+        conn.send(hello);
+        updateMpUI();
+        addMpChatMessage('🌐 Server', `Joined Room ${code}! Have fun!`, '#4ade80');
+        showToast(`🟢 Joined Live Multiplayer Room: ${code}!`, '#4ade80');
+        SFX.crystalWin(false);
+      });
+      conn.on('data', (data) => handleIncomingMpPacket(data, conn.peer));
+      conn.on('close', () => {
+        if (mp.role === 'guest') {
+          leaveMultiplayerRoom(true);
+          showToast('⚠️ Host closed the room — back in local mode!', '#f59e0b');
+        }
+      });
+      conn.on('error', () => {
+        clearTimeout(connectTimer);
+        if (fallbackToHost && !openedConn) hostMultiplayerRoom(code);
+      });
+    });
+    peer.on('error', (err) => {
+      clearTimeout(connectTimer);
+      if (fallbackToHost && err && err.type === 'peer-unavailable') {
+        hostMultiplayerRoom(code);
+      } else {
+        leaveMultiplayerRoom(true);
+        showToast(`❌ Could not join Room ${code} (${err && err.type === 'peer-unavailable' ? 'Room not open yet' : 'connection error'})`, '#ef4444');
+      }
+    });
+  }
+
+  function updateMultiplayer(dt, elapsed) {
+    // 1. Send our live position & state at ~20 Hz while connected
+    if (mp.role === 'host' || mp.role === 'guest') {
+      mp.sendAccum += dt;
+      if (mp.sendAccum >= 0.05) {
+        mp.sendAccum = 0;
+        mpBroadcast(makeMyStatePacket(false));
+      }
+    }
+
+    // 2. Smoothly interpolate & animate every remote online friend in 3D!
+    const totalRoadLen = BIOMES.length * BIOME_LENGTH;
+    const now = performance.now();
+    for (const [pid, rp] of mp.remotePlayers.entries()) {
+      if (now - rp.lastSeen > 22000) {
+        removeRemotePlayer3D(pid);
+        continue;
+      }
+      const distZ = Math.abs(rp.pos.z - player.pos.z);
+      const near = distZ < 280;
+      rp.group.visible = near;
+
+      // Smooth 60 FPS interpolation
+      const jumpDist = rp.pos.distanceTo(rp.targetPos);
+      if (jumpDist > 35) {
+        rp.pos.copy(rp.targetPos);
+      } else {
+        rp.pos.lerp(rp.targetPos, 1 - Math.exp(-dt * 15));
+      }
+      rp.group.position.copy(rp.pos);
+
+      let dy = rp.targetYaw - rp.yaw;
+      while (dy > Math.PI) dy -= Math.PI * 2;
+      while (dy < -Math.PI) dy += Math.PI * 2;
+      rp.yaw += dy * Math.min(1, dt * 16);
+      rp.body.rotation.y = rp.yaw;
+      rp.body.rotation.x += (rp.targetRotX - rp.body.rotation.x) * Math.min(1, dt * 14);
+      rp.body.rotation.z += (rp.targetRotZ - rp.body.rotation.z) * Math.min(1, dt * 14);
+
+      if (near) {
+        const freq = rp.moving ? getBodyWalkFreq(rp.rawSpeed) : 14;
+        if (rp.moving) rp.walkPhase += dt * freq;
+        const wAnim = rp.moving ? Math.sin(rp.walkPhase) : 0;
+        const inten = rp.moving ? getBodySpeedIntensity(rp.rawSpeed) : 0;
+        if (rp.flying) {
+          const fl = Math.sin(elapsed * 26);
+          rp.legL.rotation.x = fl * 1.1;
+          rp.legR.rotation.x = -fl * 1.1;
+          rp.armL.rotation.x = Math.PI * 0.9 + fl * 0.4;
+          rp.armR.rotation.x = Math.PI * 0.9 - fl * 0.4;
+        } else {
+          rp.legL.rotation.x = wAnim * (0.72 + inten * 0.52);
+          rp.legR.rotation.x = -wAnim * (0.72 + inten * 0.52);
+          if (rp.eggVisual) {
+            rp.armL.rotation.x = Math.PI * 0.88;
+            rp.armR.rotation.x = Math.PI * 0.88;
+            rp.eggVisual.rotation.y = elapsed * 2.2;
+          } else {
+            rp.armL.rotation.x = -wAnim * (0.65 + inten * 0.52);
+            rp.armR.rotation.x = wAnim * (0.65 + inten * 0.52);
+          }
+          if (rp.batSwing > 0) {
+            const sw = Math.sin((Math.min(0.28, rp.batSwing) / 0.28) * Math.PI);
+            rp.armR.rotation.x = -Math.PI * 0.85 * sw - 0.35;
+          }
+        }
+      }
+
+      // Update remote player 3D Trail Ribbon
+      const tr = TRAILS.find(t => t.id === rp.equippedTrail);
+      if (near && tr && tr.id !== 'none') {
+        const curPt = new THREE.Vector3(rp.pos.x - Math.sin(rp.yaw) * 0.5, rp.pos.y + 1.4, rp.pos.z - Math.cos(rp.yaw) * 0.5);
+        if (rp.trailHist[0].distanceTo(curPt) > 20) {
+          for (let i = 0; i < NPC_TRAIL_SEGS; i++) rp.trailHist[i].copy(curPt);
+        } else if (rp.trailHist[0].distanceTo(curPt) > 0.12) {
+          rp.trailHist.pop();
+          rp.trailHist.unshift(curPt);
+        } else {
+          for (let i = NPC_TRAIL_SEGS - 1; i > 0; i--) rp.trailHist[i].lerp(rp.trailHist[i - 1], Math.min(1, dt * 8));
+          rp.trailHist[0].copy(curPt);
+        }
+        _tc1.setHex(tr.hex1); _tc2.setHex(tr.hex2);
+        const posA = rp.trailGeo.attributes.position;
+        const colA = rp.trailGeo.attributes.color;
+        for (let i = 0; i < NPC_TRAIL_SEGS; i++) {
+          const p = rp.trailHist[i];
+          const frac = i / (NPC_TRAIL_SEGS - 1);
+          const halfH = (1 - frac) * 0.65;
+          posA.setXYZ(i * 2,     p.x, p.y + halfH, p.z);
+          posA.setXYZ(i * 2 + 1, p.x, p.y - halfH, p.z);
+          if (tr.rainbow) _tLerp.setHSL((elapsed * 0.65 + frac * 0.85) % 1, 0.95, 0.6);
+          else _tLerp.copy(_tc1).lerp(_tc2, frac);
+          const fade = 1 - frac * 0.68;
+          colA.setXYZ(i * 2,     _tLerp.r * fade, _tLerp.g * fade, _tLerp.b * fade);
+          colA.setXYZ(i * 2 + 1, _tLerp.r * fade, _tLerp.g * fade, _tLerp.b * fade);
+        }
+        posA.needsUpdate = true;
+        colA.needsUpdate = true;
+        rp.trailMesh.visible = true;
+      } else {
+        rp.trailMesh.visible = false;
+      }
+
+      if (rp.mapDot) {
+        const pct = Math.max(0, Math.min(1, (BASE_DEPTH - rp.pos.z) / (BASE_DEPTH + totalRoadLen)));
+        rp.mapDot.style.left = (pct * 100).toFixed(1) + '%';
+      }
+    }
+  }
+
+  // Check if the player opened an invite link (?room=XXXX)!
+  try {
+    const urlRoom = sanitizeRoomCode(new URLSearchParams(window.location.search).get('room'));
+    if (urlRoom.length >= 3) {
+      mp.pendingInviteRoom = urlRoom;
+      const invEl = document.getElementById('start-mp-invite');
+      if (invEl) {
+        invEl.textContent = `🌐 You were invited to Multiplayer Room "${urlRoom}"! Click PLAY NOW to join your friend!`;
+        invEl.style.display = 'block';
+      }
+      const joinInp = document.getElementById('mp-join-code');
+      if (joinInp) joinInp.value = urlRoom;
+    }
+  } catch (e) {}
 
   function updateAINpcs(dt, elapsed) {
     const totalRoadLen = BIOMES.length * BIOME_LENGTH;
@@ -7759,6 +8689,14 @@
     if (code === 'KeyT') { toggleModal('trails'); return; }
     if (code === 'KeyY') { toggleModal('trade'); return; }
     if (code === 'KeyG') { toggleModal('crystal'); return; }
+    if (code === 'KeyM') { toggleModal('mp'); return; }
+    if (code === 'Slash' && (mp.role === 'host' || mp.role === 'guest')) {
+      e.preventDefault();
+      if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
+      const ci = document.getElementById('mp-chat-input');
+      if (ci) ci.focus();
+      return;
+    }
     if (code === 'KeyI') { toggleModal('index'); return; }
     if (code === 'KeyU') { toggleModal('avatar'); return; }
     if (code === 'Escape') {
@@ -7935,6 +8873,7 @@
     SFX.steal();
     flashScreen('rgba(239, 68, 68, 0.35)');
     showToast(`😱 YOU WOKE UP THE ${br.biome.monsterName.toUpperCase()}! (${et.emoji} ${et.name} Egg) — RUN!!`, '#ef4444');
+    mpBroadcast({ type: 'egg_steal', biomeIdx, eggTypeIdx, byName: getMyDisplayName() });
     updateHUD();
   }
 
@@ -7971,6 +8910,7 @@
       slot.eggMesh.visible = true;
       slot.beacon.visible = !state.isNight;
       slot.lockDome.visible = state.isNight;
+      mpBroadcast({ type: 'egg_respawn', biomeIdx: bIdx, eggTypeIdx });
     }
 
     setCarriedEgg(null);
@@ -8051,6 +8991,7 @@
         slot.eggMesh.visible = true;
         slot.beacon.visible = !state.isNight;
         slot.lockDome.visible = state.isNight;
+        mpBroadcast({ type: 'egg_respawn', biomeIdx: carried.biomeIdx, eggTypeIdx: carried.eggTypeIdx });
       }
 
       if (hitBiomeIdx >= 0 && hitBiomeIdx !== carried.biomeIdx) {
@@ -8577,6 +9518,32 @@
         }
       }
     }
+    // 3. BONK real online Multiplayer friends — send them FLYING on their screen too!
+    if (mp.role === 'host' || mp.role === 'guest') {
+      for (const [pid, rp] of mp.remotePlayers.entries()) {
+        if (!rp.group.visible) continue;
+        const dist = Math.hypot(rp.pos.x - player.pos.x, rp.pos.z - player.pos.z);
+        if (dist <= bat.reach + 1.6) {
+          hitSomething = true;
+          let dx = rp.pos.x - player.pos.x;
+          let dz = rp.pos.z - player.pos.z;
+          const len = Math.hypot(dx, dz) || 1;
+          dx /= len; dz /= len;
+          mpBroadcast({
+            type: 'bonk',
+            targetId: pid,
+            dx, dz,
+            knockback: bat.knockback,
+            batName: bat.name,
+            fromName: getMyDisplayName()
+          });
+          spawnBurst(rp.pos.clone().add(new THREE.Vector3(0, 1.6, 0)), bat.hex1, 26);
+          SFX.batBonk();
+          showToast(`🏏💥 BONKED ${rp.name} FLYING across the map!`, '#facc15');
+        }
+      }
+    }
+
     if (hitSomething) addXp(8);
   }
 
@@ -9134,6 +10101,7 @@
     document.getElementById('shop-modal').classList.remove('open');
     document.getElementById('crystal-modal').classList.remove('open');
     document.getElementById('codes-modal').classList.remove('open');
+    document.getElementById('mp-modal').classList.remove('open');
     document.getElementById('trails-modal').classList.remove('open');
     document.getElementById('trade-modal').classList.remove('open');
     document.getElementById('index-modal').classList.remove('open');
@@ -9355,6 +10323,11 @@
       if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
       if (which === 'shop') renderShop();
       if (which === 'crystal') renderCrystalModal();
+      if (which === 'mp') {
+        const hostInp = document.getElementById('mp-host-code');
+        if (hostInp && !hostInp.value) hostInp.value = makeRandomRoomCode();
+        updateMpUI();
+      }
       if (which === 'codes') {
         const fb = document.getElementById('code-feedback');
         if (fb) fb.textContent = '';
@@ -9523,8 +10496,68 @@
     document.getElementById('start-overlay').style.display = 'none';
     state.started = true;
     updateHUD();
-    showToast('🏃 Head straight through the green Safe Zone gate into Biome 1!', '#4ade80');
+    if (mp.pendingInviteRoom) {
+      joinMultiplayerRoom(mp.pendingInviteRoom, true);
+      mp.pendingInviteRoom = '';
+    } else {
+      showToast('🏃 Head straight through the green Safe Zone gate into Biome 1!', '#4ade80');
+    }
   });
+  document.getElementById('play-mp-btn').addEventListener('click', () => {
+    ensureAudio();
+    BGM.start();
+    document.getElementById('start-overlay').style.display = 'none';
+    state.started = true;
+    updateHUD();
+    if (mp.pendingInviteRoom) {
+      joinMultiplayerRoom(mp.pendingInviteRoom, true);
+      mp.pendingInviteRoom = '';
+    } else {
+      toggleModal('mp');
+    }
+  });
+  document.getElementById('open-mp-btn').addEventListener('click', () => toggleModal('mp'));
+  document.getElementById('close-mp-btn').addEventListener('click', closeAllModals);
+  document.getElementById('mp-rand-code-btn').addEventListener('click', () => {
+    document.getElementById('mp-host-code').value = makeRandomRoomCode();
+  });
+  document.getElementById('mp-host-btn').addEventListener('click', () => {
+    hostMultiplayerRoom(document.getElementById('mp-host-code').value);
+  });
+  document.getElementById('mp-join-btn').addEventListener('click', () => {
+    joinMultiplayerRoom(document.getElementById('mp-join-code').value, false);
+  });
+  document.getElementById('mp-quick-join-btn').addEventListener('click', () => {
+    joinMultiplayerRoom('PUBLIC1', true);
+  });
+  document.getElementById('mp-leave-btn').addEventListener('click', () => leaveMultiplayerRoom(false));
+  document.getElementById('mp-copy-link-btn').addEventListener('click', () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(mp.roomCode)}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast(`📋 Copied Invite Link for Room ${mp.roomCode}! Send it to friends!`, '#4ade80');
+      }).catch(() => prompt('Copy & share this Multiplayer Invite Link:', shareUrl));
+    } else {
+      prompt('Copy & share this Multiplayer Invite Link:', shareUrl);
+    }
+  });
+  function sendMpChatFromInput() {
+    const inp = document.getElementById('mp-chat-input');
+    if (!inp) return;
+    const text = inp.value.trim().slice(0, 90);
+    inp.value = '';
+    inp.blur();
+    if (!text || (mp.role !== 'host' && mp.role !== 'guest')) return;
+    const myName = getMyDisplayName();
+    addMpChatMessage(myName, text, '#fde047');
+    mpBroadcast({ type: 'chat', name: myName, text });
+  }
+  document.getElementById('mp-chat-send').addEventListener('click', sendMpChatFromInput);
+  document.getElementById('mp-chat-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); sendMpChatFromInput(); }
+    if (e.key === 'Escape') { e.target.blur(); }
+  });
+  window.addEventListener('beforeunload', () => leaveMultiplayerRoom(true));
   document.getElementById('toggle-bots-btn').addEventListener('click', () => {
     state.aiNpcsEnabled = !state.aiNpcsEnabled;
     updateHUD();
@@ -10047,6 +11080,7 @@
     playerGroup.position.copy(player.pos);
     updatePlayerTrail(dt, elapsed, moving || player.flyTimer > 0, onBeltRunning);
     updateAINpcs(dt, elapsed);
+    updateMultiplayer(dt, elapsed);
     updateDroppedResidents(dt, elapsed);
 
     // Animate Farm Windmill blades & Shop showcase crystals calmly when near Farm Base!
