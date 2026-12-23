@@ -302,6 +302,144 @@
     0%, 100% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 5px 0 #14532d, 0 0 18px rgba(34, 197, 94, 0.55); }
     50%      { box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 5px 0 #14532d, 0 0 30px rgba(250, 204, 21, 0.78); }
   }
+  .hud-quick-row {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .btn-crystal-hero {
+    flex: 1;
+    background: linear-gradient(135deg, #a855f7 0%, #6366f1 55%, #06b6d4 100%);
+    border: 3px solid #e9d5ff;
+    border-radius: 16px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.75);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.32), 0 4px 0 #3b0764, 0 0 18px rgba(168, 85, 247, 0.55);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .btn-crystal-hero:hover { filter: brightness(1.14); transform: translateY(-1px); }
+  .btn-crystal-hero:active { transform: translateY(3px); }
+  .btn-bats-hero {
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 60%, #b45309 100%);
+    border: 3px solid #fed7aa;
+    border-radius: 16px;
+    padding: 9px 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.75);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.32), 0 4px 0 #7c2d12, 0 0 16px rgba(249, 115, 22, 0.5);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .btn-bats-hero:hover { filter: brightness(1.14); transform: translateY(-1px); }
+  .btn-bats-hero:active { transform: translateY(3px); }
+  #bat-bar-btn {
+    cursor: pointer;
+    pointer-events: auto;
+    border-color: #fdba74;
+    max-width: 150px;
+  }
+  #bat-fill {
+    background: linear-gradient(90deg, #f97316, #facc15);
+  }
+  /* Crystal Roller & Mutation Lab Modal */
+  .crystal-chamber {
+    background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.28), rgba(15, 23, 42, 0.92));
+    border: 3px solid rgba(216, 180, 254, 0.45);
+    border-radius: 20px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: inset 0 0 30px rgba(139, 92, 246, 0.25);
+  }
+  .crystal-reel-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 280px;
+    min-height: 112px;
+    padding: 14px 22px;
+    border-radius: 18px;
+    border: 3px solid #a855f7;
+    background: rgba(15, 23, 42, 0.85);
+    box-shadow: 0 0 26px rgba(168, 85, 247, 0.45);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .crystal-reel-box.spinning { transform: scale(1.04); }
+  .crystal-bet-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .crystal-bet-btn {
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 14px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.65);
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .crystal-bet-btn:hover:not(:disabled) { filter: brightness(1.14); transform: translateY(-1px); }
+  .crystal-bet-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .crystal-odds-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 11px;
+  }
+  .crystal-odd-chip {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    color: #fff;
+  }
+  .crystal-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .crystal-columns { grid-template-columns: 1fr; }
+  }
+  .crystal-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 8px;
+    max-height: 245px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .crystal-bag-item {
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 13px;
+    padding: 8px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .crystal-bag-item:hover { transform: translateY(-1px); filter: brightness(1.12); }
+  .crystal-bag-item.selected { border-color: #fde047; box-shadow: 0 0 14px rgba(250, 204, 21, 0.55); background: rgba(88, 28, 135, 0.55); }
   .btn-avatar { background: linear-gradient(180deg, #06b6d4, #0284c7); border-color: #bae6fd; }
   .btn-index  { background: linear-gradient(180deg, #8b5cf6, #6d28d9); }
   .btn-base   { background: linear-gradient(180deg, #10b981, #059669); }
@@ -1245,6 +1383,10 @@
         <span>🤝 TRADING</span>
         <span class="trade-key-badge">PRESS Y</span>
       </button>
+      <div class="hud-quick-row">
+        <button type="button" class="btn-crystal-hero" id="open-crystal-btn" title="Roll Crystals & Mutate Farm Animals (G)">💎 Crystals (G)</button>
+        <button type="button" class="btn-bats-hero" id="open-bats-btn" title="Buy & Equip 3D Bonk Bats">🏏 Bats</button>
+      </div>
     </div>
 
     <div class="hud-center-top">
@@ -1290,6 +1432,8 @@
         <kbd>Space</kbd> Jump &nbsp;|&nbsp;
         <kbd>Q</kbd> Dash<br>
         <kbd>E</kbd> Steal / Hatch Egg &nbsp;|&nbsp;
+        <kbd>F</kbd> Swing Bat &nbsp;|&nbsp;
+        <kbd>G</kbd> Crystals &nbsp;|&nbsp;
         <kbd>Y</kbd> Trade &nbsp;|&nbsp;
         <kbd>T</kbd> Trails &nbsp;|&nbsp;
         <kbd>C</kbd> Slow Mode &nbsp;|&nbsp;
@@ -1306,6 +1450,10 @@
           <div class="bar-wrap" style="max-width:140px;">
             <div class="bar-fill" id="dash-fill"></div>
             <div class="bar-label" id="dash-label">💨 Dash Ready (Q)</div>
+          </div>
+          <div class="bar-wrap" id="bat-bar-btn" title="Swing your equipped Bat (F or Right-Click) to bonk monsters & AI players!">
+            <div class="bar-fill" id="bat-fill" style="width:100%;"></div>
+            <div class="bar-label" id="bat-label">🏏 Bat Ready (F)</div>
           </div>
           <div class="shield-pill" id="shield-display">🛡️ 0</div>
         </div>
@@ -1372,11 +1520,15 @@
   </div>
 </div>
 
-<!-- Upgrade Shop Modal -->
+<!-- Upgrade & Bats Shop Modal -->
 <div class="modal-backdrop" id="shop-modal">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>🛒 Upgrade Shop</h2>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2>🛒 Shop</h2>
+        <button class="avatar-chip selected" id="shop-tab-upgrades" type="button">⚡ Upgrades &amp; Luck</button>
+        <button class="avatar-chip" id="shop-tab-bats" type="button">🏏 Buy Bats</button>
+      </div>
       <div style="display:flex; align-items:center; gap:14px;">
         <span class="money-val" id="shop-money">$0</span>
         <button class="close-btn" id="close-shop-btn">✕</button>
@@ -1384,8 +1536,26 @@
     </div>
     <div class="modal-body shop-grid" id="shop-grid"></div>
     <div class="modal-footer">
-      <span>Tip: Deeper biome animals &amp; Divine hatches earn WAY more money per second!</span>
+      <span id="shop-footer-tip">Tip: Upgrade 🍀 Crystal Luck to roll rarer Mutation Crystals, or buy 🏏 Bats to bonk monsters!</span>
       <button class="reset-btn" id="reset-save-btn">Reset Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Crystal Roller & Mutation Lab Modal -->
+<div class="modal-backdrop" id="crystal-modal">
+  <div class="modal-box index-box">
+    <div class="modal-header">
+      <h2>💎 Crystal Roller &amp; Mutations</h2>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="money-val" id="crystal-money">$0</span>
+        <button class="close-btn" id="close-crystal-btn">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="crystal-modal-body"></div>
+    <div class="modal-footer">
+      <span id="crystal-luck-footer">🍀 Crystal Luck: 1.0x — Upgrade Luck in 🛒 Shop for rarer Crystals!</span>
+      <span>Apply rolled Crystals to mutate your Farm Pen animals for HUGE $/s multipliers!</span>
     </div>
   </div>
 </div>
@@ -1942,6 +2112,21 @@
     bounce() {
       playTone(170, 0.12, 'triangle', 0.18, 85);
     },
+    batSwing() {
+      playTone(340, 0.11, 'triangle', 0.15, 135);
+    },
+    batBonk() {
+      // Hilarious crisp comic BONK!
+      playTone(260, 0.09, 'square', 0.28, 520);
+      setTimeout(() => playTone(620, 0.16, 'triangle', 0.24, 210), 45);
+    },
+    crystalTick() {
+      playTone(680 + Math.random() * 260, 0.045, 'triangle', 0.09, 980);
+    },
+    crystalWin(isRare = false) {
+      const notes = isRare ? [523, 659, 784, 1046, 1318, 1568] : [523, 659, 784, 1046];
+      notes.forEach((n, idx) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.19), idx * 75));
+    },
     shieldBlock() {
       playTone(620, 0.18, 'triangle', 0.24, 980);
       setTimeout(() => playTone(480, 0.2, 'sine', 0.2, 760), 60);
@@ -2121,6 +2306,69 @@
     return candidates[Math.floor(Math.random() * candidates.length)].i;
   }
 
+  // =========================================================================
+  // CRYSTAL ROLLER (MUTATION CRYSTALS) & BUYABLE BONK BATS DEFINITIONS
+  // =========================================================================
+  const CRYSTALS = [
+    { id: 'quartz',   name: 'Quartz Crystal',   mutationName: 'Crystalized', emoji: '🤍', mult: 1.5,  color: '#e2e8f0', hex: 0xe2e8f0, baseWeight: 38,   rainbow: false },
+    { id: 'amethyst', name: 'Amethyst Crystal', mutationName: 'Mystic',      emoji: '🔮', mult: 2.2,  color: '#c084fc', hex: 0xc084fc, baseWeight: 26,   rainbow: false },
+    { id: 'toxic',    name: 'Radioactive Gem',  mutationName: 'Toxic',       emoji: '☢️', mult: 3.2,  color: '#84cc16', hex: 0x84cc16, baseWeight: 16,   rainbow: false },
+    { id: 'frost',    name: 'Glacier Crystal',  mutationName: 'Frostbite',   emoji: '❄️', mult: 4.5,  color: '#38bdf8', hex: 0x38bdf8, baseWeight: 9.5,  rainbow: false },
+    { id: 'ruby',     name: 'Inferno Ruby',     mutationName: 'Magma',       emoji: '🔥', mult: 7.0,  color: '#f97316', hex: 0xff4500, baseWeight: 5.2,  rainbow: false },
+    { id: 'emerald',  name: 'Hyper Emerald',    mutationName: 'Hyper-Bio',   emoji: '💚', mult: 11.0, color: '#10b981', hex: 0x10b981, baseWeight: 2.8,  rainbow: false },
+    { id: 'rainbow',  name: 'Prismatic Gem',    mutationName: 'Rainbow',     emoji: '🌈', mult: 20.0, color: '#ec4899', hex: 0xec4899, baseWeight: 1.4,  rainbow: true  },
+    { id: 'galaxy',   name: 'Void Nebula Gem',  mutationName: 'Galaxy',      emoji: '🌌', mult: 40.0, color: '#a855f7', hex: 0xa855f7, baseWeight: 0.75, rainbow: false },
+    { id: 'divine',   name: 'Divine Starlight', mutationName: 'Divine',      emoji: '👑', mult: 100.0,color: '#fde047', hex: 0xfde047, baseWeight: 0.35, rainbow: true  }
+  ];
+
+  const CRYSTAL_BETS = [
+    { id: 'normal', label: '🎲 Roll Crystal',   cost: 250,    luckBoost: 1.0, bg: 'linear-gradient(135deg, #6366f1, #4f46e5)' },
+    { id: 'super',  label: '💎 Super Bet',      cost: 2500,   luckBoost: 2.2, bg: 'linear-gradient(135deg, #0ea5e9, #0284c7)' },
+    { id: 'mega',   label: '🔥 Mega Bet',       cost: 25000,  luckBoost: 4.5, bg: 'linear-gradient(135deg, #f97316, #dc2626)' },
+    { id: 'ultra',  label: '👑 Ultra Bet',      cost: 500000, luckBoost: 9.0, bg: 'linear-gradient(135deg, #eab308, #a855f7)' }
+  ];
+
+  const BATS = [
+    { id: 'wood',      name: 'Starter Wood Bat', emoji: '🏏', price: 0,           knockback: 1.0, stun: 1.4, reach: 6.2,  cooldown: 0.85, color1: '#d97706', color2: '#78350f', hex1: 0xd97706, hex2: 0x78350f, desc: 'FREE Starter Bat! Press [F] or Right-Click to bonk monsters & launch AI players!' },
+    { id: 'iron',      name: 'Steel Slugger',    emoji: '🔩', price: 450,         knockback: 1.3, stun: 1.9, reach: 6.8,  cooldown: 0.78, color1: '#cbd5e1', color2: '#475569', hex1: 0xcbd5e1, hex2: 0x475569, desc: 'Heavy steel bat with stronger knockback & 1.9s stun!' },
+    { id: 'lightning', name: 'Thunder Bat',      emoji: '⚡', price: 4000,        knockback: 1.5, stun: 2.5, reach: 7.5,  cooldown: 0.72, color1: '#facc15', color2: '#7e22ce', hex1: 0xfacc15, hex2: 0x7e22ce, desc: 'Crackling electric bat that shocks monsters for 2.5s!' },
+    { id: 'magma',     name: 'Magma Crusher',    emoji: '🔥', price: 35000,       knockback: 1.8, stun: 3.1, reach: 8.2,  cooldown: 0.66, color1: '#ff4500', color2: '#fbbf24', hex1: 0xff4500, hex2: 0xfbbf24, desc: 'Volcanic flame bat that blasts enemies way back!' },
+    { id: 'frost',     name: 'Glacier Bat',      emoji: '❄️', price: 280000,      knockback: 2.0, stun: 3.9, reach: 9.0,  cooldown: 0.60, color1: '#38bdf8', color2: '#e0f2fe', hex1: 0x38bdf8, hex2: 0xe0f2fe, desc: 'Icy diamond bat that freezes chasing monsters for 3.9s!' },
+    { id: 'rainbow',   name: 'Prismatic Bat',    emoji: '🌈', price: 3500000,     knockback: 2.4, stun: 4.7, reach: 10.0, cooldown: 0.54, color1: '#ec4899', color2: '#38bdf8', hex1: 0xec4899, hex2: 0x38bdf8, desc: 'Glowing rainbow mega-bat with huge reach & 4.7s stun!' },
+    { id: 'galaxy',    name: 'Void Galaxy Bat',  emoji: '🌌', price: 80000000,    knockback: 2.8, stun: 5.6, reach: 11.2, cooldown: 0.48, color1: '#a855f7', color2: '#38bdf8', hex1: 0xa855f7, hex2: 0x38bdf8, desc: 'Cosmic shockwave bat that sends monsters & AI soaring!' },
+    { id: 'divine',    name: 'Divine God Bat',   emoji: '👑', price: 5000000000,  knockback: 3.5, stun: 7.0, reach: 13.0, cooldown: 0.40, color1: '#fde047', color2: '#ffffff', hex1: 0xfde047, hex2: 0xffffff, desc: 'Ultimate golden celestial bat — MASSIVE knockback & 7.0s stun!' }
+  ];
+
+  function getCrystalById(id) {
+    return CRYSTALS.find(c => c.id === id) || null;
+  }
+  function getEntryMutationMult(entry) {
+    if (!entry || !entry.mutationId) return 1;
+    const c = getCrystalById(entry.mutationId);
+    return c ? c.mult : 1;
+  }
+  function getEquippedBatObj() {
+    return BATS.find(b => b.id === state.equippedBat) || BATS[0];
+  }
+  function getCrystalLuckMult() {
+    const lvl = (state.upgrades && state.upgrades.crystalLuck) ? state.upgrades.crystalLuck : 1;
+    return 1 + (lvl - 1) * 0.45 + (getEquippedTrailObj().luckBonus || 0);
+  }
+  function getCrystalRollWeights(betLuckBoost = 1) {
+    const totalLuck = Math.max(1, getCrystalLuckMult() * betLuckBoost);
+    return CRYSTALS.map((c, idx) => c.baseWeight * Math.pow(totalLuck, idx * 0.56));
+  }
+  function rollCrystalWithLuck(betLuckBoost = 1) {
+    const weights = getCrystalRollWeights(betLuckBoost);
+    const total = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < CRYSTALS.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return CRYSTALS[i];
+    }
+    return CRYSTALS[CRYSTALS.length - 1];
+  }
+
   const DIFFICULTIES = {
     hard: {
       id: 'hard', label: '🔥 Hard', btnClass: 'btn btn-diff',
@@ -2214,6 +2462,13 @@
       maxLevel: 10,
       baseCost: 220,
       costMult: 3.1
+    },
+    crystalLuck: {
+      name: '🍀 Crystal Luck',
+      desc: 'Boosts your Crystal Roller Luck (+45%/lvl) so you roll MUCH rarer & stronger Mutation Crystals!',
+      maxLevel: 20,
+      baseCost: 180,
+      costMult: 2.35
     }
   };
 
@@ -2236,12 +2491,17 @@
       hat: 'none',
       back: 'none'
     },
-    upgrades: { speed: 1, treadmill: 1, stamina: 1, jump: 1, shield: 0, income: 1 },
-    pedestals: new Array(16).fill(null), // stores { biomeIdx, eggTypeIdx, surpriseIdx } or null
+    upgrades: { speed: 1, treadmill: 1, stamina: 1, jump: 1, shield: 0, income: 1, crystalLuck: 1 },
+    pedestals: new Array(16).fill(null), // stores { biomeIdx, eggTypeIdx, surpriseIdx, mutationId? } or null
     collected: {}, // biomeId -> true
     hatchedThings: {}, // surpriseId -> true
     ownedTrails: ['none'],
     equippedTrail: 'none',
+    ownedBats: ['wood'],
+    equippedBat: 'wood',
+    crystals: {}, // crystalId -> count
+    batCooldown: 0,
+    batSwingTimer: 0,
     carryingEgg: null, // { biomeIdx, eggTypeIdx } or null
     activeChaserIdx: null,
     activeChaserSpeedMult: 1,
@@ -2388,7 +2648,8 @@
         const eggType = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
         const sp = SURPRISE_HATCHES[entry.surpriseIdx] || SURPRISE_HATCHES[0];
         const rarMult = getHatchRarity(sp).mult;
-        total += baseInc * eggType.mult * rarMult;
+        const mutMult = getEntryMutationMult(entry);
+        total += baseInc * eggType.mult * rarMult * mutMult;
       }
     }
     return Math.round(total * getIncomeMultiplier());
@@ -2425,6 +2686,9 @@
         hatchedThings: state.hatchedThings,
         ownedTrails: state.ownedTrails,
         equippedTrail: state.equippedTrail,
+        ownedBats: state.ownedBats,
+        equippedBat: state.equippedBat,
+        crystals: state.crystals,
         droppedResidents: state.droppedResidents
       }));
     } catch (e) {}
@@ -2469,7 +2733,10 @@
             const sIdx = (rawSIdx >= 0 && allowedRar.includes(SURPRISE_HATCHES[rawSIdx].rarity))
               ? rawSIdx
               : getDefaultHatchIdxForBiome(v.biomeIdx, eIdx + pIdx);
-            return { biomeIdx: v.biomeIdx, eggTypeIdx: eIdx, surpriseIdx: sIdx };
+            const mutId = (typeof v.mutationId === 'string' && getCrystalById(v.mutationId)) ? v.mutationId : null;
+            return mutId
+              ? { biomeIdx: v.biomeIdx, eggTypeIdx: eIdx, surpriseIdx: sIdx, mutationId: mutId }
+              : { biomeIdx: v.biomeIdx, eggTypeIdx: eIdx, surpriseIdx: sIdx };
           }
           return null;
         });
@@ -2488,6 +2755,23 @@
       }
       if (typeof data.equippedTrail === 'string' && state.ownedTrails.includes(data.equippedTrail)) {
         state.equippedTrail = data.equippedTrail;
+      }
+      if (Array.isArray(data.ownedBats)) {
+        const validBatIds = new Set(BATS.map(b => b.id));
+        const loadedBats = data.ownedBats.filter(id => validBatIds.has(id));
+        if (!loadedBats.includes('wood')) loadedBats.unshift('wood');
+        state.ownedBats = loadedBats;
+      }
+      if (typeof data.equippedBat === 'string' && state.ownedBats.includes(data.equippedBat)) {
+        state.equippedBat = data.equippedBat;
+      }
+      if (data.crystals && typeof data.crystals === 'object') {
+        const cleanCrystals = {};
+        for (const c of CRYSTALS) {
+          const cnt = Math.floor(Number(data.crystals[c.id]) || 0);
+          if (cnt > 0) cleanCrystals[c.id] = cnt;
+        }
+        state.crystals = cleanCrystals;
       }
       if (Array.isArray(data.droppedResidents)) {
         state.droppedResidents = data.droppedResidents
@@ -5151,6 +5435,35 @@
   treadmillGroup.add(tmSign);
   baseGroup.add(treadmillGroup);
 
+  // =========================================================================
+  // 3D CRYSTAL ROLLER MACHINE IN FARM BASE (X = +24.2, Z = 6.8)
+  // =========================================================================
+  const crystalRollerPos = new THREE.Vector3(24.2, 0, 6.8);
+  const crystalRollerGroup = new THREE.Group();
+  crystalRollerGroup.position.copy(crystalRollerPos);
+  const crPedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.5, 1.8, 10), matStd(0x3b0764, { roughness: 0.35, metalness: 0.4 }));
+  crPedestal.position.y = 0.9;
+  crystalRollerGroup.add(crPedestal);
+  const crRingBase = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.16, 8, 22), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+  crRingBase.rotation.x = Math.PI / 2;
+  crRingBase.position.y = 1.82;
+  crystalRollerGroup.add(crRingBase);
+  const crystalRollerShowcase = new THREE.Group();
+  crystalRollerShowcase.position.set(0, 3.6, 0);
+  const crMainGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), matStd(0xc084fc, { emissive: 0x9333ea, emissiveIntensity: 0.75, metalness: 0.5, roughness: 0.15 }));
+  const crOrbit1 = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.08, 6, 22), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  const crOrbit2 = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.08, 6, 22), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+  crOrbit2.rotation.x = Math.PI / 2;
+  crystalRollerShowcase.add(crMainGem, crOrbit1, crOrbit2);
+  crystalRollerGroup.add(crystalRollerShowcase);
+  const crSign = new THREE.Mesh(
+    new THREE.BoxGeometry(6.6, 1.8, 0.3),
+    new THREE.MeshBasicMaterial({ map: createSignTexture('💎 CRYSTAL ROLLER', 'Roll Mutations! [E] / [G]', '#3b0764', '#e9d5ff') })
+  );
+  crSign.position.set(0, 6.4, 0);
+  crystalRollerGroup.add(crSign);
+  baseGroup.add(crystalRollerGroup);
+
   // Cozy orchard trees framing the Farm Base outside the ranch fences
   function addBaseTree(x, z) {
     const tg = new THREE.Group();
@@ -5269,6 +5582,10 @@
       ped.group.remove(ped.auraMesh);
       ped.auraMesh = null;
     }
+    if (ped.mutationMesh) {
+      ped.group.remove(ped.mutationMesh);
+      ped.mutationMesh = null;
+    }
     if (ped.label) {
       ped.group.remove(ped.label);
     }
@@ -5307,12 +5624,38 @@
 
       ped.auraMesh = addPedestalEggAura(ped.group, entry.eggTypeIdx);
 
-      const earned = !Number.isFinite(b.income) ? Infinity : Math.round(b.income * eggType.mult * rar.mult * getIncomeMultiplier());
+      // 3D Mutation Crystal Orbiters if this Farm Pen animal has been mutated!
+      const mutCry = entry.mutationId ? getCrystalById(entry.mutationId) : null;
+      if (mutCry) {
+        const mutGroup = new THREE.Group();
+        const shardMat = matStd(mutCry.hex, { emissive: mutCry.hex, emissiveIntensity: 0.65, metalness: 0.45, roughness: 0.18 });
+        for (let si = 0; si < 5; si++) {
+          const ang = (si / 5) * Math.PI * 2;
+          const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), shardMat);
+          shard.scale.set(0.75, 1.65, 0.75);
+          shard.position.set(Math.cos(ang) * 2.25, 1.65 + (si % 2) * 0.45, Math.sin(ang) * 2.25);
+          mutGroup.add(shard);
+        }
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(2.35, 0.08, 6, 24),
+          new THREE.MeshBasicMaterial({ color: mutCry.hex })
+        );
+        halo.rotation.x = Math.PI / 2;
+        halo.position.y = 0.52;
+        mutGroup.add(halo);
+        ped.group.add(mutGroup);
+        ped.mutationMesh = mutGroup;
+        ped.ring.material.color.set(mutCry.color);
+      }
+
+      const mutMult = mutCry ? mutCry.mult : 1;
+      const earned = !Number.isFinite(b.income) ? Infinity : Math.round(b.income * eggType.mult * rar.mult * mutMult * getIncomeMultiplier());
       const prefix = entry.eggTypeIdx > 0 ? `${eggType.emoji} ${eggType.name} ` : `${b.emoji} `;
+      const mutTag = mutCry ? ` • 🧬 ${mutCry.emoji} ${mutCry.mutationName} ${mutCry.mult}x` : '';
       ped.label = createFloatingLabelSprite(
         `${prefix}${b.monsterName} + ${sp.emoji} ${sp.name}`,
-        `${rar.emoji} ${rar.name.toUpperCase()} (${rar.mult}x) • ${formatMoney(earned)}/s`,
-        accentColor
+        `${rar.emoji} ${rar.name.toUpperCase()} (${rar.mult}x)${mutTag} • ${formatMoney(earned)}/s`,
+        mutCry ? mutCry.color : accentColor
       );
       ped.label.position.set(0, 5.5, 0);
       ped.group.add(ped.label);
@@ -6089,6 +6432,43 @@
   pArmL.position.set(-0.79, 1.52, 0); pArmL.castShadow = true;
   const pArmR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.12, 0.48), pSkin);
   pArmR.position.set(0.79, 1.52, 0); pArmR.castShadow = true;
+
+  // 3D Equipped Bonk Bat held right in the player's right hand!
+  const playerBatGroup = new THREE.Group();
+  playerBatGroup.position.set(0.06, -0.46, 0.34);
+  playerBatGroup.rotation.x = Math.PI * 0.34;
+  pArmR.add(playerBatGroup);
+
+  function rebuildPlayerBatMesh() {
+    while (playerBatGroup.children.length > 0) playerBatGroup.remove(playerBatGroup.children[0]);
+    const bat = getEquippedBatObj();
+    const gripMat = matStd(bat.hex2, { roughness: 0.7 });
+    const barrelMat = matStd(bat.hex1, {
+      roughness: 0.25,
+      metalness: bat.id === 'wood' ? 0.08 : 0.65,
+      emissive: bat.hex1,
+      emissiveIntensity: bat.id === 'wood' ? 0.05 : 0.42
+    });
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), gripMat);
+    knob.position.y = -0.18;
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.65, 8), gripMat);
+    handle.position.y = 0.14;
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.085, 1.18, 10), barrelMat);
+    barrel.position.y = 1.02;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 6), barrelMat);
+    cap.position.y = 1.61;
+    playerBatGroup.add(knob, handle, barrel, cap);
+    if (bat.price >= 4000) {
+      const band = new THREE.Mesh(
+        new THREE.TorusGeometry(0.21, 0.045, 6, 14),
+        new THREE.MeshBasicMaterial({ color: bat.hex2 })
+      );
+      band.rotation.x = Math.PI / 2;
+      band.position.y = 1.25;
+      playerBatGroup.add(band);
+    }
+  }
+  rebuildPlayerBatMesh();
   const pLegL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.52), pPants);
   pLegL.position.set(-0.27, 0.5, 0); pLegL.castShadow = true;
   const pLegR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.52), pPants);
@@ -7266,9 +7646,10 @@
 
     if (!state.started) return;
 
-    if (code === 'KeyB') { toggleModal('shop'); return; }
+    if (code === 'KeyB') { openShopTab('upgrades'); return; }
     if (code === 'KeyT') { toggleModal('trails'); return; }
     if (code === 'KeyY') { toggleModal('trade'); return; }
+    if (code === 'KeyG') { toggleModal('crystal'); return; }
     if (code === 'KeyI') { toggleModal('index'); return; }
     if (code === 'KeyU') { toggleModal('avatar'); return; }
     if (code === 'Escape') {
@@ -7279,6 +7660,8 @@
 
     if (code === 'KeyE') {
       handleInteract();
+    } else if (code === 'KeyF') {
+      trySwingBat();
     } else if (code === 'KeyV') {
       toggleCameraMode();
     } else if (code === 'KeyR') {
@@ -7306,9 +7689,14 @@
     keys[e.code] = false;
   });
 
+  renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
   renderer.domElement.addEventListener('mousedown', (e) => {
     if (!state.started || state.modalOpen) return;
     ensureAudio();
+    if (e.button === 2) {
+      trySwingBat();
+      return;
+    }
     isDragging = true;
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
@@ -7727,6 +8115,15 @@
       return;
     }
 
+    // 2C. Check 3D Crystal Roller Machine in Farm Base
+    if (Math.hypot(player.pos.x - crystalRollerPos.x, player.pos.z - crystalRollerPos.z) < 5.6) {
+      currentInteractAction = { type: 'crystal' };
+      promptEl.textContent = '💎 [E] Open Crystal Roller & Mutations';
+      promptEl.className = '';
+      promptEl.style.display = 'block';
+      return;
+    }
+
     // 3. Check Upgrade Shop Booth in Farm Base
     if (Math.hypot(player.pos.x - shopPos.x, player.pos.z - shopPos.z) < 5.6) {
       currentInteractAction = { type: 'shop' };
@@ -7841,6 +8238,8 @@
       toggleModal('trails');
     } else if (currentInteractAction.type === 'trade') {
       toggleModal('trade');
+    } else if (currentInteractAction.type === 'crystal') {
+      toggleModal('crystal');
     } else if (currentInteractAction.type === 'place') {
       placeEggOnPedestal(currentInteractAction.pedIdx);
     } else if (currentInteractAction.type === 'remove') {
@@ -7873,13 +8272,76 @@
   }
   buildRoadProgressSegments();
 
+  let activeShopTab = 'upgrades'; // 'upgrades' | 'bats'
+
+  function openShopTab(tabName) {
+    activeShopTab = tabName || 'upgrades';
+    const modal = document.getElementById('shop-modal');
+    const wasOpen = modal.classList.contains('open');
+    if (wasOpen) {
+      renderShop();
+    } else {
+      toggleModal('shop');
+    }
+  }
+
   function renderShop() {
     document.getElementById('shop-money').textContent = formatMoney(state.money);
+    document.getElementById('shop-tab-upgrades').classList.toggle('selected', activeShopTab === 'upgrades');
+    document.getElementById('shop-tab-bats').classList.toggle('selected', activeShopTab === 'bats');
     const grid = document.getElementById('shop-grid');
     grid.innerHTML = '';
 
+    if (activeShopTab === 'bats') {
+      document.getElementById('shop-footer-tip').textContent =
+        `Equipped: ${getEquippedBatObj().emoji} ${getEquippedBatObj().name} — Press [F] or Right-Click to BONK monsters & AI players!`;
+      BATS.forEach(bat => {
+        const owned = state.ownedBats.includes(bat.id);
+        const equipped = state.equippedBat === bat.id;
+        const canBuy = !owned && state.money >= bat.price;
+        const card = document.createElement('div');
+        card.className = 'shop-item';
+        card.style.borderColor = equipped ? '#fde047' : bat.color1;
+        card.innerHTML = `
+          <div class="shop-item-top">
+            <div>
+              <h3>${bat.emoji} ${bat.name}</h3>
+              <p>${bat.desc}</p>
+            </div>
+            <span class="lvl-badge" style="color:${bat.color1};">${bat.stun}s Stun</span>
+          </div>
+          <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">
+            💥 Knockback <b>${bat.knockback}x</b> • 📏 Reach <b>${bat.reach}m</b> • ⚡ Cooldown <b>${bat.cooldown}s</b>
+          </div>
+          <button class="buy-btn" ${(owned || canBuy) ? '' : 'disabled'}>
+            ${equipped ? '✅ EQUIPPED' : (owned ? '🏏 Equip Bat' : `Buy Bat • ${formatMoney(bat.price)}`)}
+          </button>
+        `;
+        card.querySelector('.buy-btn').addEventListener('click', () => {
+          if (equipped) return;
+          if (!owned) {
+            if (state.money < bat.price) return;
+            if (Number.isFinite(state.money)) state.money -= bat.price;
+            state.ownedBats.push(bat.id);
+            addXp(25);
+          }
+          state.equippedBat = bat.id;
+          rebuildPlayerBatMesh();
+          SFX.buy();
+          saveGame();
+          renderShop();
+          updateHUD();
+          showToast(`🏏 Equipped ${bat.emoji} ${bat.name}! Press [F] or Right-Click to BONK!`, bat.color1);
+        });
+        grid.appendChild(card);
+      });
+      return;
+    }
+
+    document.getElementById('shop-footer-tip').textContent =
+      `🍀 Crystal Luck: ${getCrystalLuckMult().toFixed(2)}x — Upgrade Luck for rarer Mutation Crystals, or switch to 🏏 Buy Bats!`;
     for (const [key, u] of Object.entries(UPGRADES)) {
-      const lvl = state.upgrades[key];
+      const lvl = state.upgrades[key] || 1;
       const maxed = lvl >= u.maxLevel;
       const cost = getUpgradeCost(key);
       const canBuy = !maxed && state.money >= cost;
@@ -7899,9 +8361,9 @@
         </button>
       `;
       card.querySelector('.buy-btn').addEventListener('click', () => {
-        if (state.money < cost || state.upgrades[key] >= u.maxLevel) return;
+        if (state.money < cost || (state.upgrades[key] || 0) >= u.maxLevel) return;
         if (Number.isFinite(state.money)) state.money -= cost;
-        state.upgrades[key]++;
+        state.upgrades[key] = (state.upgrades[key] || 0) + 1;
         if (key === 'shield') state.shieldsRemaining = state.upgrades.shield;
         if (key === 'stamina') state.stamina = getMaxStamina();
         if (key === 'income') {
@@ -7915,6 +8377,284 @@
       });
       grid.appendChild(card);
     }
+  }
+
+  // =========================================================================
+  // CRYSTAL ROLLER & MUTATION LAB MODAL + BAT SWING COMBAT
+  // =========================================================================
+  const crystalUIState = {
+    spinning: false,
+    lastRolled: null,
+    selectedCrystalId: null
+  };
+
+  function trySwingBat() {
+    if (!state.started || state.modalOpen || player.flyTimer > 0) return;
+    if (state.batCooldown > 0) return;
+    const bat = getEquippedBatObj();
+    state.batCooldown = bat.cooldown;
+    state.batSwingTimer = 0.28;
+    SFX.batSwing();
+
+    // Forward hit center in front of player!
+    const fwdX = -Math.sin(player.yaw);
+    const fwdZ = -Math.cos(player.yaw);
+    const hitCenterX = player.pos.x + fwdX * (bat.reach * 0.5);
+    const hitCenterZ = player.pos.z + fwdZ * (bat.reach * 0.5);
+    spawnBurst(new THREE.Vector3(hitCenterX, player.pos.y + 1.5, hitCenterZ), bat.hex1, 10);
+
+    let hitSomething = false;
+
+    // 1. BONK any chasing/nearby monsters!
+    for (const br of biomeRuntime) {
+      if (!br.monsterMesh.visible) continue;
+      const mPos = br.monsterMesh.position;
+      const dist = Math.hypot(mPos.x - player.pos.x, mPos.z - player.pos.z);
+      if (dist <= bat.reach + br.biome.scale * 0.85) {
+        hitSomething = true;
+        br.stunTimer = Math.max(br.stunTimer, bat.stun);
+        // Knock monster backward away from player!
+        let dx = mPos.x - player.pos.x;
+        let dz = mPos.z - player.pos.z;
+        const len = Math.hypot(dx, dz) || 1;
+        dx /= len; dz /= len;
+        const push = 9.5 * bat.knockback;
+        mPos.x = Math.max(-(ROAD_HALF_WIDTH - 2), Math.min(ROAD_HALF_WIDTH - 2, mPos.x + dx * push));
+        mPos.z = Math.min(-1.4, Math.max(endWallZ + 3, mPos.z + dz * push));
+        spawnBurst(mPos.clone().add(new THREE.Vector3(0, 2.0, 0)), bat.hex1, 24);
+        spawnBurst(mPos.clone().add(new THREE.Vector3(0, 2.0, 0)), 0xfef08a, 14);
+        SFX.batBonk();
+        flashScreen('rgba(250, 204, 21, 0.22)');
+        showToast(`🏏💥 BONK! ${bat.name} stunned ${br.biome.emoji} ${br.biome.monsterName} for ${bat.stun}s!`, bat.color1);
+      }
+    }
+
+    // 2. BONK AI NPC players — send them FLYING through the air!
+    if (state.aiNpcsEnabled) {
+      for (const npc of aiNpcs) {
+        if (!npc.group.visible || npc.flyTimer > 0) continue;
+        const dist = Math.hypot(npc.pos.x - player.pos.x, npc.pos.z - player.pos.z);
+        if (dist <= bat.reach + 1.4) {
+          hitSomething = true;
+          let dx = npc.pos.x - player.pos.x;
+          let dz = npc.pos.z - player.pos.z;
+          const len = Math.hypot(dx, dz) || 1;
+          dx /= len; dz /= len;
+          npc.flyTimer = 2.6;
+          npc.flyBounces = 0;
+          npc.velY = 24 + bat.knockback * 6;
+          npc.onGround = false;
+          npc.flyVelX = dx * (32 + bat.knockback * 16);
+          npc.flyVelZ = dz * (32 + bat.knockback * 16);
+          npc.flySpinX = 12;
+          npc.flySpinZ = (Math.random() < 0.5 ? 1 : -1) * 9;
+          npc.mode = 'oof_pause';
+          npc.waitTimer = 2.6;
+          const hadEgg = npc.carrying;
+          if (hadEgg) {
+            releaseNpcStolenSlot(npc);
+            setNpcCarriedEgg(npc, null);
+          }
+          setNpcStatusLabel(npc, '🏏💥 BONKED FLYING!', '#facc15');
+          spawnBurst(npc.pos.clone().add(new THREE.Vector3(0, 1.6, 0)), bat.hex1, 26);
+          SFX.batBonk();
+          SFX.flyAway();
+          showToast(
+            hadEgg
+              ? `🏏💥 BONKED ${npc.name} FLYING & knocked their egg loose!`
+              : `🏏💥 BONKED ${npc.name} FLYING across the map!`,
+            '#facc15'
+          );
+        }
+      }
+    }
+    if (hitSomething) addXp(8);
+  }
+
+  function mutateFarmPen(pedIdx, crystalId) {
+    const entry = state.pedestals[pedIdx];
+    const cry = getCrystalById(crystalId);
+    if (!entry || !cry) return;
+    if ((state.crystals[crystalId] || 0) <= 0) {
+      showToast('❌ Roll that Crystal first!', '#ef4444');
+      return;
+    }
+    state.crystals[crystalId]--;
+    if (state.crystals[crystalId] <= 0) delete state.crystals[crystalId];
+    entry.mutationId = crystalId;
+    refreshPedestalVisual(pedIdx);
+    spawnBurst(pedestalObjects[pedIdx].pos.clone().add(new THREE.Vector3(0, 1.5, 0)), cry.hex, 36);
+    SFX.crystalWin(cry.mult >= 11);
+    addXp(25);
+    saveGame();
+    updateHUD();
+    renderCrystalModal();
+    const b = BIOMES[entry.biomeIdx];
+    showToast(`🧬 MUTATED Pen #${pedIdx + 1} (${b.monsterName}) with ${cry.emoji} ${cry.mutationName} (${cry.mult}x $/s)!!`, cry.color);
+  }
+
+  function spinCrystalRoller(betIdx) {
+    if (crystalUIState.spinning) return;
+    const bet = CRYSTAL_BETS[betIdx] || CRYSTAL_BETS[0];
+    if (state.money < bet.cost) {
+      SFX.locked();
+      showToast(`💰 Need ${formatMoney(bet.cost)} for ${bet.label}!`, '#f59e0b');
+      return;
+    }
+    if (Number.isFinite(state.money)) state.money -= bet.cost;
+    crystalUIState.spinning = true;
+    saveGame();
+    updateHUD();
+
+    const winner = rollCrystalWithLuck(bet.luckBoost);
+    const reelEl = document.getElementById('crystal-reel-box');
+    const titleEl = document.getElementById('crystal-reel-name');
+    const subEl = document.getElementById('crystal-reel-sub');
+    document.querySelectorAll('.crystal-bet-btn').forEach(btn => { btn.disabled = true; });
+    if (reelEl) reelEl.classList.add('spinning');
+
+    let step = 0;
+    const totalSteps = 16;
+    const tick = () => {
+      step++;
+      if (step < totalSteps) {
+        const preview = CRYSTALS[Math.floor(Math.random() * CRYSTALS.length)];
+        if (reelEl) reelEl.style.borderColor = preview.color;
+        if (titleEl) {
+          titleEl.textContent = `${preview.emoji} ${preview.name}`;
+          titleEl.style.color = preview.color;
+        }
+        if (subEl) subEl.textContent = `🧬 ${preview.mutationName} Mutation (${preview.mult}x $/s)`;
+        SFX.crystalTick();
+        setTimeout(tick, 55 + step * 11);
+      } else {
+        crystalUIState.spinning = false;
+        crystalUIState.lastRolled = winner;
+        crystalUIState.selectedCrystalId = winner.id;
+        state.crystals[winner.id] = (state.crystals[winner.id] || 0) + 1;
+        SFX.crystalWin(winner.mult >= 7);
+        addXp(winner.mult >= 11 ? 40 : 15);
+        saveGame();
+        updateHUD();
+        renderCrystalModal();
+        showToast(`💎 ROLLED ${winner.emoji} ${winner.name.toUpperCase()}! (${winner.mutationName} ${winner.mult}x Mutation!)`, winner.color);
+      }
+    };
+    tick();
+  }
+
+  function renderCrystalModal() {
+    document.getElementById('crystal-money').textContent = formatMoney(state.money);
+    const luckMult = getCrystalLuckMult();
+    document.getElementById('crystal-luck-footer').textContent =
+      `🍀 Crystal Luck: ${luckMult.toFixed(2)}x (Shop Luck Lv ${state.upgrades.crystalLuck || 1}) — Upgrade Luck in 🛒 Shop for rarer Crystals!`;
+
+    const body = document.getElementById('crystal-modal-body');
+    const weights = getCrystalRollWeights(1);
+    const totalW = weights.reduce((a, b) => a + b, 0);
+
+    // Pick a default selected crystal if player owns any
+    const ownedCrystals = CRYSTALS.filter(c => (state.crystals[c.id] || 0) > 0);
+    if (!crystalUIState.selectedCrystalId || !(state.crystals[crystalUIState.selectedCrystalId] > 0)) {
+      crystalUIState.selectedCrystalId = ownedCrystals.length > 0 ? ownedCrystals[ownedCrystals.length - 1].id : null;
+    }
+    const selCry = crystalUIState.selectedCrystalId ? getCrystalById(crystalUIState.selectedCrystalId) : null;
+    const shownCry = crystalUIState.lastRolled || selCry || CRYSTALS[1];
+
+    const myPens = [];
+    state.pedestals.forEach((entry, idx) => {
+      if (entry && BIOMES[entry.biomeIdx]) myPens.push({ idx, entry });
+    });
+
+    body.innerHTML = `
+      <div class="crystal-chamber">
+        <div style="font-size:13px; font-weight:800; color:#e9d5ff; margin-bottom:10px;">
+          🍀 Active Crystal Luck: <b style="color:#4ade80;">${luckMult.toFixed(2)}x</b> (Upgrade 🍀 Crystal Luck in 🛒 Shop!)
+        </div>
+        <div class="crystal-reel-box" id="crystal-reel-box" style="border-color:${shownCry.color};">
+          <div id="crystal-reel-name" style="font-size:24px; font-weight:800; color:${shownCry.color};">
+            ${shownCry.emoji} ${shownCry.name}
+          </div>
+          <div id="crystal-reel-sub" style="font-size:14px; font-weight:700; color:#e2e8f0; margin-top:4px;">
+            🧬 ${shownCry.mutationName} Mutation • <b style="color:#4ade80;">${shownCry.mult}x $/s</b>
+          </div>
+        </div>
+        <div class="crystal-bet-row">
+          ${CRYSTAL_BETS.map((bet, bi) => `
+            <button type="button" class="crystal-bet-btn" data-bet-idx="${bi}" style="background:${bet.bg};" ${(crystalUIState.spinning || state.money < bet.cost) ? 'disabled' : ''}>
+              ${bet.label} • ${formatMoney(bet.cost)} ${bet.luckBoost > 1 ? `(${bet.luckBoost}x Luck!)` : ''}
+            </button>
+          `).join('')}
+        </div>
+        <div class="crystal-odds-bar">
+          ${CRYSTALS.map((c, idx) => {
+            const pct = (weights[idx] / totalW) * 100;
+            const pctStr = pct >= 10 ? pct.toFixed(0) : (pct >= 1 ? pct.toFixed(1) : pct.toFixed(2));
+            return `<span class="crystal-odd-chip" style="border-color:${c.color}; color:${c.color};">${c.emoji} ${c.mutationName} ${c.mult}x (${pctStr}%)</span>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="crystal-columns">
+        <div class="trade-panel">
+          <h3><span>💎 Your Crystals Bag</span><span>${ownedCrystals.reduce((s, c) => s + (state.crystals[c.id] || 0), 0)} Total</span></h3>
+          ${ownedCrystals.length > 0 ? `
+            <div class="crystal-bag-grid">
+              ${ownedCrystals.slice().reverse().map(c => `
+                <button type="button" class="crystal-bag-item ${c.id === crystalUIState.selectedCrystalId ? 'selected' : ''}" data-cry-id="${c.id}" style="border-color:${c.id === crystalUIState.selectedCrystalId ? '#fde047' : c.color};">
+                  <div style="font-size:22px;">${c.emoji}</div>
+                  <div style="font-size:12px; font-weight:800; color:${c.color};">${c.mutationName}</div>
+                  <div style="font-size:11px; color:#4ade80; font-weight:800;">${c.mult}x $/s</div>
+                  <div style="font-size:11px; color:#cbd5e1;">Owned: <b>x${state.crystals[c.id]}</b></div>
+                </button>
+              `).join('')}
+            </div>
+          ` : `<div style="padding:18px 8px; text-align:center; color:#cbd5e1; font-size:13px;">Roll a Crystal above to unlock powerful 3D Mutations!</div>`}
+        </div>
+
+        <div class="trade-panel">
+          <h3><span>🧬 Mutate Your Farm Pens</span><span>${selCry ? `Using ${selCry.emoji} ${selCry.mutationName} (${selCry.mult}x)` : 'Select a Crystal'}</span></h3>
+          <div class="trade-pen-list">
+            ${myPens.length > 0 ? myPens.map(({ idx, entry }) => {
+              const b = BIOMES[entry.biomeIdx];
+              const et = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
+              const curMut = entry.mutationId ? getCrystalById(entry.mutationId) : null;
+              const inc = getEntryIncomePerSec(entry);
+              return `
+                <div class="trade-pen-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:default;">
+                  <div>
+                    <strong>🌾 Pen #${idx + 1}: ${et.emoji} ${b.monsterName}</strong>
+                    <div style="font-size:11px; color:${curMut ? curMut.color : '#94a3b8'};">
+                      ${curMut ? `🧬 ${curMut.emoji} ${curMut.mutationName} (${curMut.mult}x)` : 'No mutation yet'} • <span style="color:#4ade80;">${formatMoney(inc)}/s</span>
+                    </div>
+                  </div>
+                  <button type="button" class="buy-btn" style="width:auto; padding:6px 12px; font-size:12px;" data-mutate-pen="${idx}" ${selCry ? '' : 'disabled'}>
+                    🧬 Mutate!
+                  </button>
+                </div>
+              `;
+            }).join('') : `<div style="padding:18px 8px; text-align:center; color:#cbd5e1; font-size:13px;">Hatch an egg in a Farm Pen first, then infuse it with Crystals here!</div>`}
+          </div>
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-bet-idx]').forEach(btn => {
+      btn.addEventListener('click', () => spinCrystalRoller(Number(btn.dataset.betIdx)));
+    });
+    body.querySelectorAll('[data-cry-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        crystalUIState.selectedCrystalId = btn.dataset.cryId;
+        renderCrystalModal();
+      });
+    });
+    body.querySelectorAll('[data-mutate-pen]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (crystalUIState.selectedCrystalId) {
+          mutateFarmPen(Number(btn.dataset.mutatePen), crystalUIState.selectedCrystalId);
+        }
+      });
+    });
   }
 
   function renderTrailsShop() {
@@ -7996,7 +8736,7 @@
     const et = EGG_TYPES[entry.eggTypeIdx] || EGG_TYPES[0];
     const sp = SURPRISE_HATCHES[entry.surpriseIdx] || SURPRISE_HATCHES[0];
     const rar = getHatchRarity(sp);
-    return Math.round(b.income * et.mult * rar.mult * getIncomeMultiplier());
+    return Math.round(b.income * et.mult * rar.mult * getEntryMutationMult(entry) * getIncomeMultiplier());
   }
 
   function generateAiTradeOffer(npcIdx) {
@@ -8283,6 +9023,7 @@
 
   function closeAllModals() {
     document.getElementById('shop-modal').classList.remove('open');
+    document.getElementById('crystal-modal').classList.remove('open');
     document.getElementById('trails-modal').classList.remove('open');
     document.getElementById('trade-modal').classList.remove('open');
     document.getElementById('index-modal').classList.remove('open');
@@ -8448,6 +9189,7 @@
     if (!isOpen) {
       if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
       if (which === 'shop') renderShop();
+      if (which === 'crystal') renderCrystalModal();
       if (which === 'trails') renderTrailsShop();
       if (which === 'trade') {
         tradeState.npcIdx = Math.floor(Math.random() * aiNpcs.length);
@@ -8649,7 +9391,13 @@
   });
   document.getElementById('open-trails-btn').addEventListener('click', () => toggleModal('trails'));
   document.getElementById('close-trails-btn').addEventListener('click', closeAllModals);
-  document.getElementById('open-shop-btn').addEventListener('click', () => toggleModal('shop'));
+  document.getElementById('open-shop-btn').addEventListener('click', () => openShopTab('upgrades'));
+  document.getElementById('open-bats-btn').addEventListener('click', () => openShopTab('bats'));
+  document.getElementById('shop-tab-upgrades').addEventListener('click', () => { activeShopTab = 'upgrades'; renderShop(); });
+  document.getElementById('shop-tab-bats').addEventListener('click', () => { activeShopTab = 'bats'; renderShop(); });
+  document.getElementById('open-crystal-btn').addEventListener('click', () => toggleModal('crystal'));
+  document.getElementById('close-crystal-btn').addEventListener('click', closeAllModals);
+  document.getElementById('bat-bar-btn').addEventListener('click', trySwingBat);
   document.getElementById('close-shop-btn').addEventListener('click', closeAllModals);
   document.getElementById('open-index-btn').addEventListener('click', () => toggleModal('index'));
   document.getElementById('close-index-btn').addEventListener('click', closeAllModals);
@@ -8721,6 +9469,9 @@
         if (state.modalOpen && document.getElementById('trails-modal').classList.contains('open')) {
           document.getElementById('trails-money').textContent = formatMoney(state.money);
         }
+        if (state.modalOpen && document.getElementById('crystal-modal').classList.contains('open')) {
+          document.getElementById('crystal-money').textContent = formatMoney(state.money);
+        }
       }
       lastIncomeTick = 0;
     }
@@ -8736,6 +9487,8 @@
     if (state.slowTimer > 0) state.slowTimer -= dt;
     if (state.dashTimer > 0) state.dashTimer -= dt;
     if (state.dashCooldown > 0) state.dashCooldown = Math.max(0, state.dashCooldown - dt);
+    if (state.batCooldown > 0) state.batCooldown = Math.max(0, state.batCooldown - dt);
+    if (state.batSwingTimer > 0) state.batSwingTimer = Math.max(0, state.batSwingTimer - dt);
     if (state.staminaExhaustedTimer > 0) state.staminaExhaustedTimer = Math.max(0, state.staminaExhaustedTimer - dt);
 
     // Gently drift blocky Roblox sky clouds slowly so the background feels calm!
@@ -9121,6 +9874,9 @@
       trailShopShowcase.position.y = 3.3 + Math.sin(elapsed * 2.0) * 0.20;
       tradeBoothShowcase.rotation.y = -elapsed * 1.5;
       tradeBoothShowcase.position.y = 3.3 + Math.sin(elapsed * 2.2 + 1.2) * 0.20;
+      crystalRollerShowcase.rotation.y = elapsed * 1.8;
+      crystalRollerShowcase.rotation.z = Math.sin(elapsed * 1.2) * 0.18;
+      crystalRollerShowcase.position.y = 3.6 + Math.sin(elapsed * 2.4) * 0.24;
     }
 
     if (player.flyTimer > 0) {
@@ -9172,6 +9928,14 @@
       } else {
         pArmL.rotation.x = -walkAnim * armSwing;
         pArmR.rotation.x = walkAnim * armSwing;
+      }
+      // Crisp 3D Bat Swing Animation on Right Arm!
+      if (state.batSwingTimer > 0) {
+        const sw = Math.sin((state.batSwingTimer / 0.28) * Math.PI);
+        pArmR.rotation.x = -Math.PI * 0.85 * sw - 0.35;
+        pArmR.rotation.z = -0.55 * sw;
+      } else {
+        pArmR.rotation.z = 0;
       }
 
       // Heroic forward sprint lean & rapid stride bounce when body runs fast!
@@ -9320,6 +10084,10 @@
         }
         if (ped.auraMesh) {
           ped.auraMesh.rotation.y = elapsed * 1.4;
+        }
+        if (ped.mutationMesh) {
+          ped.mutationMesh.rotation.y = -elapsed * 1.8;
+          ped.mutationMesh.position.y = Math.sin(elapsed * 2.8 + ped.idx) * 0.14;
         }
       }
     }
@@ -9603,6 +10371,13 @@
     const dashPct = Math.round(((dashMax - state.dashCooldown) / dashMax) * 100);
     document.getElementById('dash-fill').style.width = dashPct + '%';
     document.getElementById('dash-label').textContent = state.dashCooldown <= 0 ? '💨 Dash Ready (Q)' : `💨 ${state.dashCooldown.toFixed(1)}s`;
+
+    const eqBat = getEquippedBatObj();
+    const batPct = Math.round(((eqBat.cooldown - state.batCooldown) / eqBat.cooldown) * 100);
+    document.getElementById('bat-fill').style.width = Math.max(0, Math.min(100, batPct)) + '%';
+    document.getElementById('bat-label').textContent = state.batCooldown <= 0
+      ? `${eqBat.emoji} Bat Ready (F)`
+      : `${eqBat.emoji} ${state.batCooldown.toFixed(1)}s`;
 
     const totalRoadLen = BIOMES.length * BIOME_LENGTH;
     const progressRatio = Math.max(0, Math.min(1, (BASE_DEPTH - player.pos.z) / (BASE_DEPTH + totalRoadLen)));
