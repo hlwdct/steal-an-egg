@@ -2297,6 +2297,24 @@
     if (state.isOwner && state.ownerMaxSpeed) return Math.max(1050, getPlayerWalkSpeed() * 1.40);
     return getPlayerWalkSpeed() * 1.40;
   }
+  // Smooth "Slow Background, Fast Body" speed curve:
+  // Keeps world/background travel calm & controllable even at 1,000–1,000,000+ Speed
+  // while strictly preserving speed advantage (higher Speed ALWAYS outruns lower Speed!).
+  function toWorldSpeed(rawSpeed) {
+    if (!Number.isFinite(rawSpeed) || rawSpeed <= 0) return 0;
+    if (rawSpeed <= 24) return rawSpeed;
+    const compressed = 24 + 11 * Math.log1p((rawSpeed - 24) / 22);
+    if (compressed <= 72) return compressed;
+    return 72 + 18 * (1 - Math.exp(-(compressed - 72) / 18));
+  }
+  function getBodySpeedIntensity(rawSpeed) {
+    if (!Number.isFinite(rawSpeed) || rawSpeed <= 18) return 0;
+    return Math.min(1, Math.log1p((rawSpeed - 18) / 24) / 3.0);
+  }
+  function getBodyWalkFreq(rawSpeed) {
+    if (!Number.isFinite(rawSpeed) || rawSpeed <= 14) return 14;
+    return Math.min(68, 14 + Math.log1p((rawSpeed - 14) / 9) * 13.0);
+  }
   function getMaxStamina() {
     return 100 + (state.upgrades.stamina - 1) * 22;
   }
@@ -5813,7 +5831,95 @@
   const playerBackGroup = new THREE.Group();
   playerBackGroup.position.set(0, 1.58, -0.32);
 
+  playerBody.rotation.order = 'YXZ';
   playerBody.add(pTorso, pHead, pCap, pArmL, pArmR, pLegL, pLegR, playerHatGroup, playerBackGroup);
+
+  // Fast-Body Visuals: Sonic/Flash spinning leg speed-blur arcs (fade in at high speed!)
+  const legBlurGeo = new THREE.TorusGeometry(0.46, 0.085, 6, 18, Math.PI * 1.45);
+  const legBlurMatL = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+  const legBlurMatR = legBlurMatL.clone();
+  const speedBlurL = new THREE.Mesh(legBlurGeo, legBlurMatL);
+  speedBlurL.position.set(-0.27, 0.52, 0);
+  speedBlurL.rotation.y = Math.PI / 2;
+  const speedBlurR = new THREE.Mesh(legBlurGeo, legBlurMatR);
+  speedBlurR.position.set(0.27, 0.52, 0);
+  speedBlurR.rotation.y = Math.PI / 2;
+  playerBody.add(speedBlurL, speedBlurR);
+
+  // Fast-Body Visuals: Pre-allocated 3D Speed Afterimage Ghost Clones (zero-GC pool!)
+  const SPEED_GHOST_COUNT = 6;
+  const ghostGeoTorso = new THREE.BoxGeometry(1.04, 1.13, 0.54);
+  const ghostGeoHead  = new THREE.BoxGeometry(0.74, 0.74, 0.74);
+  const ghostGeoArm   = new THREE.BoxGeometry(0.44, 1.10, 0.46);
+  const ghostGeoLeg   = new THREE.BoxGeometry(0.48, 0.98, 0.50);
+  const speedGhosts = [];
+  for (let gi = 0; gi < SPEED_GHOST_COUNT; gi++) {
+    const gMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const gGroup = new THREE.Group();
+    gGroup.rotation.order = 'YXZ';
+    const gTorso = new THREE.Mesh(ghostGeoTorso, gMat); gTorso.position.y = 1.52;
+    const gHead  = new THREE.Mesh(ghostGeoHead, gMat);  gHead.position.y = 2.52;
+    const gArmL  = new THREE.Mesh(ghostGeoArm, gMat);   gArmL.position.set(-0.79, 1.52, 0);
+    const gArmR  = new THREE.Mesh(ghostGeoArm, gMat);   gArmR.position.set(0.79, 1.52, 0);
+    const gLegL  = new THREE.Mesh(ghostGeoLeg, gMat);   gLegL.position.set(-0.27, 0.5, 0);
+    const gLegR  = new THREE.Mesh(ghostGeoLeg, gMat);   gLegR.position.set(0.27, 0.5, 0);
+    gGroup.add(gTorso, gHead, gArmL, gArmR, gLegL, gLegR);
+    gGroup.visible = false;
+    scene.add(gGroup);
+    speedGhosts.push({ group: gGroup, mat: gMat, armL: gArmL, armR: gArmR, legL: gLegL, legR: gLegR, life: 0, maxLife: 0.22 });
+  }
+  let speedGhostCursor = 0;
+  let speedGhostSpawnTimer = 0;
+
+  function clearSpeedGhosts() {
+    for (const g of speedGhosts) {
+      g.life = 0;
+      g.group.visible = false;
+    }
+  }
+
+  function updateSpeedGhosts(dt, moving, rawSpeed, intensity) {
+    // Fade existing afterimages
+    for (const g of speedGhosts) {
+      if (g.life > 0) {
+        g.life -= dt;
+        if (g.life <= 0) {
+          g.group.visible = false;
+        } else {
+          const frac = g.life / g.maxLife;
+          g.mat.opacity = frac * (0.24 + 0.26 * intensity);
+          g.group.scale.setScalar(0.92 + frac * 0.08);
+        }
+      }
+    }
+    if (!moving || state.slowMode || state.firstPerson || rawSpeed < 55) return;
+    const spawnInterval = Math.max(0.026, 0.068 - intensity * 0.04);
+    speedGhostSpawnTimer -= dt;
+    if (speedGhostSpawnTimer <= 0) {
+      speedGhostSpawnTimer = spawnInterval;
+      const g = speedGhosts[speedGhostCursor];
+      speedGhostCursor = (speedGhostCursor + 1) % SPEED_GHOST_COUNT;
+      const tr = getEquippedTrailObj();
+      const ghostHex = (tr && tr.id !== 'none') ? tr.hex1 : 0x38bdf8;
+      g.mat.color.setHex(ghostHex);
+      g.maxLife = 0.18 + intensity * 0.09;
+      g.life = g.maxLife;
+      g.group.position.set(player.pos.x, player.pos.y + playerBody.position.y, player.pos.z);
+      g.group.rotation.y = playerBody.rotation.y;
+      g.group.rotation.x = playerBody.rotation.x;
+      g.legL.rotation.x = pLegL.rotation.x;
+      g.legR.rotation.x = pLegR.rotation.x;
+      g.armL.rotation.x = pArmL.rotation.x;
+      g.armR.rotation.x = pArmR.rotation.x;
+      g.group.visible = true;
+    }
+  }
 
   function buildAvatarAccessories(hatGroup, backGroup, capMesh, av) {
     while (hatGroup.children.length > 0) hatGroup.remove(hatGroup.children[0]);
@@ -5966,11 +6072,18 @@
 
   const player = {
     pos: new THREE.Vector3(0, 0, 26),
+    velX: 0,
+    velZ: 0,
     velY: 0,
     onGround: true,
     yaw: 0, // 0 faces -Z (straight down the 15 biomes!)
-    pitch: -0.22
+    pitch: -0.22,
+    walkPhase: 0,
+    rawMoveSpeed: 14,
+    footSparkTimer: 0
   };
+  const camSmoothPos = new THREE.Vector3(0, 5, 38);
+  let camSmoothInit = false;
   playerGroup.position.copy(player.pos);
 
   // =========================================================================
@@ -5992,7 +6105,7 @@
       targetPos.z += leadDist; // lead toward Base!
     }
     const dir = targetPos.sub(startPos).normalize();
-    const speed = Math.max(36, br.biome.chaseSpeed * 1.35 * diff.monsterSpeedMult);
+    const speed = toWorldSpeed(Math.max(36, br.biome.chaseSpeed * 1.35 * diff.monsterSpeedMult)) * 1.15;
 
     const orb = new THREE.Group();
     const coreColor = br.biome.eggSecondary || 0xff4500;
@@ -6649,7 +6762,8 @@
         if (dist > 1.6) {
           isMoving = true;
           const prevNpcZ = npc.pos.z;
-          const step = Math.min(dist, moveSpeed * dt);
+          const npcWorldSpeed = toWorldSpeed(moveSpeed);
+          const step = Math.min(dist, npcWorldSpeed * dt);
           npc.pos.x += (dx / dist) * step;
           npc.pos.z += (dz / dist) * step;
           // Anti-tunneling Night Wall clamp for AI NPCs!
@@ -6766,11 +6880,15 @@
 
       npc.group.position.copy(npc.pos);
 
-      // Animate R6 limbs & carried egg!
+      // Animate R6 limbs & carried egg! (Fast pro NPC legs even with calm world speed!)
       if (nearPlayer) {
-        const wAnim = isMoving ? Math.sin(elapsed * 15 + npc.idx * 1.7) : 0;
-        npc.legL.rotation.x = wAnim * 0.72;
-        npc.legR.rotation.x = -wAnim * 0.72;
+        const npcFreq = isMoving ? getBodyWalkFreq(moveSpeed) : 14;
+        npc.walkPhase = (npc.walkPhase || 0) + (isMoving ? dt * npcFreq : 0);
+        const npcIntensity = isMoving ? getBodySpeedIntensity(moveSpeed) : 0;
+        const wAnim = isMoving ? Math.sin(npc.walkPhase) : 0;
+        const legSwing = 0.72 + npcIntensity * 0.45;
+        npc.legL.rotation.x = wAnim * legSwing;
+        npc.legR.rotation.x = -wAnim * legSwing;
         if (npc.carrying) {
           npc.armL.rotation.x = Math.PI * 0.88;
           npc.armR.rotation.x = Math.PI * 0.88;
@@ -7111,8 +7229,12 @@
 
     // Respawn safely inside Farm Base
     player.pos.set(0, 0, 22);
+    player.velX = 0;
+    player.velZ = 0;
     player.velY = 0;
     player.yaw = 0;
+    camSmoothInit = false;
+    clearSpeedGhosts();
     resetPlayerTrail();
     state.onTreadmill = false;
     state.stamina = getMaxStamina();
@@ -7145,8 +7267,12 @@
     }
     state.onTreadmill = false;
     player.pos.set(0, 0, 22);
+    player.velX = 0;
+    player.velZ = 0;
     player.velY = 0;
     player.yaw = 0;
+    camSmoothInit = false;
+    clearSpeedGhosts();
     resetPlayerTrail();
     showToast('🌾 Returned to Farm Base!', '#10b981');
   }
@@ -7155,11 +7281,15 @@
     if (state.onTreadmill) {
       state.onTreadmill = false;
       player.pos.set(treadmillPos.x, 0, treadmillPos.z + 4.0);
+      player.velX = 0;
+      player.velZ = 0;
       showToast(`🏃 Finished training! Total Trained Speed: +${state.trainedSpeed.toFixed(1)}`, '#38bdf8');
       saveGame();
     } else {
       state.onTreadmill = true;
       player.pos.set(treadmillPos.x, 0.58, treadmillPos.z + 0.3);
+      player.velX = 0;
+      player.velZ = 0;
       player.velY = 0;
       playerBody.rotation.y = Math.PI; // face the treadmill console (-Z)
       showToast(`🏃 Running on Treadmill! (+${getTreadmillRate().toFixed(2)} Speed/sec)`, '#38bdf8');
@@ -8189,9 +8319,9 @@
     if (state.dashCooldown > 0) state.dashCooldown = Math.max(0, state.dashCooldown - dt);
     if (state.staminaExhaustedTimer > 0) state.staminaExhaustedTimer = Math.max(0, state.staminaExhaustedTimer - dt);
 
-    // Gently drift blocky Roblox sky clouds!
+    // Gently drift blocky Roblox sky clouds slowly so the background feels calm!
     for (const c of robloxClouds) {
-      c.mesh.position.x += c.speed * dt;
+      c.mesh.position.x += c.speed * 0.45 * dt;
       if (c.mesh.position.x > 110) c.mesh.position.x = -110;
     }
 
@@ -8321,6 +8451,8 @@
           (keys['KeyW'] || keys['ArrowUp'])) {
         state.onTreadmill = true;
         player.pos.set(treadmillPos.x, 0.58, treadmillPos.z + 0.3);
+        player.velX = 0;
+        player.velZ = 0;
         playerBody.rotation.y = Math.PI;
       }
 
@@ -8329,6 +8461,8 @@
         if (keys['KeyS'] || keys['ArrowDown'] || keys['KeyA'] || keys['KeyD']) {
           state.onTreadmill = false;
           player.pos.set(treadmillPos.x, 0, treadmillPos.z + 4.0);
+          player.velX = 0;
+          player.velZ = 0;
           saveGame();
         } else {
           onBeltRunning = true;
@@ -8380,27 +8514,38 @@
         if (keys['KeyA']) moveDir.sub(right);
 
         const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight']) && state.stamina > 1 && state.staminaExhaustedTimer <= 0;
-        let speed = wantsSprint ? getPlayerSprintSpeed() : getPlayerWalkSpeed();
+        let rawSpeed = wantsSprint ? getPlayerSprintSpeed() : getPlayerWalkSpeed();
         if (state.slowMode) {
           const slowWalk = Math.min(14, getPlayerWalkSpeed() * 0.5);
-          speed = wantsSprint ? slowWalk * 1.4 : slowWalk;
+          rawSpeed = wantsSprint ? slowWalk * 1.4 : slowWalk;
         }
         // Heavy egg penalty for normal players (rarer eggs are MUCH heavier!)
         if (state.carryingEgg && !(state.isOwner && state.ownerMaxSpeed)) {
           const et = EGG_TYPES[state.carryingEgg.eggTypeIdx] || EGG_TYPES[0];
-          speed *= (et.weightSlow || 0.88);
+          rawSpeed *= (et.weightSlow || 0.88);
+        }
+        // Keep full rawSpeed for hyper-fast body animation, while compressing world travel speed
+        // so the background glides calmly and pros never freak out!
+        player.rawMoveSpeed = rawSpeed;
+        let worldSpeed = toWorldSpeed(rawSpeed);
+        // Calm gentle cap inside Farm Base when safely out of chase so pens & shops are easy to reach
+        if (player.pos.z > 0 && !isBeingChased() && !state.slowMode) {
+          worldSpeed = Math.min(worldSpeed, 34);
         }
         // Slowed by a monster projectile!
         if (state.slowTimer > 0) {
-          speed *= (state.isOwner && state.ownerMaxSpeed) ? 0.65 : 0.44;
+          worldSpeed *= (state.isOwner && state.ownerMaxSpeed) ? 0.72 : 0.56;
         }
-        if (state.dashTimer > 0) speed *= 1.75;
+        if (state.dashTimer > 0) worldSpeed *= 1.38;
 
         const prevPlayerZ = player.pos.z;
+        let targetVelX = 0;
+        let targetVelZ = 0;
         if (moveDir.lengthSq() > 0.001) {
           moving = true;
           moveDir.normalize();
-          player.pos.addScaledVector(moveDir, speed * dt);
+          targetVelX = moveDir.x * worldSpeed;
+          targetVelZ = moveDir.z * worldSpeed;
 
           // Rotate player avatar smoothly toward travel direction
           const targetAngle = Math.atan2(moveDir.x, moveDir.z);
@@ -8419,6 +8564,17 @@
             }
           }
         }
+
+        // Silky-smooth acceleration & deceleration so background never snaps or jerks!
+        const velLerp = 1 - Math.exp(-dt * (moving ? 13 : 16));
+        player.velX += (targetVelX - player.velX) * velLerp;
+        player.velZ += (targetVelZ - player.velZ) * velLerp;
+        if (Math.hypot(player.velX, player.velZ) < 0.05 && !moving) {
+          player.velX = 0;
+          player.velZ = 0;
+        }
+        player.pos.x += player.velX * dt;
+        player.pos.z += player.velZ * dt;
 
         // Stamina recharge (paused while exhausted!)
         const maxStam = getMaxStamina();
@@ -8470,23 +8626,39 @@
     updatePlayerTrail(dt, elapsed, moving, onBeltRunning);
     updateAINpcs(dt, elapsed);
 
-    // Animate Farm Windmill blades & Trail Shop showcase crystal when near Farm Base!
+    // Animate Farm Windmill blades & Trail Shop showcase crystal calmly when near Farm Base!
     if (player.pos.z > -90) {
-      farmWindmillBlades.rotation.z = elapsed * 0.75;
-      trailShopShowcase.rotation.y = elapsed * 1.9;
-      trailShopShowcase.rotation.x = Math.sin(elapsed * 1.4) * 0.25;
-      trailShopShowcase.position.y = 3.3 + Math.sin(elapsed * 2.6) * 0.22;
+      farmWindmillBlades.rotation.z = elapsed * 0.45;
+      trailShopShowcase.rotation.y = elapsed * 1.4;
+      trailShopShowcase.rotation.x = Math.sin(elapsed * 1.1) * 0.22;
+      trailShopShowcase.position.y = 3.3 + Math.sin(elapsed * 2.0) * 0.20;
     }
 
-    // Animate player limbs (extra fast sprint on treadmill!)
-    const walkFreq = onBeltRunning ? 22 : (state.slowMode ? 8 : 14);
-    const walkAnim = moving ? Math.sin(elapsed * walkFreq) : 0;
-    pLegL.rotation.x = walkAnim * 0.72;
-    pLegR.rotation.x = -walkAnim * 0.72;
+    // Animate player body SUPER FAST based on true raw Speed stat (while background stays calm!)
+    const activeBodyRawSpeed = onBeltRunning
+      ? Math.max(85, getPlayerSprintSpeed())
+      : (state.slowMode ? 12 : (player.rawMoveSpeed || getPlayerWalkSpeed()));
+    const bodyIntensity = (moving || onBeltRunning) && !state.slowMode
+      ? getBodySpeedIntensity(activeBodyRawSpeed)
+      : 0;
+    const walkFreq = onBeltRunning
+      ? Math.max(24, getBodyWalkFreq(activeBodyRawSpeed))
+      : (state.slowMode ? 8 : getBodyWalkFreq(activeBodyRawSpeed));
+
+    if (moving || onBeltRunning) {
+      player.walkPhase += dt * walkFreq;
+    }
+    const walkAnim = (moving || onBeltRunning) ? Math.sin(player.walkPhase) : 0;
+    const legSwing = 0.72 + bodyIntensity * 0.56;
+    const armSwing = 0.65 + bodyIntensity * 0.58;
+
+    pLegL.rotation.x = walkAnim * legSwing;
+    pLegR.rotation.x = -walkAnim * legSwing;
     if (state.carryingEgg !== null) {
-      // Raise arms to hold egg!
-      pArmL.rotation.x = Math.PI * 0.88;
-      pArmR.rotation.x = Math.PI * 0.88;
+      // Raise arms to hold egg (slight energetic tremor at high speed!)
+      const carryBounce = bodyIntensity * Math.sin(player.walkPhase * 2) * 0.06;
+      pArmL.rotation.x = Math.PI * 0.88 + carryBounce;
+      pArmR.rotation.x = Math.PI * 0.88 - carryBounce;
       if (carriedEggVisual) {
         carriedEggVisual.rotation.y = elapsed * 2.2;
         if (carriedEggVisual.userData.spinGroup) carriedEggVisual.userData.spinGroup.rotation.y = elapsed * 3.0;
@@ -8495,12 +8667,50 @@
         }
       }
     } else {
-      pArmL.rotation.x = -walkAnim * 0.65;
-      pArmR.rotation.x = walkAnim * 0.65;
+      pArmL.rotation.x = -walkAnim * armSwing;
+      pArmR.rotation.x = walkAnim * armSwing;
+    }
+
+    // Heroic forward sprint lean & rapid stride bounce when body runs fast!
+    const targetLean = (moving || onBeltRunning) ? (0.05 + bodyIntensity * 0.28) : 0;
+    playerBody.rotation.x += (targetLean - playerBody.rotation.x) * Math.min(1, dt * 14);
+    const targetBodyBounce = (moving || onBeltRunning)
+      ? Math.abs(Math.sin(player.walkPhase)) * (0.04 + bodyIntensity * 0.14)
+      : 0;
+    playerBody.position.y += (targetBodyBounce - playerBody.position.y) * Math.min(1, dt * 20);
+
+    // Sonic/Flash spinning leg speed-blur rings (fade in above ~45 raw Speed!)
+    const blurOpacity = ((moving || onBeltRunning) && !state.slowMode && activeBodyRawSpeed >= 45)
+      ? Math.min(0.72, bodyIntensity * 0.78)
+      : 0;
+    const trObj = getEquippedTrailObj();
+    const blurHex = (trObj && trObj.id !== 'none') ? trObj.hex1 : 0x38bdf8;
+    legBlurMatL.color.setHex(blurHex);
+    legBlurMatR.color.setHex(blurHex);
+    legBlurMatL.opacity += (blurOpacity - legBlurMatL.opacity) * Math.min(1, dt * 12);
+    legBlurMatR.opacity = legBlurMatL.opacity;
+    speedBlurL.visible = legBlurMatL.opacity > 0.02;
+    speedBlurR.visible = speedBlurL.visible;
+    if (speedBlurL.visible) {
+      speedBlurL.rotation.z += dt * walkFreq * 0.95;
+      speedBlurR.rotation.z -= dt * walkFreq * 0.95;
+      const ringScale = 0.85 + bodyIntensity * 0.35;
+      speedBlurL.scale.setScalar(ringScale);
+      speedBlurR.scale.setScalar(ringScale);
+    }
+
+    // 3D Speed Afterimages & fast foot sparks behind rapidly pumping feet!
+    updateSpeedGhosts(dt, moving && !onBeltRunning, activeBodyRawSpeed, bodyIntensity);
+    if (moving && !onBeltRunning && !state.slowMode && player.onGround && activeBodyRawSpeed >= 55) {
+      player.footSparkTimer -= dt;
+      if (player.footSparkTimer <= 0) {
+        player.footSparkTimer = Math.max(0.05, 0.16 - bodyIntensity * 0.10);
+        spawnBurst(new THREE.Vector3(player.pos.x, player.pos.y + 0.15, player.pos.z), blurHex, 2);
+      }
     }
 
     // -----------------------------------------------------------------------
-    // Camera Follow (3rd Person / 1st Person)
+    // Camera Follow (3rd Person / 1st Person) — Smooth calm glide!
     // -----------------------------------------------------------------------
     if (state.firstPerson) {
       camera.position.set(player.pos.x, player.pos.y + 2.55, player.pos.z);
@@ -8510,14 +8720,21 @@
         -Math.cos(player.yaw) * Math.cos(player.pitch)
       );
       camera.lookAt(camera.position.clone().add(lookDir));
+      camSmoothInit = false;
     } else {
       const camDist = 11.5;
-      const camOffset = new THREE.Vector3(
-        Math.sin(player.yaw) * Math.cos(player.pitch) * camDist,
-        Math.max(2.2, 4.4 - Math.sin(player.pitch) * camDist * 0.7),
-        Math.cos(player.yaw) * Math.cos(player.pitch) * camDist
+      const desiredCamPos = new THREE.Vector3(
+        player.pos.x + Math.sin(player.yaw) * Math.cos(player.pitch) * camDist,
+        player.pos.y + Math.max(2.2, 4.4 - Math.sin(player.pitch) * camDist * 0.7),
+        player.pos.z + Math.cos(player.yaw) * Math.cos(player.pitch) * camDist
       );
-      camera.position.copy(player.pos).add(camOffset);
+      if (!camSmoothInit || camSmoothPos.distanceTo(desiredCamPos) > 40) {
+        camSmoothPos.copy(desiredCamPos);
+        camSmoothInit = true;
+      } else {
+        camSmoothPos.lerp(desiredCamPos, 1 - Math.exp(-dt * 15));
+      }
+      camera.position.copy(camSmoothPos);
       camera.lookAt(player.pos.x, player.pos.y + 2.4, player.pos.z);
     }
 
@@ -8701,14 +8918,16 @@
           const len = Math.hypot(dirX, dirZ) || 1;
           const eggChaseMult = (br.idx === state.activeChaserIdx) ? state.activeChaserSpeedMult : 1.0;
           const nightMult = state.isNight ? diff.nightSpeedMult : 1.0;
-          const step = br.biome.chaseSpeed * diff.monsterSpeedMult * eggChaseMult * nightMult * rageMult * lungeMult * dt;
+          const rawMonsterSpeed = br.biome.chaseSpeed * diff.monsterSpeedMult * eggChaseMult * nightMult * rageMult * lungeMult;
+          const step = toWorldSpeed(rawMonsterSpeed) * dt;
 
           mPos.x += (dirX / len) * step;
           mPos.z += (dirZ / len) * step;
           if (mPos.z > -1.2) mPos.z = -1.2;
 
           br.monsterMesh.lookAt(player.pos.x, 0, player.pos.z);
-          animateMonster(br.monsterMesh, elapsed, 1.75 * lungeMult);
+          const monsterAnimSpd = Math.min(4.2, (1.45 + Math.log1p(rawMonsterSpeed / 40) * 0.65) * lungeMult);
+          animateMonster(br.monsterMesh, elapsed, monsterAnimSpd);
 
           totalChasers++;
           if (len < closestChaserDist) {
@@ -8739,7 +8958,7 @@
           br.sleeping = true;
           mPos.copy(br.homePos);
         } else {
-          const spd = Math.max(30, br.biome.chaseSpeed * 1.2);
+          const spd = toWorldSpeed(Math.max(30, br.biome.chaseSpeed * 1.2));
           mPos.x += (dx / len) * spd * dt;
           mPos.z += (dz / len) * spd * dt;
           br.monsterMesh.lookAt(br.homePos.x, 0, br.homePos.z);
