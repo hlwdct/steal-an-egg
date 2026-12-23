@@ -267,6 +267,41 @@
   .btn-shop   { background: linear-gradient(180deg, #f59e0b, #d97706); }
   .btn-trails { background: linear-gradient(180deg, #ec4899, #9333ea); border-color: #fbcfe8; }
   .btn-trade  { background: linear-gradient(180deg, #22c55e, #15803d); border-color: #bbf7d0; }
+  .btn-trade-hero {
+    pointer-events: auto;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+    border: 3px solid #fef08a;
+    border-radius: 18px;
+    padding: 11px 18px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.75);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 5px 0 #14532d, 0 0 22px rgba(34, 197, 94, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+    animation: tradeBtnPulse 2.4s ease-in-out infinite;
+  }
+  .btn-trade-hero:hover { filter: brightness(1.14); transform: translateY(-2px) scale(1.02); }
+  .btn-trade-hero:active { transform: translateY(3px); box-shadow: 0 2px 0 #14532d; }
+  .btn-trade-hero .trade-key-badge {
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.55);
+    border: 2px solid #fde047;
+    color: #fef08a;
+    padding: 2px 8px;
+    border-radius: 9px;
+  }
+  @keyframes tradeBtnPulse {
+    0%, 100% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 5px 0 #14532d, 0 0 18px rgba(34, 197, 94, 0.55); }
+    50%      { box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 5px 0 #14532d, 0 0 30px rgba(250, 204, 21, 0.78); }
+  }
   .btn-avatar { background: linear-gradient(180deg, #06b6d4, #0284c7); border-color: #bae6fd; }
   .btn-index  { background: linear-gradient(180deg, #8b5cf6, #6d28d9); }
   .btn-base   { background: linear-gradient(180deg, #10b981, #059669); }
@@ -1206,6 +1241,10 @@
         <span style="color:#94a3b8;">|</span>
         <span id="base-slots-display">Farm: 0 / 16</span>
       </div>
+      <button type="button" class="btn-trade-hero" id="big-trade-btn" title="Open Trading Window (Y)">
+        <span>🤝 TRADING</span>
+        <span class="trade-key-badge">PRESS Y</span>
+      </button>
     </div>
 
     <div class="hud-center-top">
@@ -1251,6 +1290,7 @@
         <kbd>Space</kbd> Jump &nbsp;|&nbsp;
         <kbd>Q</kbd> Dash<br>
         <kbd>E</kbd> Steal / Hatch Egg &nbsp;|&nbsp;
+        <kbd>Y</kbd> Trade &nbsp;|&nbsp;
         <kbd>T</kbd> Trails &nbsp;|&nbsp;
         <kbd>C</kbd> Slow Mode &nbsp;|&nbsp;
         <b>Click or Drag</b> Mouse to Look &nbsp;|&nbsp;
@@ -5016,6 +5056,37 @@
   baseGroup.add(trailShopGroup);
 
   // =========================================================================
+  // TRADING BOOTH IN FARM BASE (X = +10.5, Z = 6.8)
+  // =========================================================================
+  const tradeBoothPos = new THREE.Vector3(10.5, 0, 6.8);
+  const tradeBoothGroup = new THREE.Group();
+  tradeBoothGroup.position.copy(tradeBoothPos);
+  const tbCounter = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.0, 3.4), matStd(0x14532d, { roughness: 0.42 }));
+  tbCounter.position.y = 1.0;
+  tradeBoothGroup.add(tbCounter);
+  const tbRoof = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.7, 4.4), matStd(0x22c55e, { emissive: 0x15803d, emissiveIntensity: 0.35 }));
+  tbRoof.position.y = 5.2;
+  tradeBoothGroup.add(tbRoof);
+  [-2.6, 2.6].forEach(px => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 5, 0.38), matStd(0xfacc15, { metalness: 0.65, roughness: 0.25 }));
+    p.position.set(px, 2.5, 1.5);
+    tradeBoothGroup.add(p);
+  });
+  const tradeBoothShowcase = new THREE.Group();
+  tradeBoothShowcase.position.set(0, 3.3, 0);
+  const tbGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.58, 0), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
+  const tbRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 6, 20), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+  tradeBoothShowcase.add(tbGem, tbRing);
+  tradeBoothGroup.add(tradeBoothShowcase);
+  const tbSign = new THREE.Mesh(
+    new THREE.BoxGeometry(6.4, 1.8, 0.3),
+    new THREE.MeshBasicMaterial({ map: createSignTexture('🤝 TRADING BOOTH', 'Press [E] or [Y]!', '#14532d', '#fde047') })
+  );
+  tbSign.position.set(0, 6.4, 0);
+  tradeBoothGroup.add(tbSign);
+  baseGroup.add(tradeBoothGroup);
+
+  // =========================================================================
   // SPEED TREADMILL IN FARM BASE (X = +18, Z = +7)
   // =========================================================================
   const treadmillPos = new THREE.Vector3(18, 0, 7);
@@ -7647,6 +7718,15 @@
       return;
     }
 
+    // 2B. Check Trading Booth in Farm Base
+    if (Math.hypot(player.pos.x - tradeBoothPos.x, player.pos.z - tradeBoothPos.z) < 5.4) {
+      currentInteractAction = { type: 'trade' };
+      promptEl.textContent = '🤝 [E] Open Trading Booth';
+      promptEl.className = '';
+      promptEl.style.display = 'block';
+      return;
+    }
+
     // 3. Check Upgrade Shop Booth in Farm Base
     if (Math.hypot(player.pos.x - shopPos.x, player.pos.z - shopPos.z) < 5.6) {
       currentInteractAction = { type: 'shop' };
@@ -7759,6 +7839,8 @@
       toggleModal('shop');
     } else if (currentInteractAction.type === 'trails') {
       toggleModal('trails');
+    } else if (currentInteractAction.type === 'trade') {
+      toggleModal('trade');
     } else if (currentInteractAction.type === 'place') {
       placeEggOnPedestal(currentInteractAction.pedIdx);
     } else if (currentInteractAction.type === 'remove') {
@@ -8557,6 +8639,7 @@
     renderAvatarEditor();
   });
   document.getElementById('open-trade-btn').addEventListener('click', () => toggleModal('trade'));
+  document.getElementById('big-trade-btn').addEventListener('click', () => toggleModal('trade'));
   document.getElementById('close-trade-btn').addEventListener('click', closeAllModals);
   document.getElementById('trade-random-ai-btn').addEventListener('click', () => {
     tradeState.npcIdx = Math.floor(Math.random() * aiNpcs.length);
@@ -9030,12 +9113,14 @@
     updateAINpcs(dt, elapsed);
     updateDroppedResidents(dt, elapsed);
 
-    // Animate Farm Windmill blades & Trail Shop showcase crystal calmly when near Farm Base!
+    // Animate Farm Windmill blades & Shop showcase crystals calmly when near Farm Base!
     if (player.pos.z > -90) {
       farmWindmillBlades.rotation.z = elapsed * 0.45;
       trailShopShowcase.rotation.y = elapsed * 1.4;
       trailShopShowcase.rotation.x = Math.sin(elapsed * 1.1) * 0.22;
       trailShopShowcase.position.y = 3.3 + Math.sin(elapsed * 2.0) * 0.20;
+      tradeBoothShowcase.rotation.y = -elapsed * 1.5;
+      tradeBoothShowcase.position.y = 3.3 + Math.sin(elapsed * 2.2 + 1.2) * 0.20;
     }
 
     if (player.flyTimer > 0) {
