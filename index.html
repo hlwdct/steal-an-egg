@@ -381,6 +381,36 @@
     color: #dcfce7;
     box-shadow: inset 0 3px 0 rgba(74,222,128,0.4), 0 5px 0 #052e16, 0 0 22px rgba(34, 197, 94, 0.8);
   }
+  .btn-banhammer {
+    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #eab308 100%);
+    border-color: #fde047;
+    color: #fff;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.4), 0 5px 0 #7f1d1d, 0 0 24px rgba(239, 68, 68, 0.85);
+  }
+  .btn-banhammer.equipped {
+    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 55%, #fde047 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 5px 0 #7f1d1d, 0 0 32px rgba(250, 204, 21, 0.95);
+  }
+  #hacker-event-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(5, 46, 22, 0.96), rgba(153, 27, 27, 0.95));
+    border: 3px solid #4ade80;
+    border-radius: 20px;
+    padding: 10px 22px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    box-shadow: 0 0 30px rgba(34, 197, 94, 0.78), 0 8px 26px rgba(220, 38, 38, 0.55);
+    text-align: center;
+    animation: shakeBanner 0.42s infinite alternate;
+  }
+  #hacker-event-banner.victory {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.96), rgba(234, 179, 8, 0.95));
+    border-color: #fef08a;
+    animation: none;
+  }
   .admin-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1656,6 +1686,7 @@
     </div>
 
     <div class="hud-center-top">
+      <div id="hacker-event-banner">💻⚠️ HACKER IS BACK!! Hit him with your 🔨 BAN HAMMER!</div>
       <div id="night-banner">🧱🌙 NIGHT TIME (30s) — BIG NIGHT WALL CLOSED! Eggs Locked until Sunrise!</div>
       <div id="carrying-banner">🥚 Carrying Egg! Run back to Farm Base!</div>
       <div id="treadmill-banner">🏃 Training on Treadmill!</div>
@@ -1663,6 +1694,7 @@
     </div>
 
     <div class="hud-actions">
+      <button class="btn btn-banhammer" id="ban-hammer-btn" style="display:none;" title="ONLY FOR YOU! Equip &amp; Slam your 🔨 BAN HAMMER (H) to BAN the Rogue Hacker!">🔨 BAN HAMMER (H)</button>
       <button class="btn btn-hacker" id="open-hacker-btn" style="display:none;" title="Hacker Mode Panel (Unlocked by HACKER IS BACK)">💻 Hacker Menu</button>
       <button class="btn btn-admin" id="open-admin-btn" style="display:none;" title="Brother Admin Panel (hello67)">👑 Admin Panel</button>
       <button class="btn btn-craft" id="open-craft-btn" style="display:none;" title="Master Crafter Studio — Create Anything in 3D!">🎨 Craft Studio</button>
@@ -2565,6 +2597,18 @@
       const notes = isRare ? [523, 659, 784, 1046, 1318, 1568] : [523, 659, 784, 1046];
       notes.forEach((n, idx) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.19), idx * 75));
     },
+    banHammer() {
+      // Colossal thunderous BAN HAMMER slam + heroic fanfare!
+      playTone(95, 0.35, 'sawtooth', 0.32, 38);
+      playTone(190, 0.22, 'square', 0.28, 70);
+      setTimeout(() => playTone(523, 0.14, 'triangle', 0.22, 1046), 80);
+    },
+    hackerAlarm() {
+      // Glitchy urgent "HACKER IS BACK!" siren!
+      playTone(620, 0.14, 'sawtooth', 0.18, 310);
+      setTimeout(() => playTone(880, 0.14, 'square', 0.18, 440), 140);
+      setTimeout(() => playTone(620, 0.18, 'sawtooth', 0.2, 260), 280);
+    },
     shieldBlock() {
       playTone(620, 0.18, 'triangle', 0.24, 980);
       setTimeout(() => playTone(480, 0.2, 'sine', 0.2, 760), 60);
@@ -2948,6 +2992,7 @@
     equippedTrail: 'none',
     ownedBats: ['wood'],
     equippedBat: 'wood',
+    banHammerEquipped: false,
     crystals: {}, // crystalId -> count
     batCooldown: 0,
     batSwingTimer: 0,
@@ -3060,6 +3105,13 @@
   }
   function canUseWorldBuilder(nameOverride) {
     return isBrotherHello67(nameOverride) || isMasterCrafter(nameOverride);
+  }
+  // Exclusive BAN HAMMER owner check — ONLY for Henry (default/owner/Henry name; NOT hello67, Henry sister, Roy master, or random friends!)
+  function isHenryBanHammerOwner(nameOverride) {
+    if (isBrotherHello67(nameOverride) || isMasterCrafter(nameOverride)) return false;
+    const raw = (typeof nameOverride === 'string' ? nameOverride : (state.avatar && state.avatar.name)) || '';
+    const norm = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return state.isOwner || norm === '' || norm.includes('henry');
   }
   function stripHello67Codes(notify = false) {
     if (!isBrotherHello67()) return false;
@@ -7506,6 +7558,305 @@
   for (const sb of state.adminBuilds) {
     createAdminBuildMesh(sb);
   }
+
+  // =========================================================================
+  // 8D. "HACKER IS BACK!" 3D ROGUE HACKER EVENT (HIT WITH 🔨 BAN HAMMER!)
+  // =========================================================================
+  const hackerEvent = {
+    active: false,
+    spawnCooldown: 18, // First Hacker Invasion appears ~18s after pressing Play!
+    victoryBannerTimer: 0,
+    banishedCount: 0,
+    hacker: null
+  };
+
+  function createRogueHacker3D() {
+    const group = new THREE.Group();
+    const body = new THREE.Group();
+    body.rotation.order = 'YXZ';
+    group.add(body);
+
+    const blackMat = matStd(0x09090b, { roughness: 0.35, metalness: 0.45, emissive: 0x052e16, emissiveIntensity: 0.45 });
+    const matrixGreen = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+    const visorMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.35, 0.68), blackMat);
+    torso.position.y = 1.65; torso.castShadow = true;
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.22, 0.72), matrixGreen);
+    stripe.position.y = 1.72;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.88, 0.88), blackMat);
+    head.position.y = 2.82;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 0.14), visorMat);
+    visor.position.set(0, 2.86, 0.45);
+    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.78, 0.72, 6), blackMat);
+    hood.position.set(0, 3.45, -0.05);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.25, 0.52), blackMat); armL.position.set(-0.92, 1.65, 0);
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.25, 0.52), blackMat); armR.position.set(0.92, 1.65, 0);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.56), blackMat); legL.position.set(-0.32, 0.55, 0);
+    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.56), blackMat); legR.position.set(0.32, 0.55, 0);
+
+    // Spinning Matrix-Green Glitch Aura Ring + Orbiting Glitch Cubes!
+    const aura = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.11, 8, 24), matrixGreen);
+    aura.rotation.x = Math.PI / 2;
+    aura.position.y = 0.35;
+    const glitchGroup = new THREE.Group();
+    glitchGroup.position.y = 2.0;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const gc = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), matrixGreen);
+      gc.position.set(Math.cos(a) * 1.55, (i % 2 === 0 ? 0.5 : -0.35), Math.sin(a) * 1.55);
+      glitchGroup.add(gc);
+    }
+
+    const label = createFloatingLabelSprite('💻 ROGUE HACKER', 'HP: 3/3 • HIT W/ 🔨 BAN HAMMER!', '#4ade80');
+    label.position.set(0, 4.75, 0);
+    label.scale.set(5.2, 1.45, 1);
+
+    body.add(torso, stripe, head, visor, hood, armL, armR, legL, legR);
+    group.add(aura, glitchGroup, label);
+    scene.add(group);
+
+    // Bright green map radar dot!
+    const mapDot = document.createElement('div');
+    mapDot.className = 'npc-map-dot';
+    mapDot.style.background = '#22c55e';
+    mapDot.style.border = '2px solid #fff';
+    mapDot.style.width = '11px';
+    mapDot.style.height = '11px';
+    mapDot.style.boxShadow = '0 0 12px #22c55e';
+    mapDot.title = '💻 ROGUE HACKER!';
+    const roadEl = document.getElementById('road-segments');
+    if (roadEl) roadEl.appendChild(mapDot);
+
+    return {
+      group, body, armL, armR, legL, legR, aura, glitchGroup, label, mapDot,
+      pos: new THREE.Vector3(0, 0, -14),
+      velX: 0, velZ: 0, velY: 0,
+      targetX: 0, targetZ: -14,
+      hp: 3, maxHp: 3,
+      stunTimer: 0,
+      flyTimer: 0,
+      banished: false,
+      banishTimer: 0,
+      sparkTimer: 0,
+      retargTimer: 0
+    };
+  }
+
+  function updateRogueHackerLabel(h) {
+    if (!h) return;
+    if (h.label) h.group.remove(h.label);
+    const title = h.banished ? '🔨🚫 BANNED!!' : '💻 ROGUE HACKER';
+    const sub = h.banished ? 'FLYING TO BAN LAND!' : `HP: ${h.hp}/${h.maxHp} • HIT W/ 🔨 BAN HAMMER!`;
+    h.label = createFloatingLabelSprite(title, sub, h.banished ? '#ef4444' : '#4ade80');
+    h.label.position.set(0, 4.75, 0);
+    h.label.scale.set(5.2, 1.45, 1);
+    h.group.add(h.label);
+  }
+
+  function spawnHackerInvasion() {
+    if (hackerEvent.active && hackerEvent.hacker) return;
+    const h = createRogueHacker3D();
+    // Spawn right near the Farm Gate / Biome 1 so you can immediately hunt him down!
+    const spawnZ = player.pos.z > -30 ? -12 : Math.min(-10, player.pos.z - 18);
+    h.pos.set((Math.random() - 0.5) * 18, 0, spawnZ);
+    h.targetX = h.pos.x;
+    h.targetZ = h.pos.z;
+    h.group.position.copy(h.pos);
+    hackerEvent.hacker = h;
+    hackerEvent.active = true;
+    hackerEvent.victoryBannerTimer = 0;
+
+    SFX.hackerAlarm();
+    flashScreen('rgba(34, 197, 94, 0.35)');
+    spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 2, 0)), 0x22c55e, 38);
+    showToast(
+      isHenryBanHammerOwner()
+        ? '💻⚠️ HACKER IS BACK!! Press [H] for your 🔨 BAN HAMMER and hit him to BAN him!'
+        : '💻⚠️ HACKER IS BACK!! Only Henry\'s 🔨 BAN HAMMER can BAN him!',
+      '#4ade80'
+    );
+  }
+
+  function hitRogueHackerWithWeapon(usedBanHammer) {
+    const h = hackerEvent.hacker;
+    if (!h || h.banished || h.stunTimer > 0) return false;
+    if (!usedBanHammer) {
+      SFX.locked();
+      spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0x22c55e, 14);
+      showToast('💻 Rogue Hacker laughs! Equip your 🔨 BAN HAMMER [H] to BAN him!', '#4ade80');
+      return true;
+    }
+
+    h.hp = Math.max(0, h.hp - 1);
+    h.stunTimer = 0.65;
+    let dx = h.pos.x - player.pos.x;
+    let dz = h.pos.z - player.pos.z;
+    const len = Math.hypot(dx, dz) || 1;
+    dx /= len; dz /= len;
+
+    SFX.banHammer();
+    SFX.flyAway();
+    flashScreen('rgba(239, 68, 68, 0.45)');
+    spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 2, 0)), 0xff2255, 36);
+    spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 2, 0)), 0xfde047, 26);
+
+    if (h.hp <= 0) {
+      // BANNED!! Shoot the Rogue Hacker straight into space!!
+      h.banished = true;
+      h.banishTimer = 2.4;
+      h.velX = dx * 24;
+      h.velZ = dz * 24;
+      h.velY = 46;
+      updateRogueHackerLabel(h);
+      hackerEvent.banishedCount++;
+      hackerEvent.victoryBannerTimer = 4.5;
+      hackerEvent.spawnCooldown = 140; // Next Hacker invasion in ~2.3 mins
+
+      // Hero Reward!
+      const bounty = 50000;
+      if (Number.isFinite(state.money)) state.money += bounty;
+      addXp(100);
+      const rarePool = CRYSTALS.slice(-3);
+      const bonusCry = rarePool[Math.floor(Math.random() * rarePool.length)];
+      state.crystals[bonusCry.id] = (state.crystals[bonusCry.id] || 0) + 1;
+      SFX.crystalWin(true);
+      saveGame();
+      updateHUD();
+      showToast(`🔨🚫 HACKER BANNED!! +${formatMoney(bounty)} Bounty & Free ${bonusCry.emoji} ${bonusCry.name}!!`, '#fde047');
+    } else {
+      // Knock Rogue Hacker flying & bouncing!
+      h.flyTimer = 1.4;
+      h.velX = dx * 34;
+      h.velZ = dz * 34;
+      h.velY = 22;
+      updateRogueHackerLabel(h);
+      showToast(`🔨💥 BAN HAMMER HIT!! Rogue Hacker HP: ${h.hp}/${h.maxHp} — Hit him again to BAN him!`, '#facc15');
+    }
+    return true;
+  }
+
+  function updateHackerEvent(dt, elapsed) {
+    const banner = document.getElementById('hacker-event-banner');
+    if (hackerEvent.victoryBannerTimer > 0) {
+      hackerEvent.victoryBannerTimer -= dt;
+      if (banner) {
+        banner.classList.add('victory');
+        banner.textContent = '🔨✅ HACKER BANNED!! The Square Farms are safe!';
+        banner.style.display = 'block';
+      }
+      if (hackerEvent.victoryBannerTimer <= 0 && !hackerEvent.active && banner) {
+        banner.classList.remove('victory');
+        banner.style.display = 'none';
+      }
+    }
+
+    if (!state.started) return;
+
+    if (!hackerEvent.active) {
+      hackerEvent.spawnCooldown -= dt;
+      if (hackerEvent.spawnCooldown <= 0) {
+        spawnHackerInvasion();
+      }
+      return;
+    }
+
+    const h = hackerEvent.hacker;
+    if (!h) { hackerEvent.active = false; return; }
+    if (h.stunTimer > 0) h.stunTimer -= dt;
+
+    h.aura.rotation.z = elapsed * 4.0;
+    h.glitchGroup.rotation.y = -elapsed * 3.4;
+
+    if (h.banished) {
+      h.banishTimer -= dt;
+      h.pos.x += h.velX * dt;
+      h.pos.y += h.velY * dt;
+      h.pos.z += h.velZ * dt;
+      h.body.rotation.x += 16 * dt;
+      h.body.rotation.z += 12 * dt;
+      h.group.position.copy(h.pos);
+      if (Math.random() < 0.45) spawnBurst(h.pos.clone(), 0xff2255, 3);
+      if (h.banishTimer <= 0) {
+        scene.remove(h.group);
+        if (h.mapDot && h.mapDot.parentNode) h.mapDot.parentNode.removeChild(h.mapDot);
+        hackerEvent.hacker = null;
+        hackerEvent.active = false;
+      }
+      return;
+    }
+
+    // Top-of-screen "HACKER IS BACK" alert banner!
+    const distToMe = Math.round(Math.hypot(h.pos.x - player.pos.x, h.pos.z - player.pos.z));
+    if (banner) {
+      banner.classList.remove('victory');
+      banner.textContent = isHenryBanHammerOwner()
+        ? `💻⚠️ HACKER IS BACK! (${distToMe}m away) — Hit him with 🔨 BAN HAMMER [H]! (HP ${h.hp}/${h.maxHp})`
+        : `💻⚠️ HACKER IS BACK! (${distToMe}m away) — Only Henry's 🔨 BAN HAMMER can BAN him!`;
+      banner.style.display = 'block';
+    }
+
+    if (h.flyTimer > 0) {
+      h.flyTimer -= dt;
+      h.pos.x += h.velX * dt;
+      h.pos.z += h.velZ * dt;
+      h.velY -= 32 * dt;
+      h.pos.y += h.velY * dt;
+      h.velX *= Math.exp(-dt * 1.4);
+      h.velZ *= Math.exp(-dt * 1.4);
+      h.body.rotation.x += 12 * dt;
+      h.body.rotation.z += 8 * dt;
+      if (h.pos.y <= 0) {
+        h.pos.y = 0;
+        h.velY = h.flyTimer > 0.35 ? 10 : 0;
+      }
+      if (h.flyTimer <= 0) {
+        h.body.rotation.x = 0;
+        h.body.rotation.z = 0;
+      }
+    } else {
+      // Mischievous Hacker runs around near Farm Base / Biome 1–2 trying to dodge you!
+      h.retargTimer -= dt;
+      const distT = Math.hypot(h.targetX - h.pos.x, h.targetZ - h.pos.z);
+      if (h.retargTimer <= 0 || distT < 2.2) {
+        h.retargTimer = 1.6 + Math.random() * 1.6;
+        // Stay in exciting hunt range around player (Farm Base to Biome 2)
+        const centerZ = Math.max(-110, Math.min(36, player.pos.z));
+        h.targetX = (Math.random() - 0.5) * 34;
+        h.targetZ = Math.max(-120, Math.min(46, centerZ + (Math.random() - 0.5) * 36));
+      }
+      const dx = h.targetX - h.pos.x;
+      const dz = h.targetZ - h.pos.z;
+      const d = Math.hypot(dx, dz) || 1;
+      const spd = 17.5;
+      h.pos.x += (dx / d) * spd * dt;
+      h.pos.z += (dz / d) * spd * dt;
+      h.body.rotation.y = Math.atan2(dx, dz);
+      const wa = Math.sin(elapsed * 18);
+      h.legL.rotation.x = wa * 0.9;
+      h.legR.rotation.x = -wa * 0.9;
+      h.armL.rotation.x = -wa * 0.85;
+      h.armR.rotation.x = wa * 0.85;
+    }
+
+    // Clamp Hacker safely inside playable corridor / farm!
+    const hMaxX = h.pos.z > 0 ? 25 : (ROAD_HALF_WIDTH - 2.2);
+    h.pos.x = Math.max(-hMaxX, Math.min(hMaxX, h.pos.x));
+    h.pos.z = Math.max(-140, Math.min(BASE_DEPTH - 4, h.pos.z));
+    h.group.position.copy(h.pos);
+
+    h.sparkTimer -= dt;
+    if (h.sparkTimer <= 0) {
+      h.sparkTimer = 0.22;
+      spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), 0x22c55e, 2);
+    }
+
+    if (h.mapDot) {
+      const totalRoadLen = BIOMES.length * BIOME_LENGTH;
+      const pct = Math.max(0, Math.min(1, (BASE_DEPTH - h.pos.z) / (BASE_DEPTH + totalRoadLen)));
+      h.mapDot.style.left = (pct * 100).toFixed(1) + '%';
+    }
+  }
   const endWall = new THREE.Mesh(
     new THREE.BoxGeometry(ROAD_HALF_WIDTH * 2 + 5, 16, 2),
     matStd(0x18040b, { emissive: 0xff2255, emissiveIntensity: 0.5 })
@@ -7553,6 +7904,28 @@
 
   function rebuildPlayerBatMesh() {
     while (playerBatGroup.children.length > 0) playerBatGroup.remove(playerBatGroup.children[0]);
+
+    // EXCLUSIVE GIANT 3D BAN HAMMER (ONLY FOR HENRY!)
+    if (state.banHammerEquipped && isHenryBanHammerOwner()) {
+      const goldMat = matStd(0xfacc15, { metalness: 0.88, roughness: 0.15, emissive: 0xb45309, emissiveIntensity: 0.4 });
+      const crimsonMat = matStd(0x991b1b, { metalness: 0.55, roughness: 0.2, emissive: 0xdc2626, emissiveIntensity: 0.55 });
+      const neonRed = new THREE.MeshBasicMaterial({ color: 0xff2255 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.25, 10), goldMat);
+      shaft.position.y = 0.85;
+      const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), neonRed);
+      pommel.position.y = -0.25;
+      // Massive Ban Hammer Head!
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.88, 0.88), crimsonMat);
+      head.position.y = 2.02;
+      const capL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.96, 0.96), goldMat); capL.position.set(-0.74, 2.02, 0);
+      const capR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.96, 0.96), goldMat); capR.position.set(0.74, 2.02, 0);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 0.94), neonRed); stripe.position.y = 2.02;
+      const aura = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.06, 6, 18), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      aura.position.y = 2.02;
+      playerBatGroup.add(shaft, pommel, head, capL, capR, stripe, aura);
+      return;
+    }
+
     const bat = getEquippedBatObj();
     const gripMat = matStd(bat.hex2, { roughness: 0.7 });
     const barrelMat = matStd(bat.hex1, {
@@ -9644,6 +10017,8 @@
 
     if (code === 'KeyE') {
       handleInteract();
+    } else if (code === 'KeyH' && isHenryBanHammerOwner()) {
+      useBanHammerAction();
     } else if (code === 'KeyZ' && canUseWorldBuilder() && adminBuildState.buildMode) {
       placeAdminBuildInFront();
     } else if (code === 'KeyF') {
@@ -10328,6 +10703,7 @@
             addXp(25);
           }
           state.equippedBat = bat.id;
+          state.banHammerEquipped = false;
           rebuildPlayerBatMesh();
           SFX.buy();
           saveGame();
@@ -10390,22 +10766,49 @@
     selectedCrystalId: null
   };
 
+  function useBanHammerAction() {
+    if (!isHenryBanHammerOwner()) {
+      SFX.locked();
+      showToast('🔒 Only Henry can wield the 🔨 BAN HAMMER!', '#ef4444');
+      return;
+    }
+    if (!state.banHammerEquipped) {
+      state.banHammerEquipped = true;
+      rebuildPlayerBatMesh();
+      updateHUD();
+      showToast('🔨 BAN HAMMER EQUIPPED! Slam the Rogue Hacker to BAN him!', '#fde047');
+    }
+    trySwingBat();
+  }
+
   function trySwingBat() {
     if (!state.started || state.modalOpen || player.flyTimer > 0) return;
     if (state.batCooldown > 0) return;
+    const usingBanHammer = !!(state.banHammerEquipped && isHenryBanHammerOwner());
     const bat = getEquippedBatObj();
-    state.batCooldown = bat.cooldown;
+    const swingReach = usingBanHammer ? 11.5 : bat.reach;
+    const swingHex = usingBanHammer ? 0xff2255 : bat.hex1;
+    state.batCooldown = usingBanHammer ? 0.55 : bat.cooldown;
     state.batSwingTimer = 0.28;
-    SFX.batSwing();
+    if (usingBanHammer) SFX.banHammer();
+    else SFX.batSwing();
 
     // Forward hit center in front of player!
     const fwdX = -Math.sin(player.yaw);
     const fwdZ = -Math.cos(player.yaw);
-    const hitCenterX = player.pos.x + fwdX * (bat.reach * 0.5);
-    const hitCenterZ = player.pos.z + fwdZ * (bat.reach * 0.5);
-    spawnBurst(new THREE.Vector3(hitCenterX, player.pos.y + 1.5, hitCenterZ), bat.hex1, 10);
+    const hitCenterX = player.pos.x + fwdX * (swingReach * 0.5);
+    const hitCenterZ = player.pos.z + fwdZ * (swingReach * 0.5);
+    spawnBurst(new THREE.Vector3(hitCenterX, player.pos.y + 1.5, hitCenterZ), swingHex, usingBanHammer ? 20 : 10);
 
     let hitSomething = false;
+
+    // 0. HIT THE ROGUE HACKER ("HACKER IS BACK!" Event!)
+    if (hackerEvent.active && hackerEvent.hacker && !hackerEvent.hacker.banished) {
+      const hd = Math.hypot(hackerEvent.hacker.pos.x - player.pos.x, hackerEvent.hacker.pos.z - player.pos.z);
+      if (hd <= swingReach + 2.2) {
+        hitSomething = hitRogueHackerWithWeapon(usingBanHammer) || hitSomething;
+      }
+    }
 
     // 1. BONK any chasing/nearby monsters!
     for (const br of biomeRuntime) {
@@ -11923,6 +12326,19 @@
     if (hackerBtn) {
       hackerBtn.style.display = state.hackerModeUnlocked ? 'flex' : 'none';
     }
+    const banHammerBtn = document.getElementById('ban-hammer-btn');
+    if (banHammerBtn) {
+      const canUseHammer = isHenryBanHammerOwner();
+      banHammerBtn.style.display = canUseHammer ? 'flex' : 'none';
+      if (!canUseHammer && state.banHammerEquipped) {
+        state.banHammerEquipped = false;
+        rebuildPlayerBatMesh();
+      }
+      banHammerBtn.classList.toggle('equipped', state.banHammerEquipped && canUseHammer);
+      banHammerBtn.textContent = (state.banHammerEquipped && canUseHammer)
+        ? '🔨 BAN HAMMER: ON (H)'
+        : '🔨 BAN HAMMER (H)';
+    }
     updateNeighborFarmSigns();
     const quickBuildBtn = document.getElementById('quick-build-btn');
     if (quickBuildBtn) {
@@ -12050,6 +12466,7 @@
   document.getElementById('close-farm-btn').addEventListener('click', closeAllModals);
   document.getElementById('open-hacker-btn').addEventListener('click', () => toggleModal('hacker'));
   document.getElementById('close-hacker-btn').addEventListener('click', closeAllModals);
+  document.getElementById('ban-hammer-btn').addEventListener('click', useBanHammerAction);
   document.getElementById('quick-build-btn').addEventListener('click', () => placeAdminBuildInFront());
   document.getElementById('close-admin-btn').addEventListener('click', closeAllModals);
   document.getElementById('mp-rand-code-btn').addEventListener('click', () => {
@@ -12626,6 +13043,7 @@
     updateMultiplayer(dt, elapsed);
     updateDroppedResidents(dt, elapsed);
     updateAdminBuilds(dt, elapsed);
+    updateHackerEvent(dt, elapsed);
 
     // Animate Farm Windmill blades & Shop showcase crystals calmly when near Farm Base!
     if (player.pos.z > -90) {
@@ -13134,11 +13552,13 @@
     document.getElementById('dash-label').textContent = state.dashCooldown <= 0 ? '💨 Dash Ready (Q)' : `💨 ${state.dashCooldown.toFixed(1)}s`;
 
     const eqBat = getEquippedBatObj();
-    const batPct = Math.round(((eqBat.cooldown - state.batCooldown) / eqBat.cooldown) * 100);
+    const holdingHammer = !!(state.banHammerEquipped && isHenryBanHammerOwner());
+    const batMaxCd = holdingHammer ? 0.55 : eqBat.cooldown;
+    const batPct = Math.round(((batMaxCd - state.batCooldown) / batMaxCd) * 100);
     document.getElementById('bat-fill').style.width = Math.max(0, Math.min(100, batPct)) + '%';
     document.getElementById('bat-label').textContent = state.batCooldown <= 0
-      ? `${eqBat.emoji} Bat Ready (F)`
-      : `${eqBat.emoji} ${state.batCooldown.toFixed(1)}s`;
+      ? (holdingHammer ? '🔨 BAN HAMMER (F/H)' : `${eqBat.emoji} Bat Ready (F)`)
+      : `${holdingHammer ? '🔨' : eqBat.emoji} ${state.batCooldown.toFixed(1)}s`;
 
     const totalRoadLen = BIOMES.length * BIOME_LENGTH;
     const progressRatio = Math.max(0, Math.min(1, (BASE_DEPTH - player.pos.z) / (BASE_DEPTH + totalRoadLen)));
