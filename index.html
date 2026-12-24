@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Steal An Egg! - 25 Biomes 3D Adventure</title>
+<title>Steal An Egg! - 26 Biomes 3D Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -364,6 +364,60 @@
     background: linear-gradient(135deg, #16a34a 0%, #059669 55%, #0d9488 100%);
     border-color: #bbf7d0;
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 5px 0 rgba(0,0,0,0.45), 0 0 22px rgba(34, 197, 94, 0.72);
+  }
+  .btn-admin {
+    background: linear-gradient(135deg, #f59e0b 0%, #ec4899 55%, #7c3aed 100%);
+    border-color: #fef08a;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.38), 0 5px 0 rgba(0,0,0,0.45), 0 0 22px rgba(250, 204, 21, 0.65);
+  }
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+  .admin-section {
+    background: rgba(30, 41, 59, 0.78);
+    border: 2px solid rgba(250, 204, 21, 0.32);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .admin-section h3 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: #fde047;
+  }
+  .admin-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .admin-act-btn {
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(180deg, #4f46e5, #3730a3);
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .admin-act-btn:hover { filter: brightness(1.16); transform: translateY(-1px); }
+  .admin-select {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.92);
+    border: 2px solid rgba(56, 189, 248, 0.55);
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
   }
   .mp-invite-banner {
     display: none;
@@ -1575,7 +1629,7 @@
       </div>
       <div class="pill" style="font-size:15px;">
         <span>🥚</span>
-        <span id="collection-display">Collection: 0 / 25</span>
+        <span id="collection-display">Collection: 0 / 26</span>
         <span style="color:#94a3b8;">|</span>
         <span id="base-slots-display">Farm: 0 / 16</span>
       </div>
@@ -1598,6 +1652,7 @@
     </div>
 
     <div class="hud-actions">
+      <button class="btn btn-admin" id="open-admin-btn" style="display:none;" title="Brother Admin Panel (hello67)">👑 Admin Panel</button>
       <button class="btn btn-mp" id="open-mp-btn" title="Play Online Multiplayer With Friends! (M)">🌐 Multiplayer (M)</button>
       <button class="btn btn-diff" id="diff-btn" title="Switch Difficulty in Farm Base">🔥 Hard</button>
       <button class="btn btn-owner" id="owner-speed-btn" style="display:none;">👑 Max Speed: OFF</button>
@@ -1675,8 +1730,8 @@
           </div>
           <div class="road-labels">
             <span>🌾 Farm</span>
-            <span>🐔 Easy → 🦖 Prehistoric → 🚀 Space → 🕳️ Void</span>
-            <span>☠️ Possible</span>
+            <span>🐔 Easy → 🦖 Prehistoric → 🚀 Space → ☠️ Possible</span>
+            <span>🦣 Tundra</span>
           </div>
         </div>
       </div>
@@ -1703,13 +1758,13 @@
   <div class="start-card">
     <div class="start-title">🥚 STEAL AN EGG!</div>
     <p class="start-sub">
-      Build your <b>Animal &amp; Monster Farm Base</b>, venture straight ahead through <b>25 wild biomes</b>, hatch rare creatures up to <b>Divine</b>, and buy glowing <b>3D Trails</b>!
+      Build your <b>Animal &amp; Monster Farm Base</b>, venture straight ahead through <b>26 wild biomes</b>, hatch rare creatures up to <b>Divine</b>, and buy glowing <b>3D Trails</b>!
     </p>
     <div class="start-steps">
       <div class="step-box">
         <span class="emoji">🏃</span>
-        <b>1. Explore 25 Biomes</b><br>
-        Biomes 1–7 hatch Common→Legendary! Biomes 8–25 hatch Legendary→Mythic→Secret→Eternal→Divine!
+        <b>1. Explore 26 Biomes</b><br>
+        Biomes 1–7 hatch Common→Legendary! Biomes 8–26 (up to Tundra!) hatch Legendary→Mythic→Secret→Eternal→Divine!
       </div>
       <div class="step-box">
         <span class="emoji">💤</span>
@@ -1740,6 +1795,20 @@
     <div class="start-btn-row">
       <button id="play-btn">▶ PLAY NOW!</button>
       <button id="play-mp-btn" type="button">🌐 PLAY MULTIPLAYER</button>
+    </div>
+  </div>
+</div>
+
+<!-- Brother Admin Panel Modal (for hello67!) -->
+<div class="modal-backdrop" id="admin-modal">
+  <div class="modal-box" style="max-width:680px;">
+    <div class="modal-header">
+      <h2>👑 Brother Admin Panel (hello67)</h2>
+      <button class="close-btn" id="close-admin-btn">✕</button>
+    </div>
+    <div class="modal-body" id="admin-modal-body"></div>
+    <div class="modal-footer">
+      <span>👑 Special Brother Admin Controls for hello67! (Note: Secret Codes are disabled on this account.)</span>
     </div>
   </div>
 </div>
@@ -1905,7 +1974,7 @@
     <div class="modal-header">
       <h2>📖 Biomes &amp; Egg Animals Index</h2>
       <div style="display:flex; align-items:center; gap:8px;">
-        <button class="avatar-chip selected" id="index-tab-biomes" type="button">🗺️ 25 Biomes</button>
+        <button class="avatar-chip selected" id="index-tab-biomes" type="button">🗺️ 26 Biomes</button>
         <button class="avatar-chip" id="index-tab-hatches" type="button">🐾 32 Egg Animals</button>
         <button class="close-btn" id="close-index-btn">✕</button>
       </div>
@@ -2127,6 +2196,13 @@
       uiColor: '#ff2255', eggPrimary: 0x18181b, eggSecondary: 0xff2255,
       chaseSpeed: 560.0, income: 1000000000000000, scale: 2.0,
       desc: 'Named "Possible"... but guarded by the terrifying IMPOSSIBLE Overlord!'
+    },
+    {
+      id: 'tundra', num: 26, name: 'Tundra Biome', monsterName: 'Tundra Mammoth', emoji: '🦣',
+      groundColor: 0xcbe7f7, accentColor: 0x22d3ee, skyColor: 0x0c2d48, fogColor: 0x164e63,
+      uiColor: '#22d3ee', eggPrimary: 0xe0f2fe, eggSecondary: 0x22d3ee,
+      chaseSpeed: 640.0, income: 5000000000000000, scale: 2.1,
+      desc: 'Frozen arctic permafrost lit by Aurora Borealis and guarded by the giant Tundra Mammoth!'
     }
   ];
 
@@ -2783,6 +2859,7 @@
     trainedSpeed: 0,
     isOwner: false,
     ownerMaxSpeed: false,
+    adminSpeedOverride: 0, // 0 = normal, >0 = brother admin panel speed boost
     infMoney: false,
     infSpeed: false,
     redeemedCodes: [],
@@ -2906,9 +2983,32 @@
   function getTreadmillRate() {
     return 0.35 + (state.upgrades.treadmill - 1) * 0.50 + Math.max(0, state.upgrades.treadmill - 10) * 2.2;
   }
+  function isBrotherHello67(nameOverride) {
+    const raw = (typeof nameOverride === 'string' ? nameOverride : (state.avatar && state.avatar.name)) || '';
+    return raw.toLowerCase().replace(/[^a-z0-9]/g, '') === 'hello67';
+  }
+  function stripHello67Codes(notify = false) {
+    if (!isBrotherHello67()) return false;
+    const hadCodes = state.redeemedCodes.length > 0 || state.infMoney || state.infSpeed || !Number.isFinite(state.money);
+    state.redeemedCodes = [];
+    state.infSpeed = false;
+    if (state.infMoney || !Number.isFinite(state.money)) {
+      state.infMoney = false;
+      state.money = 0;
+    }
+    if (hadCodes) {
+      saveGame();
+      if (notify && typeof showToast === 'function') {
+        showToast('👑 Welcome hello67! Your code redemptions were cleared — use your 👑 Admin Panel instead!', '#facc15');
+      }
+    }
+    return hadCodes;
+  }
+
   function getPlayerWalkSpeed() {
     if (state.infSpeed) return Infinity;
     const baseWalk = (12.5 + (state.upgrades.speed - 1) * 5.0 + (state.level - 1) * 1.5 + Math.min(MAX_TRAINED_SPEED, state.trainedSpeed)) * getTrailSpeedMult();
+    if (isBrotherHello67() && state.adminSpeedOverride > 0) return Math.max(state.adminSpeedOverride, baseWalk);
     if (state.isOwner && state.ownerMaxSpeed) return Math.max(750, baseWalk);
     return baseWalk;
   }
@@ -3118,6 +3218,7 @@
     } catch (e) {}
   }
   loadGame();
+  stripHello67Codes(false);
   detectOwnerMode();
 
   // =========================================================================
@@ -5192,6 +5293,61 @@
         { obj: rw2, type: 'wingR' }
       );
     }
+    else if (biomeId === 'tundra') {
+      // 26. TUNDRA MAMMOTH (Colossal Frost-Dusted Woolly Mammoth w/ Curved Ivory Tusks, Trunk & Aurora Ice Crown!)
+      const wool = matLambert(0x6b4f3a);
+      const frostWool = matLambert(0xcbe7f7);
+      const ivory = matStd(0xfefce8, { roughness: 0.25, metalness: 0.15 });
+      const iceGlow = matStd(0x22d3ee, { emissive: 0x06b6d4, emissiveIntensity: 0.7, roughness: 0.15, metalness: 0.35 });
+      const auroraMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+
+      // Massive shaggy body & snowy back hump
+      root.add(box(2.35, 1.95, 3.1, wool, 0, 2.25, -0.1));
+      root.add(box(2.05, 0.85, 2.55, frostWool, 0, 3.25, -0.15)); // snow-covered woolly hump
+      // Mammoth head + big shaggy ears
+      root.add(box(1.55, 1.5, 1.45, wool, 0, 3.1, 1.45));
+      root.add(box(1.4, 0.45, 1.35, frostWool, 0, 3.85, 1.42));
+      root.add(box(0.28, 1.15, 0.95, wool, -0.95, 3.15, 1.25)); // left ear
+      root.add(box(0.28, 1.15, 0.95, wool, 0.95, 3.15, 1.25));  // right ear
+      addEyes(root, 3.32, 2.22, 0.42, 0.16, 0x22d3ee, true);
+
+      // Ice Crystal Aurora Crown on top of head!
+      for (let i = -2; i <= 2; i++) {
+        root.add(cone(0.18, 0.95 - Math.abs(i) * 0.12, iceGlow, i * 0.28, 4.45 - Math.abs(i) * 0.05, 1.45));
+      }
+
+      // Long woolly trunk!
+      const trunkG = new THREE.Group();
+      trunkG.position.set(0, 2.65, 2.22);
+      trunkG.add(box(0.46, 1.2, 0.46, wool, 0, -0.45, 0.18));
+      trunkG.add(box(0.36, 0.95, 0.36, wool, 0, -1.25, 0.42));
+      trunkG.add(box(0.32, 0.35, 0.42, frostWool, 0, -1.65, 0.65));
+      root.add(trunkG);
+
+      // TWO Colossal Curved Ivory Tusks!
+      [-0.62, 0.62].forEach(tx => {
+        const t1 = cyl(0.16, 0.22, 1.45, ivory, tx, 2.35, 2.45);
+        t1.rotation.x = Math.PI * 0.36;
+        t1.rotation.z = tx < 0 ? 0.22 : -0.22;
+        const t2 = cone(0.16, 1.35, ivory, tx * 1.25, 2.35, 3.32);
+        t2.rotation.x = Math.PI * 0.16;
+        root.add(t1, t2);
+      });
+
+      // Swirling Arctic Aurora Ring behind mammoth!
+      const frostHalo = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.13, 8, 28), auroraMat);
+      frostHalo.position.set(0, 2.9, -0.4);
+      root.add(frostHalo);
+
+      // Four thick pillar legs!
+      const fl = box(0.68, 1.45, 0.68, wool, -0.78, 0.72, 0.95);
+      const fr = box(0.68, 1.45, 0.68, wool, 0.78, 0.72, 0.95);
+      const bl = box(0.68, 1.45, 0.68, wool, -0.78, 0.72, -1.05);
+      const brL = box(0.68, 1.45, 0.68, wool, 0.78, 0.72, -1.05);
+      root.add(fl, fr, bl, brL);
+      limbs.push(fl, brL, fr, bl);
+      extras.push({ obj: frostHalo, type: 'spin' }, { obj: trunkG, type: 'tail' });
+    }
 
     // Wrap all monster geometry in visualGroup so sleeping monsters can lie down & breathe cleanly!
     const visualGroup = new THREE.Group();
@@ -6252,6 +6408,20 @@
         cube.position.set(px, 15.2, pz);
         cube.rotation.set(0.5, 0.7, 0.3);
         group.add(ob, cube);
+      } else if (id === 'tundra') {
+        // Towering arctic glacier crystal spires & snow-dusted tundra pines!
+        const spire = new THREE.Mesh(
+          new THREE.ConeGeometry(2.2, 12.5, 6),
+          matStd(0x67e8f9, { emissive: 0x0891b2, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.25 })
+        );
+        spire.position.set(px, 6.25, pz);
+        const snowPile = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 0), matLambert(0xe0f2fe));
+        snowPile.position.set(px * 0.85, 1.1, pz + 2.4);
+        const pineTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.2, 7), matLambert(0x5c4033));
+        pineTrunk.position.set(px * 0.78, 1.6, pz - 2.6);
+        const pineTop = new THREE.Mesh(new THREE.ConeGeometry(2.0, 4.4, 7), matLambert(0xcffafe));
+        pineTop.position.set(px * 0.78, 4.8, pz - 2.6);
+        group.add(spire, snowPile, pineTrunk, pineTop);
       }
     }
 
@@ -6423,6 +6593,35 @@
       const core = new THREE.Mesh(new THREE.OctahedronGeometry(3.4, 0), new THREE.MeshBasicMaterial({ color: 0xff2255 }));
       hyperGate.add(ringA, ringB, core);
       group.add(pRoad, rL, rR, hyperGate);
+    }
+    if (id === 'tundra') {
+      // Shimmering Frozen Glacier Road + Glowing Northern Lights (Aurora Borealis) overhead!
+      const iceRoad = new THREE.Mesh(
+        new THREE.BoxGeometry(11.6, 0.15, BIOME_LENGTH),
+        matStd(0xa5f3fc, { roughness: 0.14, metalness: 0.35, emissive: 0x0e7490, emissiveIntensity: 0.28 })
+      );
+      iceRoad.position.set(0, 0.08, zMid);
+      const tL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, BIOME_LENGTH), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+      tL.position.set(-5.9, 0.09, zMid);
+      const tR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, BIOME_LENGTH), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+      tR.position.set(5.9, 0.09, zMid);
+      // Glowing Aurora Borealis sky curtains arching over the Tundra!
+      const aurora1 = new THREE.Mesh(
+        new THREE.TorusGeometry(21, 0.95, 6, 28, Math.PI),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 })
+      );
+      aurora1.position.set(0, 12, zMid + 8);
+      const aurora2 = new THREE.Mesh(
+        new THREE.TorusGeometry(19, 0.85, 6, 28, Math.PI),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.65 })
+      );
+      aurora2.position.set(0, 14, zMid - 10);
+      const tundraSign = new THREE.Mesh(
+        new THREE.BoxGeometry(14.5, 3.0, 0.45),
+        new THREE.MeshBasicMaterial({ map: createSignTexture('🦣 TUNDRA BIOME', 'ARCTIC FINAL FRONTIER!', '#0c4a6e', '#67e8f9') })
+      );
+      tundraSign.position.set(0, 19.5, zMid);
+      group.add(iceRoad, tL, tR, aurora1, aurora2, tundraSign);
     }
   }
 
@@ -7339,7 +7538,7 @@
     {
       name: 'CosmicLegend', tagColor: '#f472b6',
       avatar: { skin: '#fff7ed', shirt: '#f8fafc', pants: '#0284c7', face: 'blush', hat: 'halo', back: 'jetpack' },
-      trailId: 'divine', speed: 270, minBiome: 14, maxBiome: 24, startMoney: 6500000000, startHatches: 32,
+      trailId: 'divine', speed: 270, minBiome: 14, maxBiome: 25, startMoney: 6500000000, startHatches: 32,
       startPos: new THREE.Vector3(5, 0, -160)
     }
   ];
@@ -8057,7 +8256,7 @@
 
     // Host relays packets to all other guests!
     if (mp.role === 'host' && fromPeerId) {
-      if (pkt.type === 'state' || pkt.type === 'chat' || pkt.type === 'egg_steal' || pkt.type === 'egg_respawn' || pkt.type === 'bonk') {
+      if (pkt.type === 'state' || pkt.type === 'chat' || pkt.type === 'egg_steal' || pkt.type === 'egg_respawn' || pkt.type === 'bonk' || pkt.type === 'admin_announce') {
         pkt.peerId = senderId;
         mpBroadcast(pkt, fromPeerId);
       }
@@ -8105,6 +8304,11 @@
     } else if (pkt.type === 'chat') {
       addMpChatMessage(pkt.name || 'Player', String(pkt.text || '').slice(0, 90), '#38bdf8');
       playTone(540, 0.06, 'sine', 0.07, 680);
+    } else if (pkt.type === 'admin_announce') {
+      const msg = String(pkt.text || '').slice(0, 100);
+      addMpChatMessage(`👑 ADMIN ${pkt.fromName || 'hello67'}`, msg, '#fde047');
+      showToast(`👑 [ADMIN ${pkt.fromName || 'hello67'}]: ${msg}`, '#fde047');
+      SFX.crystalWin(false);
     } else if (pkt.type === 'bonk' && pkt.targetId === mp.myId) {
       // Anti-cheat cooldown: ignore spam-bonks faster than every 2.5s from the same peer!
       const nowMs = performance.now();
@@ -10172,7 +10376,7 @@
         const rar = getHatchRarity(sp);
         const unlocked = !!(state.hatchedThings && state.hatchedThings[sp.id]);
         const whereText = rar.weightEarly > 0 && rar.weightLate > 0
-          ? 'All 25 Biomes'
+          ? 'All 26 Biomes'
           : (rar.weightEarly > 0 ? 'Biomes 1–7 (Easy → Prehistoric)' : 'Biomes 8–25 (Storm Land → Possible)');
         const card = document.createElement('div');
         card.className = 'index-card' + (unlocked ? ' unlocked' : '');
@@ -10225,6 +10429,7 @@
     document.getElementById('shop-modal').classList.remove('open');
     document.getElementById('crystal-modal').classList.remove('open');
     document.getElementById('codes-modal').classList.remove('open');
+    document.getElementById('admin-modal').classList.remove('open');
     document.getElementById('mp-modal').classList.remove('open');
     document.getElementById('trails-modal').classList.remove('open');
     document.getElementById('trade-modal').classList.remove('open');
@@ -10234,11 +10439,206 @@
   }
 
   // =========================================================================
+  // BROTHER ADMIN PANEL (EXCLUSIVELY FOR hello67!)
+  // =========================================================================
+  function renderAdminPanel() {
+    const body = document.getElementById('admin-modal-body');
+    if (!body) return;
+    if (!isBrotherHello67()) {
+      body.innerHTML = '<div style="padding:20px; text-align:center; color:#f87171; font-weight:800;">🔒 Admin Panel is exclusively for hello67!</div>';
+      return;
+    }
+    const biomeOptions = [
+      `<option value="-1">🌾 Farm Base (Safe Zone)</option>`,
+      ...BIOMES.map((b, i) => `<option value="${i}">#${b.num} ${b.emoji} ${b.name} (${b.monsterName})</option>`)
+    ].join('');
+
+    body.innerHTML = `
+      <div class="admin-grid">
+        <div class="admin-section">
+          <h3>✈️ Biome Teleporter (All 26 Biomes!)</h3>
+          <select class="admin-select" id="admin-tp-select">${biomeOptions}</select>
+          <div class="admin-btn-row">
+            <button type="button" class="admin-act-btn" id="admin-tp-go" style="background:linear-gradient(180deg,#06b6d4,#0284c7);">🚀 Teleport Now!</button>
+            <button type="button" class="admin-act-btn" id="admin-tp-tundra" style="background:linear-gradient(180deg,#22d3ee,#0e7490);">🦣 Go to Tundra Biome!</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>⚡ Admin Speed Control</h3>
+          <div style="font-size:12px; color:#cbd5e1; margin-bottom:7px;">Current Override: <b style="color:#38bdf8;">${state.adminSpeedOverride > 0 ? state.adminSpeedOverride + ' Speed' : 'Normal'}</b></div>
+          <div class="admin-btn-row">
+            <button type="button" class="admin-act-btn" data-adm-spd="0">Normal</button>
+            <button type="button" class="admin-act-btn" data-adm-spd="250">250</button>
+            <button type="button" class="admin-act-btn" data-adm-spd="600">600</button>
+            <button type="button" class="admin-act-btn" data-adm-spd="1200">1,200</button>
+            <button type="button" class="admin-act-btn" data-adm-spd="3000">3,000</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>💰 Admin Cash Drop</h3>
+          <div class="admin-btn-row">
+            <button type="button" class="admin-act-btn" data-adm-cash="10000" style="background:linear-gradient(180deg,#16a34a,#15803d);">+$10K</button>
+            <button type="button" class="admin-act-btn" data-adm-cash="1000000" style="background:linear-gradient(180deg,#16a34a,#15803d);">+$1M</button>
+            <button type="button" class="admin-act-btn" data-adm-cash="1000000000" style="background:linear-gradient(180deg,#eab308,#ca8a04);">+$1B</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>🌍 World &amp; Monster Controls</h3>
+          <div class="admin-btn-row">
+            <button type="button" class="admin-act-btn" id="admin-toggle-night">☀️/🌙 Flip Day/Night</button>
+            <button type="button" class="admin-act-btn" id="admin-calm-monsters">😴 Sleep All Monsters</button>
+            <button type="button" class="admin-act-btn" id="admin-launch-bots" style="background:linear-gradient(180deg,#f97316,#dc2626);">🚀 Launch All AI Flying!</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>🎁 Admin Gear &amp; Crystals</h3>
+          <div class="admin-btn-row">
+            <button type="button" class="admin-act-btn" id="admin-rare-crystal" style="background:linear-gradient(180deg,#a855f7,#7e22ce);">💎 Spawn Rare Crystal</button>
+            <button type="button" class="admin-act-btn" id="admin-unlock-bats" style="background:linear-gradient(180deg,#ea580c,#9a3412);">🏏 Unlock All Bats</button>
+            <button type="button" class="admin-act-btn" id="admin-unlock-trails" style="background:linear-gradient(180deg,#ec4899,#9d174d);">✨ Unlock All Trails</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>📢 Server Admin Announcement</h3>
+          <div style="display:flex; gap:6px;">
+            <input type="text" class="code-input" id="admin-announce-input" placeholder="Message everyone..." maxlength="90" style="padding:7px 9px; font-size:13px; text-transform:none;">
+            <button type="button" class="admin-act-btn" id="admin-announce-send" style="background:linear-gradient(180deg,#eab308,#ea580c);">Send</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const doTeleportBiome = (bIdx) => {
+      state.onTreadmill = false;
+      player.velX = 0; player.velZ = 0; player.velY = 0; player.flyTimer = 0;
+      if (bIdx < 0) {
+        player.pos.set(0, 0, 22);
+      } else {
+        const zStart = -bIdx * BIOME_LENGTH;
+        player.pos.set(0, 0, zStart - 12);
+      }
+      camSmoothInit = false;
+      clearSpeedGhosts();
+      resetPlayerTrail();
+      closeAllModals();
+      SFX.dash();
+      showToast(bIdx < 0 ? '👑 Admin Teleported to Farm Base!' : `👑 Admin Teleported to ${BIOMES[bIdx].emoji} ${BIOMES[bIdx].name}!`, '#22d3ee');
+    };
+
+    body.querySelector('#admin-tp-go').addEventListener('click', () => {
+      doTeleportBiome(Number(body.querySelector('#admin-tp-select').value));
+    });
+    body.querySelector('#admin-tp-tundra').addEventListener('click', () => {
+      doTeleportBiome(BIOMES.length - 1);
+    });
+    body.querySelectorAll('[data-adm-spd]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.adminSpeedOverride = Number(btn.dataset.admSpd) || 0;
+        SFX.buy();
+        updateHUD();
+        renderAdminPanel();
+        showToast(state.adminSpeedOverride > 0 ? `👑 Admin Speed set to ${state.adminSpeedOverride}!` : '👑 Admin Speed back to Normal', '#38bdf8');
+      });
+    });
+    body.querySelectorAll('[data-adm-cash]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const amt = Number(btn.dataset.admCash) || 0;
+        state.money = (Number.isFinite(state.money) ? state.money : 0) + amt;
+        SFX.buy();
+        saveGame();
+        updateHUD();
+        showToast(`👑 Admin Cash Drop: +${formatMoney(amt)}!`, '#4ade80');
+      });
+    });
+    body.querySelector('#admin-toggle-night').addEventListener('click', () => {
+      state.isNight = !state.isNight;
+      state.phaseTimer = state.isNight ? NIGHT_DURATION : DAY_DURATION;
+      state.nightWarningShown = false;
+      if (state.isNight) SFX.nightfall(); else SFX.sunrise();
+      showToast(state.isNight ? '👑 Admin toggled NIGHT TIME!' : '👑 Admin toggled SUNRISE!', '#facc15');
+    });
+    body.querySelector('#admin-calm-monsters').addEventListener('click', () => {
+      clearAllProjectiles();
+      for (const m of biomeRuntime) {
+        m.chasing = false;
+        m.retreating = true;
+        m.stunTimer = 0;
+        m.monsterMesh.userData.angrySprite.visible = false;
+      }
+      state.activeChaserIdx = null;
+      SFX.hatch();
+      showToast('👑 Admin put all chasing monsters back to sleep!', '#93c5fd');
+    });
+    body.querySelector('#admin-launch-bots').addEventListener('click', () => {
+      for (const npc of aiNpcs) {
+        npc.flyTimer = 2.6;
+        npc.flyBounces = 0;
+        npc.velY = 30;
+        npc.onGround = false;
+        npc.flyVelX = (Math.random() - 0.5) * 38;
+        npc.flyVelZ = 38 + Math.random() * 18;
+        npc.flySpinX = 12;
+        npc.flySpinZ = (Math.random() < 0.5 ? 1 : -1) * 9;
+        npc.mode = 'oof_pause';
+        npc.waitTimer = 2.6;
+        setNpcStatusLabel(npc, '👑🚀 ADMIN LAUNCHED!', '#fde047');
+      }
+      SFX.flyAway();
+      showToast('👑🚀 Admin launched ALL AI players flying into the sky!', '#fde047');
+    });
+    body.querySelector('#admin-rare-crystal').addEventListener('click', () => {
+      const rarePool = CRYSTALS.slice(-3); // Rainbow, Galaxy, Divine
+      const pick = rarePool[Math.floor(Math.random() * rarePool.length)];
+      state.crystals[pick.id] = (state.crystals[pick.id] || 0) + 1;
+      SFX.crystalWin(true);
+      saveGame();
+      showToast(`👑 Admin spawned 1x ${pick.emoji} ${pick.name} (${pick.mult}x) into your Crystal Bag!`, pick.color);
+    });
+    body.querySelector('#admin-unlock-bats').addEventListener('click', () => {
+      state.ownedBats = BATS.map(b => b.id);
+      state.equippedBat = 'divine';
+      rebuildPlayerBatMesh();
+      SFX.crystalWin(true);
+      saveGame();
+      updateHUD();
+      showToast('👑 Admin unlocked ALL 8 Bonk Bats & equipped 👑 Divine God Bat!', '#fde047');
+    });
+    body.querySelector('#admin-unlock-trails').addEventListener('click', () => {
+      state.ownedTrails = TRAILS.map(t => t.id);
+      state.equippedTrail = 'divine';
+      SFX.crystalWin(true);
+      saveGame();
+      updateHUD();
+      showToast('👑 Admin unlocked ALL 3D Trails & equipped 👑 Divine Celestial!', '#fde047');
+    });
+    body.querySelector('#admin-announce-send').addEventListener('click', () => {
+      const inp = body.querySelector('#admin-announce-input');
+      const txt = inp.value.trim().slice(0, 90);
+      if (!txt) return;
+      inp.value = '';
+      addMpChatMessage('👑 ADMIN hello67', txt, '#fde047');
+      mpBroadcast({ type: 'admin_announce', fromName: 'hello67', text: txt });
+      SFX.crystalWin(false);
+      showToast(`👑 [ADMIN hello67]: ${txt}`, '#fde047');
+    });
+  }
+
+  // =========================================================================
   // SECRET CODES SYSTEM (ONLY 2 CODES!)
   // =========================================================================
   function renderCodesModal() {
     const list = document.getElementById('code-redeemed-list');
     if (!list) return;
+    if (isBrotherHello67()) {
+      stripHello67Codes(false);
+      list.innerHTML = '<div style="text-align:center; color:#fde047; font-size:13px; font-weight:800; padding:8px; border:2px solid #facc15; border-radius:12px; background:rgba(250,204,21,0.12);">👑 Brother Admin Account (hello67): All code redemptions have been removed &amp; codes are disabled for your account! Use your 👑 Admin Panel instead!</div>';
+      return;
+    }
     if (state.redeemedCodes.length === 0) {
       list.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:13px;">No codes redeemed yet.</div>';
       return;
@@ -10255,6 +10655,16 @@
     if (!input || !fb) return;
     const normalized = input.value.trim().replace(/\s+/g, ' ').toUpperCase();
     input.value = '';
+
+    // Brother hello67 cannot redeem these codes — his code rewards are deleted & blocked!
+    if (isBrotherHello67()) {
+      stripHello67Codes(false);
+      SFX.locked();
+      fb.style.color = '#fb7185';
+      fb.textContent = '🚫 Sorry hello67! You cannot use secret codes — use your 👑 Admin Panel instead!';
+      renderCodesModal();
+      return;
+    }
 
     if (normalized === 'I LOVE HENRY') {
       state.infMoney = true;
@@ -10389,8 +10799,13 @@
         return;
       }
       state.avatar.name = candidate;
+      if (isBrotherHello67(candidate)) {
+        stripHello67Codes(true);
+        showToast('👑 Brother Admin Panel UNLOCKED for hello67!', '#fde047');
+      }
       applyAvatarToPlayer();
       saveGame();
+      updateHUD();
     });
     body.querySelectorAll('[data-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -10454,6 +10869,7 @@
       if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
       if (which === 'shop') renderShop();
       if (which === 'crystal') renderCrystalModal();
+      if (which === 'admin') renderAdminPanel();
       if (which === 'mp') {
         const hostInp = document.getElementById('mp-host-code');
         if (hostInp && !hostInp.value) hostInp.value = makeRandomRoomCode();
@@ -10534,6 +10950,12 @@
       ownerBtn.textContent = state.ownerMaxSpeed ? '👑 Max Speed: ON' : '👑 Max Speed: OFF';
     } else {
       ownerBtn.style.display = 'none';
+    }
+
+    // Brother Admin Panel HUD button (visible exclusively for hello67!)
+    const adminBtn = document.getElementById('open-admin-btn');
+    if (adminBtn) {
+      adminBtn.style.display = isBrotherHello67() ? 'flex' : 'none';
     }
 
     // Slow Mode toggle button
@@ -10649,6 +11071,8 @@
   });
   document.getElementById('open-mp-btn').addEventListener('click', () => toggleModal('mp'));
   document.getElementById('close-mp-btn').addEventListener('click', closeAllModals);
+  document.getElementById('open-admin-btn').addEventListener('click', () => toggleModal('admin'));
+  document.getElementById('close-admin-btn').addEventListener('click', closeAllModals);
   document.getElementById('mp-rand-code-btn').addEventListener('click', () => {
     document.getElementById('mp-host-code').value = makeRandomRoomCode();
   });
