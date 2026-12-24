@@ -382,14 +382,14 @@
     box-shadow: inset 0 3px 0 rgba(74,222,128,0.4), 0 5px 0 #052e16, 0 0 22px rgba(34, 197, 94, 0.8);
   }
   .btn-banhammer {
-    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #eab308 100%);
-    border-color: #fde047;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%);
+    border-color: #bae6fd;
     color: #fff;
-    box-shadow: inset 0 3px 0 rgba(255,255,255,0.4), 0 5px 0 #7f1d1d, 0 0 24px rgba(239, 68, 68, 0.85);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.4), 0 5px 0 #1e3a8a, 0 0 24px rgba(56, 189, 248, 0.85);
   }
   .btn-banhammer.equipped {
-    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 55%, #fde047 100%);
-    box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 5px 0 #7f1d1d, 0 0 32px rgba(250, 204, 21, 0.95);
+    background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #7dd3fc 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 5px 0 #1e3a8a, 0 0 34px rgba(56, 189, 248, 0.98);
   }
   #hacker-event-banner {
     display: none;
@@ -7608,7 +7608,7 @@
       glitchGroup.add(gc);
     }
 
-    const label = createFloatingLabelSprite('💻 ROGUE HACKER', 'HP: 3/3 • HIT W/ 🔨 BAN HAMMER!', '#4ade80');
+    const label = createFloatingLabelSprite('💻 ROGUE HACKER', '1-SHOT BAN W/ 🔨 BLUE BAN HAMMER!', '#4ade80');
     label.position.set(0, 4.75, 0);
     label.scale.set(5.2, 1.45, 1);
 
@@ -7633,7 +7633,7 @@
       pos: new THREE.Vector3(0, 0, -14),
       velX: 0, velZ: 0, velY: 0,
       targetX: 0, targetZ: -14,
-      hp: 3, maxHp: 3,
+      hp: 1, maxHp: 1,
       stunTimer: 0,
       flyTimer: 0,
       banished: false,
@@ -7647,8 +7647,8 @@
     if (!h) return;
     if (h.label) h.group.remove(h.label);
     const title = h.banished ? '🔨🚫 BANNED!!' : '💻 ROGUE HACKER';
-    const sub = h.banished ? 'FLYING TO BAN LAND!' : `HP: ${h.hp}/${h.maxHp} • HIT W/ 🔨 BAN HAMMER!`;
-    h.label = createFloatingLabelSprite(title, sub, h.banished ? '#ef4444' : '#4ade80');
+    const sub = h.banished ? '1-SHOT BANNED INTO SPACE!' : '1-SHOT BAN W/ 🔨 BLUE BAN HAMMER!';
+    h.label = createFloatingLabelSprite(title, sub, h.banished ? '#38bdf8' : '#4ade80');
     h.label.position.set(0, 4.75, 0);
     h.label.scale.set(5.2, 1.45, 1);
     h.group.add(h.label);
@@ -7688,7 +7688,7 @@
       return true;
     }
 
-    h.hp = Math.max(0, h.hp - 1);
+    h.hp = 0;
     h.stunTimer = 0.65;
     let dx = h.pos.x - player.pos.x;
     let dz = h.pos.z - player.pos.z;
@@ -7697,9 +7697,9 @@
 
     SFX.banHammer();
     SFX.flyAway();
-    flashScreen('rgba(239, 68, 68, 0.45)');
-    spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 2, 0)), 0xff2255, 36);
-    spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 2, 0)), 0xfde047, 26);
+    flashScreen('rgba(56, 189, 248, 0.5)');
+    spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 2, 0)), 0x38bdf8, 42);
+    spawnBurst(h.pos.clone().add(new THREE.Vector3(0, 2, 0)), 0x2563eb, 30);
 
     if (h.hp <= 0) {
       // BANNED!! Shoot the Rogue Hacker straight into space!!
@@ -7776,7 +7776,7 @@
       h.body.rotation.x += 16 * dt;
       h.body.rotation.z += 12 * dt;
       h.group.position.copy(h.pos);
-      if (Math.random() < 0.45) spawnBurst(h.pos.clone(), 0xff2255, 3);
+      if (Math.random() < 0.45) spawnBurst(h.pos.clone(), 0x38bdf8, 3);
       if (h.banishTimer <= 0) {
         scene.remove(h.group);
         if (h.mapDot && h.mapDot.parentNode) h.mapDot.parentNode.removeChild(h.mapDot);
@@ -7791,8 +7791,8 @@
     if (banner) {
       banner.classList.remove('victory');
       banner.textContent = isHenryBanHammerOwner()
-        ? `💻⚠️ HACKER IS BACK! (${distToMe}m away) — Hit him with 🔨 BAN HAMMER [H]! (HP ${h.hp}/${h.maxHp})`
-        : `💻⚠️ HACKER IS BACK! (${distToMe}m away) — Only Henry's 🔨 BAN HAMMER can BAN him!`;
+        ? `💻⚠️ HACKER IS BACK! (${distToMe}m away) — 1-Shot BAN him with your 🔨 BLUE BAN HAMMER [H]!`
+        : `💻⚠️ HACKER IS BACK! (${distToMe}m away) — Only Henry's 🔨 BLUE BAN HAMMER can BAN him!`;
       banner.style.display = 'block';
     }
 
@@ -7905,22 +7905,23 @@
   function rebuildPlayerBatMesh() {
     while (playerBatGroup.children.length > 0) playerBatGroup.remove(playerBatGroup.children[0]);
 
-    // EXCLUSIVE GIANT 3D BAN HAMMER (ONLY FOR HENRY!)
+    // EXCLUSIVE GIANT 3D BLUE BAN HAMMER (ONLY FOR HENRY!)
     if (state.banHammerEquipped && isHenryBanHammerOwner()) {
-      const goldMat = matStd(0xfacc15, { metalness: 0.88, roughness: 0.15, emissive: 0xb45309, emissiveIntensity: 0.4 });
-      const crimsonMat = matStd(0x991b1b, { metalness: 0.55, roughness: 0.2, emissive: 0xdc2626, emissiveIntensity: 0.55 });
-      const neonRed = new THREE.MeshBasicMaterial({ color: 0xff2255 });
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.25, 10), goldMat);
+      const cyanTrim = matStd(0x38bdf8, { metalness: 0.85, roughness: 0.14, emissive: 0x0284c7, emissiveIntensity: 0.55 });
+      const royalBlue = matStd(0x1d4ed8, { metalness: 0.65, roughness: 0.18, emissive: 0x2563eb, emissiveIntensity: 0.62 });
+      const neonBlue = new THREE.MeshBasicMaterial({ color: 0x60a5fa });
+      const iceGlow = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.25, 10), cyanTrim);
       shaft.position.y = 0.85;
-      const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), neonRed);
+      const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), neonBlue);
       pommel.position.y = -0.25;
-      // Massive Ban Hammer Head!
-      const head = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.88, 0.88), crimsonMat);
+      // Massive Glowing Blue Ban Hammer Head!
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.88, 0.88), royalBlue);
       head.position.y = 2.02;
-      const capL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.96, 0.96), goldMat); capL.position.set(-0.74, 2.02, 0);
-      const capR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.96, 0.96), goldMat); capR.position.set(0.74, 2.02, 0);
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 0.94), neonRed); stripe.position.y = 2.02;
-      const aura = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.06, 6, 18), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      const capL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.96, 0.96), cyanTrim); capL.position.set(-0.74, 2.02, 0);
+      const capR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.96, 0.96), cyanTrim); capR.position.set(0.74, 2.02, 0);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 0.94), iceGlow); stripe.position.y = 2.02;
+      const aura = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.06, 6, 18), neonBlue);
       aura.position.y = 2.02;
       playerBatGroup.add(shaft, pommel, head, capL, capR, stripe, aura);
       return;
@@ -10787,7 +10788,7 @@
     const usingBanHammer = !!(state.banHammerEquipped && isHenryBanHammerOwner());
     const bat = getEquippedBatObj();
     const swingReach = usingBanHammer ? 11.5 : bat.reach;
-    const swingHex = usingBanHammer ? 0xff2255 : bat.hex1;
+    const swingHex = usingBanHammer ? 0x38bdf8 : bat.hex1;
     state.batCooldown = usingBanHammer ? 0.55 : bat.cooldown;
     state.batSwingTimer = 0.28;
     if (usingBanHammer) SFX.banHammer();
