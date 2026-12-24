@@ -375,6 +375,12 @@
     border-color: #fbcfe8;
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.38), 0 5px 0 rgba(0,0,0,0.45), 0 0 22px rgba(236, 72, 153, 0.68);
   }
+  .btn-hacker {
+    background: linear-gradient(135deg, #052e16 0%, #16a34a 55%, #22c55e 100%);
+    border-color: #4ade80;
+    color: #dcfce7;
+    box-shadow: inset 0 3px 0 rgba(74,222,128,0.4), 0 5px 0 #052e16, 0 0 22px rgba(34, 197, 94, 0.8);
+  }
   .admin-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1657,10 +1663,12 @@
     </div>
 
     <div class="hud-actions">
+      <button class="btn btn-hacker" id="open-hacker-btn" style="display:none;" title="Hacker Mode Panel (Unlocked by HACKER IS BACK)">💻 Hacker Menu</button>
       <button class="btn btn-admin" id="open-admin-btn" style="display:none;" title="Brother Admin Panel (hello67)">👑 Admin Panel</button>
       <button class="btn btn-craft" id="open-craft-btn" style="display:none;" title="Master Crafter Studio — Create Anything in 3D!">🎨 Craft Studio</button>
       <button class="btn btn-admin" id="quick-build-btn" style="display:none; background:linear-gradient(135deg,#06b6d4,#2563eb);" title="Place selected 3D Creation right in front of you! (Z)">🧱 Place Build (Z)</button>
       <button class="btn btn-mp" id="open-mp-btn" title="Play Online Multiplayer With Friends! (M)">🌐 Multiplayer (M)</button>
+      <button class="btn btn-base" id="open-farm-btn" title="Customize Your Own Square Farm!">🏡 My Farm</button>
       <button class="btn btn-diff" id="diff-btn" title="Switch Difficulty in Farm Base">🔥 Hard</button>
       <button class="btn btn-owner" id="owner-speed-btn" style="display:none;">👑 Max Speed: OFF</button>
       <button class="btn btn-slow" id="slow-mode-btn" title="Toggle Slow Mode (C) — Move slowly for easy control">🐢 Slow Mode: OFF</button>
@@ -1816,6 +1824,34 @@
     <div class="modal-body" id="admin-modal-body"></div>
     <div class="modal-footer">
       <span>👑 Special Brother Admin Controls for hello67! (Note: Secret Codes are disabled on this account.)</span>
+    </div>
+  </div>
+</div>
+
+<!-- My Personal Square Farm Customizer Modal -->
+<div class="modal-backdrop" id="farm-modal">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-header">
+      <h2>🏡 My Personal Square Farm</h2>
+      <button class="close-btn" id="close-farm-btn">✕</button>
+    </div>
+    <div class="modal-body" id="farm-modal-body"></div>
+    <div class="modal-footer">
+      <span>Your 56×56 Square Farm is 100% yours! Walk through the side gates to visit neighboring Square Farms!</span>
+    </div>
+  </div>
+</div>
+
+<!-- Hacker Mode Modal (Unlocked by code: HACKER IS BACK) -->
+<div class="modal-backdrop" id="hacker-modal">
+  <div class="modal-box" style="max-width:600px; border-color:#4ade80; box-shadow:0 0 36px rgba(34,197,94,0.55);">
+    <div class="modal-header" style="border-bottom-color:rgba(74,222,128,0.35);">
+      <h2 style="color:#4ade80;">💻 HACKER MODE TERMINAL</h2>
+      <button class="close-btn" id="close-hacker-btn">✕</button>
+    </div>
+    <div class="modal-body" id="hacker-modal-body"></div>
+    <div class="modal-footer">
+      <span style="color:#86efac;">💻 Unlocked via secret code "HACKER IS BACK" — Toggle powers anytime!</span>
     </div>
   </div>
 </div>
@@ -1984,7 +2020,7 @@
       <div class="code-redeemed-list" id="code-redeemed-list"></div>
     </div>
     <div class="modal-footer">
-      <span>Only 2 secret codes exist in Steal an Egg!</span>
+      <span>Redeem secret codes to unlock special powers in Steal an Egg!</span>
     </div>
   </div>
 </div>
@@ -2039,8 +2075,9 @@
   // =========================================================================
   const BIOME_LENGTH = 62;
   const ROAD_HALF_WIDTH = 23;
-  const BASE_DEPTH = 52;
+  const BASE_DEPTH = 56;        // Exact 56x56 Square Farm!
   const BASE_HALF_WIDTH = 28;
+  const FARM_PLAZA_HALF_X = 92; // Includes Left & Right Neighboring 56x56 Square Farms!
 
   const BIOMES = [
     {
@@ -2883,6 +2920,13 @@
     adminSpeedOverride: 0, // 0 = normal, >0 = brother admin panel speed boost
     infMoney: false,
     infSpeed: false,
+    hackerModeUnlocked: false,
+    hackerGhost: false,
+    hackerFly: false,
+    hackerWallPhase: false,
+    hackerCash10x: false,
+    farmName: '',
+    farmTheme: 'classic',
     redeemedCodes: [],
     slowMode: false,
     aiNpcsEnabled: true,
@@ -3019,9 +3063,14 @@
   }
   function stripHello67Codes(notify = false) {
     if (!isBrotherHello67()) return false;
-    const hadCodes = state.redeemedCodes.length > 0 || state.infMoney || state.infSpeed || !Number.isFinite(state.money);
+    const hadCodes = state.redeemedCodes.length > 0 || state.infMoney || state.infSpeed || state.hackerModeUnlocked || !Number.isFinite(state.money);
     state.redeemedCodes = [];
     state.infSpeed = false;
+    state.hackerModeUnlocked = false;
+    state.hackerGhost = false;
+    state.hackerFly = false;
+    state.hackerWallPhase = false;
+    state.hackerCash10x = false;
     if (state.infMoney || !Number.isFinite(state.money)) {
       state.infMoney = false;
       state.money = 0;
@@ -3076,10 +3125,12 @@
     return Math.max(1.8, 5.0 - (state.upgrades.stamina - 1) * 0.34);
   }
   function getJumpVelocity() {
-    return 13.5 + (state.upgrades.jump - 1) * 1.5;
+    const base = 13.5 + (state.upgrades.jump - 1) * 1.5;
+    return (state.hackerModeUnlocked && state.hackerFly) ? base * 2.55 : base;
   }
   function getIncomeMultiplier() {
-    return (1 + (state.upgrades.income - 1) * 0.5 + (state.level - 1) * 0.1) * getDiff().rewardMult;
+    const hackMult = (state.hackerModeUnlocked && state.hackerCash10x) ? 10 : 1;
+    return (1 + (state.upgrades.income - 1) * 0.5 + (state.level - 1) * 0.1) * getDiff().rewardMult * hackMult;
   }
   function getTotalIncomePerSec() {
     let total = 0;
@@ -3119,6 +3170,9 @@
         money: Number.isFinite(state.money) ? Math.floor(state.money) : 'INF',
         infMoney: !!state.infMoney,
         infSpeed: !!state.infSpeed,
+        hackerModeUnlocked: !!state.hackerModeUnlocked,
+        farmName: state.farmName || '',
+        farmTheme: state.farmTheme || 'classic',
         redeemedCodes: state.redeemedCodes,
         level: state.level,
         xp: Math.floor(state.xp),
@@ -3154,8 +3208,11 @@
         state.money = data.money;
       }
       if (data.infSpeed) state.infSpeed = true;
+      if (data.hackerModeUnlocked) state.hackerModeUnlocked = true;
+      if (typeof data.farmName === 'string') state.farmName = data.farmName.slice(0, 22);
+      if (typeof data.farmTheme === 'string') state.farmTheme = data.farmTheme;
       if (Array.isArray(data.redeemedCodes)) {
-        state.redeemedCodes = data.redeemedCodes.filter(c => c === 'I LOVE HENRY' || c === 'I LOVE THIS GAME');
+        state.redeemedCodes = data.redeemedCodes.filter(c => c === 'I LOVE HENRY' || c === 'I LOVE THIS GAME' || c === 'HACKER IS BACK');
       }
       if (typeof data.level === 'number') state.level = Math.min(MAX_LEVEL, Math.max(1, Math.floor(data.level)));
       if (typeof data.xp === 'number') state.xp = Math.max(0, data.xp);
@@ -5438,37 +5495,63 @@
   }
 
   // =========================================================================
-  // 7. BUILD FARM BASE (ANIMAL & MONSTER FARM) + 16 FARM PENS + SHOPS
+  // 7. BUILD PERSONAL 56x56 SQUARE FARM + 2 NEIGHBORING SQUARE FARMS + SHOPS
   // =========================================================================
+  const FARM_THEMES = {
+    classic: { id: 'classic', name: '🌾 Classic Green Ranch', floorHex: 0x59c846, fenceHex: 0xf8fafc, bannerBg: '#7c2d12', bannerAccent: '#fde047' },
+    golden:  { id: 'golden',  name: '🌻 Golden Harvest',      floorHex: 0xd9a834, fenceHex: 0xfef3c7, bannerBg: '#713f12', bannerAccent: '#fde047' },
+    sakura:  { id: 'sakura',  name: '🌸 Sakura Blossom',      floorHex: 0xf9a8d4, fenceHex: 0xfff1f2, bannerBg: '#831843', bannerAccent: '#fbcfe8' },
+    tundra:  { id: 'tundra',  name: '❄️ Arctic Tundra',       floorHex: 0xbae6fd, fenceHex: 0x67e8f9, bannerBg: '#0c4a6e', bannerAccent: '#67e8f9' },
+    emerald: { id: 'emerald', name: '👑 Royal Emerald',       floorHex: 0x10b981, fenceHex: 0xfacc15, bannerBg: '#064e3b', bannerAccent: '#fde047' },
+    cyber:   { id: 'cyber',   name: '⚡ Neon Cyber Square',   floorHex: 0x1e1b4b, fenceHex: 0x22d3ee, bannerBg: '#1e1b4b', bannerAccent: '#22d3ee' }
+  };
+
   const baseGroup = new THREE.Group();
   scene.add(baseGroup);
 
-  // Farm Pasture Floor (Lush Roblox Studded Grass! Z: 0 to +52, X: -28 to +28)
+  // YOUR OWN 56x56 SQUARE FARM FLOOR (X: -28..+28, Z: 0..56)
+  const baseFloorMat = matRobloxStud(0x59c846, 18, 18);
   const baseFloor = new THREE.Mesh(
     new THREE.BoxGeometry(BASE_HALF_WIDTH * 2, 1, BASE_DEPTH),
-    matRobloxStud(0x59c846, 18, 17)
+    baseFloorMat
   );
   baseFloor.position.set(0, -0.5, BASE_DEPTH / 2);
   baseFloor.receiveShadow = true;
   baseGroup.add(baseFloor);
 
-  // Surrounding rolling green meadow backdrop outside the back farm fence (for Barn, Silo & Windmill)
+  // Surrounding rolling green meadow backdrop behind all 3 Square Farms!
   const backMeadow = new THREE.Mesh(
-    new THREE.BoxGeometry(BASE_HALF_WIDTH * 2 + 28, 1, 26),
-    matRobloxStud(0x4ade80, 22, 8)
+    new THREE.BoxGeometry(224, 1, 28),
+    matRobloxStud(0x4ade80, 56, 8)
   );
-  backMeadow.position.set(0, -0.55, BASE_DEPTH + 13);
+  backMeadow.position.set(0, -0.55, BASE_DEPTH + 14);
   backMeadow.receiveShadow = true;
   baseGroup.add(backMeadow);
 
-  // Central Packed Farm Dirt Path leading straight from the Red Barn to the Biome Road!
+  // Connecting green pasture strips between your Center Square Farm and Left/Right Neighbor Square Farms!
+  [-33, 33].forEach(gx => {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(10, 1, BASE_DEPTH), matRobloxStud(0x4ade80, 3, 18));
+    strip.position.set(gx, -0.54, BASE_DEPTH / 2);
+    strip.receiveShadow = true;
+    baseGroup.add(strip);
+  });
+
+  // Cross-shaped (+) Dirt Farm Path inside your Square Farm + Road to Neighbor Square Farms!
   const walkway = new THREE.Mesh(
     new THREE.BoxGeometry(10, 0.08, BASE_DEPTH - 1.5),
-    matRobloxStud(0xb87d4b, 3, 16)
+    matRobloxStud(0xb87d4b, 3, 18)
   );
   walkway.position.set(0, 0.04, BASE_DEPTH / 2);
   walkway.receiveShadow = true;
   baseGroup.add(walkway);
+
+  const crossWalkway = new THREE.Mesh(
+    new THREE.BoxGeometry(188, 0.075, 7.6),
+    matRobloxStud(0xb87d4b, 48, 2)
+  );
+  crossWalkway.position.set(0, 0.038, 29);
+  crossWalkway.receiveShadow = true;
+  baseGroup.add(crossWalkway);
 
   // Rustic wooden curb logs & warm farm lantern posts lining the dirt path
   const farmWoodMat = matLambert(0x854d0e);
@@ -5533,11 +5616,39 @@
     }
     baseGroup.add(fg);
   }
-  addRanchFenceLine(-BASE_HALF_WIDTH, 0, -BASE_HALF_WIDTH, BASE_DEPTH);
-  addRanchFenceLine(BASE_HALF_WIDTH, 0, BASE_HALF_WIDTH, BASE_DEPTH);
+  // Square Farm Perimeter Fences (with Side Ranch Gates at Z = 25..33 leading to Neighbor Square Farms!)
+  addRanchFenceLine(-BASE_HALF_WIDTH, 0, -BASE_HALF_WIDTH, 24.8);
+  addRanchFenceLine(-BASE_HALF_WIDTH, 33.2, -BASE_HALF_WIDTH, BASE_DEPTH);
+  addRanchFenceLine(BASE_HALF_WIDTH, 0, BASE_HALF_WIDTH, 24.8);
+  addRanchFenceLine(BASE_HALF_WIDTH, 33.2, BASE_HALF_WIDTH, BASE_DEPTH);
   addRanchFenceLine(-BASE_HALF_WIDTH, BASE_DEPTH, BASE_HALF_WIDTH, BASE_DEPTH);
   addRanchFenceLine(-BASE_HALF_WIDTH, 0, -11.5, 0);
   addRanchFenceLine(11.5, 0, BASE_HALF_WIDTH, 0);
+
+  // 4 Glowing Square Farm Corner Lantern Pillars marking your 56x56 personal square!
+  [[-BASE_HALF_WIDTH, 0], [BASE_HALF_WIDTH, 0], [-BASE_HALF_WIDTH, BASE_DEPTH], [BASE_HALF_WIDTH, BASE_DEPTH]].forEach(([cx, cz]) => {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.4, 1.4), darkWoodMat);
+    pillar.position.set(cx, 2.2, cz);
+    const orb = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+    orb.position.set(cx, 4.9, cz);
+    baseGroup.add(pillar, orb);
+  });
+
+  // Personal Farm Ownership Mailbox & Customizer Sign inside your Square Farm!
+  const myFarmMailboxPos = new THREE.Vector3(-6.8, 0, 11.4);
+  const mailboxGroup = new THREE.Group();
+  mailboxGroup.position.copy(myFarmMailboxPos);
+  const mbPost = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.1, 0.32), darkWoodMat);
+  mbPost.position.y = 1.05;
+  const mbBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 1.45), matStd(0x2563eb, { roughness: 0.35 }));
+  mbBox.position.set(0, 2.25, 0);
+  const mbFlag = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.65, 0.35), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  mbFlag.position.set(0.6, 2.45, 0.25);
+  const mbSignMat = new THREE.MeshBasicMaterial({ map: createSignTexture('🏡 MY SQUARE FARM', 'Press [E] to Customize!', '#1e3a8a', '#fde047') });
+  const mbSign = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.2, 0.2), mbSignMat);
+  mbSign.position.set(0, 3.6, 0);
+  mailboxGroup.add(mbPost, mbBox, mbFlag, mbSign);
+  baseGroup.add(mailboxGroup);
 
   // Safe Zone Farm Archway Gate at Z = 0
   const gatePillarMat = matStd(0x92400e, { roughness: 0.7 });
@@ -5547,13 +5658,62 @@
   gateCrossBeam.position.set(0, 8.6, 0);
   baseGroup.add(gateCrossBeam);
 
-  const safeSignTex = createSignTexture('🌾 SAFE ZONE — MY FARM BASE', '25 BIOMES STRAIGHT AHEAD ⬆', '#7c2d12', '#fde047');
+  const safeSignTex = createSignTexture('🌾 MY SQUARE FARM', '26 BIOMES STRAIGHT AHEAD ⬆', '#7c2d12', '#fde047');
+  const safeBannerMat = new THREE.MeshBasicMaterial({ map: safeSignTex });
   const safeBanner = new THREE.Mesh(
     new THREE.BoxGeometry(24, 4.2, 0.7),
-    new THREE.MeshBasicMaterial({ map: safeSignTex })
+    safeBannerMat
   );
   safeBanner.position.set(0, 11.1, 0);
   baseGroup.add(safeBanner);
+
+  // 2 NEIGHBORING 56x56 SQUARE FARMS (Left X = -66 & Right X = +66) for Friends / AI Players!
+  const neighborFarms = [];
+  [-66, 66].forEach((nx, nIdx) => {
+    const ng = new THREE.Group();
+    const nFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(BASE_HALF_WIDTH * 2, 1, BASE_DEPTH),
+      matRobloxStud(nIdx === 0 ? 0x4db85c : 0x56c271, 18, 18)
+    );
+    nFloor.position.set(nx, -0.5, BASE_DEPTH / 2);
+    nFloor.receiveShadow = true;
+    ng.add(nFloor);
+
+    // Square perimeter fence with entrance gate facing your Square Farm!
+    const innerX = nx < 0 ? (nx + BASE_HALF_WIDTH) : (nx - BASE_HALF_WIDTH);
+    const outerX = nx < 0 ? (nx - BASE_HALF_WIDTH) : (nx + BASE_HALF_WIDTH);
+    addRanchFenceLine(outerX, 0, outerX, BASE_DEPTH);
+    addRanchFenceLine(innerX, 0, innerX, 24.8);
+    addRanchFenceLine(innerX, 33.2, innerX, BASE_DEPTH);
+    addRanchFenceLine(nx - BASE_HALF_WIDTH, BASE_DEPTH, nx + BASE_HALF_WIDTH, BASE_DEPTH);
+    addRanchFenceLine(nx - BASE_HALF_WIDTH, 0, nx + BASE_HALF_WIDTH, 0);
+
+    // Cute Red Mini Barn at back of neighbor's Square Farm
+    const nBarn = new THREE.Mesh(new THREE.BoxGeometry(14, 9, 10), barnRedMat);
+    nBarn.position.set(nx, 4.5, BASE_DEPTH - 8);
+    const nRoof = new THREE.Mesh(new THREE.ConeGeometry(10.5, 5.5, 4), matLambert(0x334155));
+    nRoof.position.set(nx, 11.5, BASE_DEPTH - 8);
+    nRoof.rotation.y = Math.PI / 4;
+    ng.add(nBarn, nRoof);
+
+    // 4 Square Mini Animal Pens inside neighbor's Square Farm!
+    [[-12, 15], [12, 15], [-12, 39], [12, 39]].forEach(([px, pz]) => {
+      const penPad = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.34, 7.2), hayMat);
+      penPad.position.set(nx + px, 0.17, pz);
+      ng.add(penPad);
+    });
+
+    // Dynamic Neighbor Square Farm Owner Sign facing your center Square Farm!
+    const nSignMat = new THREE.MeshBasicMaterial({
+      map: createSignTexture(nIdx === 0 ? '🌾 NEIGHBOR SQUARE FARM' : '🌾 FRIEND SQUARE FARM', 'VISIT ANYTIME!', '#14532d', '#fde047')
+    });
+    const nSign = new THREE.Mesh(new THREE.BoxGeometry(16, 3.4, 0.5), nSignMat);
+    nSign.position.set(innerX, 8.5, 29);
+    nSign.rotation.y = nx < 0 ? Math.PI / 2 : -Math.PI / 2;
+    ng.add(nSign);
+    baseGroup.add(ng);
+    neighborFarms.push({ idx: nIdx, x: nx, signMat: nSignMat, lastTitle: '' });
+  });
 
   // Glowing translucent green Safe Zone barrier curtain
   const safeCurtain = new THREE.Mesh(
@@ -5719,13 +5879,57 @@
   loftDark.position.set(0, 8.5, -6.55);
   const loftHay = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.0, 1.2), hayMat);
   loftHay.position.set(0, 7.9, -6.75);
+  const barnSignMat = new THREE.MeshBasicMaterial({ map: createSignTexture('🌾 MONSTER FARM BARN', 'HATCH & COLLECT ALL RARITIES!', '#7f1d1d', '#fde047') });
   const barnSign = new THREE.Mesh(
     new THREE.BoxGeometry(11.5, 2.3, 0.35),
-    new THREE.MeshBasicMaterial({ map: createSignTexture('🌾 MONSTER FARM BARN', 'HATCH & COLLECT ALL RARITIES!', '#7f1d1d', '#fde047') })
+    barnSignMat
   );
   barnSign.position.set(0, 11.2, -6.8);
   barnGroup.add(doorFrame, doorInner, doorSplit, loftFrame, loftDark, loftHay, barnSign);
   baseGroup.add(barnGroup);
+
+  function getMyFarmTitle() {
+    const custom = (state.farmName || '').trim();
+    if (custom) return custom;
+    const pname = (state.avatar && state.avatar.name || '').trim();
+    return pname ? `${pname}'s Square Farm` : 'My Square Farm';
+  }
+
+  function updateMyFarmVisuals() {
+    const th = FARM_THEMES[state.farmTheme] || FARM_THEMES.classic;
+    baseFloorMat.color.setHex(th.floorHex);
+    ranchWhiteMat.color.setHex(th.fenceHex);
+    const title = getMyFarmTitle();
+    if (safeBannerMat.map) safeBannerMat.map.dispose();
+    safeBannerMat.map = createSignTexture(`🌾 ${title.toUpperCase()}`, '26 BIOMES STRAIGHT AHEAD ⬆', th.bannerBg, th.bannerAccent);
+    safeBannerMat.needsUpdate = true;
+    if (barnSignMat.map) barnSignMat.map.dispose();
+    barnSignMat.map = createSignTexture(`🏡 ${title.toUpperCase()}`, 'YOUR OWN 56×56 SQUARE FARM!', th.bannerBg, th.bannerAccent);
+    barnSignMat.needsUpdate = true;
+    if (mbSignMat.map) mbSignMat.map.dispose();
+    mbSignMat.map = createSignTexture(`📬 ${title}`, 'Press [E] to Customize!', th.bannerBg, th.bannerAccent);
+    mbSignMat.needsUpdate = true;
+  }
+
+  function updateNeighborFarmSigns() {
+    const liveFriends = (typeof mp !== 'undefined' && mp.remotePlayers) ? Array.from(mp.remotePlayers.values()) : [];
+    const candidates = [
+      ...liveFriends.map(rp => ({ name: rp.name || 'Friend', sub: `🟢 ONLINE • 🥚 ${rp.hatches || 0} Hatched`, bg: '#14532d', acc: '#4ade80' })),
+      ...aiNpcs.slice().sort((a, b) => b.money - a.money).map(n => ({ name: n.name, sub: `🤖 AI Neighbor • 🥚 ${n.hatches} Hatched`, bg: '#1e3a8a', acc: '#fde047' }))
+    ];
+    neighborFarms.forEach((nf, i) => {
+      const owner = candidates[i];
+      const title = owner ? `🌾 ${owner.name.toUpperCase()}'S SQUARE FARM` : `🌾 NEIGHBOR SQUARE FARM #${i + 1}`;
+      const sub = owner ? owner.sub : 'OPEN SQUARE FARM PLOT';
+      const key = title + '|' + sub;
+      if (key === nf.lastTitle) return;
+      nf.lastTitle = key;
+      if (nf.signMat.map) nf.signMat.map.dispose();
+      nf.signMat.map = createSignTexture(title, sub, owner ? owner.bg : '#14532d', owner ? owner.acc : '#fde047');
+      nf.signMat.needsUpdate = true;
+    });
+  }
+  updateMyFarmVisuals();
 
   // 2. Tall Farm Grain Silo (X = -15.5, Z = 59.5)
   const siloGroup = new THREE.Group();
@@ -5992,7 +6196,7 @@
     tg.add(trunk, crown);
     baseGroup.add(tg);
   }
-  [[-31, 48], [31, 48], [-31, 24], [31, 24], [-31, 4], [31, 4], [-25, 62], [25, 62]].forEach(([x, z]) => addBaseTree(x, z));
+  [[-96, 52], [96, 52], [-96, 6], [96, 6], [-25, 68], [25, 68]].forEach(([x, z]) => addBaseTree(x, z));
 
   // 16 FENCED ANIMAL FARM PENS (where you hatch & raise your animals and monsters!)
   const pedestalObjects = [];
@@ -7627,6 +7831,16 @@
   const playerNightLight = new THREE.PointLight(0xfef08a, 0, 30, 1.4);
   playerNightLight.position.set(0, 3.2, 0);
   playerGroup.add(playerNightLight);
+
+  // Matrix-Green 3D Hacker Aura Ring (visible when Hacker Mode is unlocked!)
+  const hackerAuraRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.55, 0.08, 6, 24),
+    new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.85 })
+  );
+  hackerAuraRing.rotation.x = Math.PI / 2;
+  hackerAuraRing.position.y = 0.25;
+  hackerAuraRing.visible = false;
+  playerGroup.add(hackerAuraRing);
 
   const player = {
     pos: new THREE.Vector3(0, 0, 26),
@@ -9665,6 +9879,7 @@
 
   function onPlayerCaught(br) {
     if (state.invulnTimer > 0) return;
+    if (state.hackerModeUnlocked && state.hackerGhost) return;
 
     // Check Escape Shield!
     if (state.shieldsRemaining > 0) {
@@ -9900,6 +10115,15 @@
       return;
     }
 
+    // 2D. Check Personal Square Farm Mailbox!
+    if (Math.hypot(player.pos.x - myFarmMailboxPos.x, player.pos.z - myFarmMailboxPos.z) < 4.5) {
+      currentInteractAction = { type: 'farm' };
+      promptEl.textContent = '🏡 [E] Customize My Square Farm';
+      promptEl.className = '';
+      promptEl.style.display = 'block';
+      return;
+    }
+
     // 3. Check Upgrade Shop Booth in Farm Base
     if (Math.hypot(player.pos.x - shopPos.x, player.pos.z - shopPos.z) < 5.6) {
       currentInteractAction = { type: 'shop' };
@@ -10016,6 +10240,8 @@
       toggleModal('trade');
     } else if (currentInteractAction.type === 'crystal') {
       toggleModal('crystal');
+    } else if (currentInteractAction.type === 'farm') {
+      toggleModal('farm');
     } else if (currentInteractAction.type === 'place') {
       placeEggOnPedestal(currentInteractAction.pedIdx);
     } else if (currentInteractAction.type === 'remove') {
@@ -10829,12 +11055,152 @@
     document.getElementById('codes-modal').classList.remove('open');
     document.getElementById('admin-modal').classList.remove('open');
     document.getElementById('craft-modal').classList.remove('open');
+    document.getElementById('farm-modal').classList.remove('open');
+    document.getElementById('hacker-modal').classList.remove('open');
     document.getElementById('mp-modal').classList.remove('open');
     document.getElementById('trails-modal').classList.remove('open');
     document.getElementById('trade-modal').classList.remove('open');
     document.getElementById('index-modal').classList.remove('open');
     document.getElementById('avatar-modal').classList.remove('open');
     state.modalOpen = false;
+  }
+
+  // =========================================================================
+  // PERSONAL SQUARE FARM CUSTOMIZER & HACKER MODE TERMINAL (HACKER IS BACK)
+  // =========================================================================
+  function renderFarmModal() {
+    const body = document.getElementById('farm-modal-body');
+    if (!body) return;
+    body.innerHTML = `
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:13px; font-weight:800; color:#fde047; margin-bottom:6px;">🪧 Your Square Farm Name:</label>
+        <input type="text" class="code-input" id="farm-name-input" placeholder="e.g. Henry's Square Farm" maxlength="22" value="${(state.farmName || '').replace(/"/g, '&quot;')}" style="width:100%; box-sizing:border-box; padding:9px 12px; font-size:15px; text-transform:none;">
+      </div>
+      <div style="font-size:13px; font-weight:800; color:#93c5fd; margin-bottom:8px;">🎨 Pick Your 56×56 Square Farm Theme:</div>
+      <div class="admin-btn-row" style="gap:8px; margin-bottom:14px;">
+        ${Object.values(FARM_THEMES).map(th => `
+          <button type="button" class="admin-act-btn" data-farm-theme="${th.id}" style="padding:10px 13px; font-size:13px; background:${th.bannerBg}; border-color:${state.farmTheme === th.id ? '#fde047' : 'rgba(255,255,255,0.28)'};">
+            ${state.farmTheme === th.id ? '✅ ' : ''}${th.name}
+          </button>
+        `).join('')}
+      </div>
+      <div style="font-size:12.5px; color:#cbd5e1; background:rgba(15,23,42,0.75); border:2px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px 12px;">
+        🌾 <b>Your Own Square Farm:</b> Center Plot (56×56m, 16 Farm Pens).<br>
+        🚪 Walk through the <b>Left or Right side gates</b> to visit your Friends' &amp; Neighbors' Square Farms!
+      </div>
+    `;
+    const inp = body.querySelector('#farm-name-input');
+    inp.addEventListener('input', () => {
+      state.farmName = inp.value.slice(0, 22);
+      updateMyFarmVisuals();
+      saveGame();
+    });
+    body.querySelectorAll('[data-farm-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.farmTheme = btn.dataset.farmTheme;
+        updateMyFarmVisuals();
+        SFX.buy();
+        saveGame();
+        renderFarmModal();
+        showToast(`🏡 Square Farm Theme changed to ${FARM_THEMES[state.farmTheme].name}!`, '#4ade80');
+      });
+    });
+  }
+
+  function renderHackerModal() {
+    const body = document.getElementById('hacker-modal-body');
+    if (!body) return;
+    if (!state.hackerModeUnlocked) {
+      body.innerHTML = '<div style="padding:20px; text-align:center; color:#f87171; font-weight:800;">🔒 Redeem the secret code first!</div>';
+      return;
+    }
+    const biomeOpts = [
+      `<option value="-1">🌾 My Square Farm</option>`,
+      ...BIOMES.map((b, i) => `<option value="${i}">#${b.num} ${b.emoji} ${b.name}</option>`)
+    ].join('');
+
+    body.innerHTML = `
+      <div class="admin-grid">
+        <div class="admin-section" style="border-color:#4ade80;">
+          <h3 style="color:#4ade80;">💻 Hacker Power Toggles</h3>
+          <div class="admin-btn-row" style="flex-direction:column;">
+            <button type="button" class="admin-act-btn" id="hack-ghost-btn" style="background:${state.hackerGhost ? '#16a34a' : '#1e293b'};">
+              ${state.hackerGhost ? '✅ 👻 Ghost Mode (Monsters Can\'t Catch You): ON' : '👻 Ghost Mode: OFF'}
+            </button>
+            <button type="button" class="admin-act-btn" id="hack-fly-btn" style="background:${state.hackerFly ? '#16a34a' : '#1e293b'};">
+              ${state.hackerFly ? '✅ 🦅 Moon Fly Jump (Super Float): ON' : '🦅 Moon Fly Jump: OFF'}
+            </button>
+            <button type="button" class="admin-act-btn" id="hack-wall-btn" style="background:${state.hackerWallPhase ? '#16a34a' : '#1e293b'};">
+              ${state.hackerWallPhase ? '✅ ⚡ Night Wall Phase (Walk Through Wall): ON' : '⚡ Night Wall Phase: OFF'}
+            </button>
+            <button type="button" class="admin-act-btn" id="hack-cash-btn" style="background:${state.hackerCash10x ? '#16a34a' : '#1e293b'};">
+              ${state.hackerCash10x ? '✅ 💰 10x Hacker Income Boost: ON' : '💰 10x Hacker Income Boost: OFF'}
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-section" style="border-color:#4ade80;">
+          <h3 style="color:#4ade80;">⚡ Instant Hacker Actions</h3>
+          <select class="admin-select" id="hack-tp-select">${biomeOpts}</select>
+          <div class="admin-btn-row">
+            <button type="button" class="admin-act-btn" id="hack-tp-go" style="background:#15803d;">🚀 Hacker Teleport</button>
+            <button type="button" class="admin-act-btn" id="hack-mutate-all" style="background:linear-gradient(135deg,#a855f7,#eab308);">🧬 Divine-Mutate All Pens!</button>
+            <button type="button" class="admin-act-btn" id="hack-free-divine-bat" style="background:#ca8a04;">🏏 Unlock Divine Bat</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    body.querySelector('#hack-ghost-btn').addEventListener('click', () => {
+      state.hackerGhost = !state.hackerGhost;
+      SFX.buy(); renderHackerModal();
+      showToast(state.hackerGhost ? '💻👻 Ghost Mode ON — Monsters cannot catch you!' : '👻 Ghost Mode OFF', '#4ade80');
+    });
+    body.querySelector('#hack-fly-btn').addEventListener('click', () => {
+      state.hackerFly = !state.hackerFly;
+      SFX.buy(); renderHackerModal();
+      showToast(state.hackerFly ? '💻🦅 Moon Fly Jump ON — Press Space to soar!' : '🦅 Moon Fly Jump OFF', '#4ade80');
+    });
+    body.querySelector('#hack-wall-btn').addEventListener('click', () => {
+      state.hackerWallPhase = !state.hackerWallPhase;
+      SFX.buy(); renderHackerModal();
+      showToast(state.hackerWallPhase ? '💻⚡ Night Wall Phase ON — Walk right through the Night Wall!' : '⚡ Night Wall Phase OFF', '#4ade80');
+    });
+    body.querySelector('#hack-cash-btn').addEventListener('click', () => {
+      state.hackerCash10x = !state.hackerCash10x;
+      for (let i = 0; i < 16; i++) refreshPedestalVisual(i);
+      SFX.buy(); updateHUD(); renderHackerModal();
+      showToast(state.hackerCash10x ? '💻💰 10x Hacker Income Boost ACTIVE!' : '💰 10x Hacker Income OFF', '#4ade80');
+    });
+    body.querySelector('#hack-tp-go').addEventListener('click', () => {
+      const bIdx = Number(body.querySelector('#hack-tp-select').value);
+      state.onTreadmill = false;
+      player.velX = 0; player.velZ = 0; player.velY = 0; player.flyTimer = 0;
+      if (bIdx < 0) player.pos.set(0, 0, 22);
+      else player.pos.set(0, 0, -bIdx * BIOME_LENGTH - 12);
+      camSmoothInit = false; clearSpeedGhosts(); resetPlayerTrail();
+      closeAllModals(); SFX.dash();
+      showToast(bIdx < 0 ? '💻 Teleported to your Square Farm!' : `💻 Hacker Teleported to ${BIOMES[bIdx].name}!`, '#4ade80');
+    });
+    body.querySelector('#hack-mutate-all').addEventListener('click', () => {
+      let count = 0;
+      for (let i = 0; i < 16; i++) {
+        if (state.pedestals[i]) {
+          state.pedestals[i].mutationId = 'divine';
+          refreshPedestalVisual(i);
+          count++;
+        }
+      }
+      SFX.crystalWin(true); saveGame(); updateHUD();
+      showToast(count > 0 ? `💻🧬 HACKED ${count} Farm Pens with 👑 Divine Starlight (100x $/s)!!` : 'Hatch an animal in your Square Farm first!', '#fde047');
+    });
+    body.querySelector('#hack-free-divine-bat').addEventListener('click', () => {
+      if (!state.ownedBats.includes('divine')) state.ownedBats.push('divine');
+      state.equippedBat = 'divine';
+      rebuildPlayerBatMesh();
+      SFX.crystalWin(true); saveGame(); updateHUD();
+      showToast('💻🏏 HACKED & Equipped 👑 Divine God Bat!', '#fde047');
+    });
   }
 
   // =========================================================================
@@ -11215,7 +11581,9 @@
       return;
     }
     list.innerHTML = state.redeemedCodes.map(code => {
-      const reward = code === 'I LOVE HENRY' ? '💰 INF MONEY ($INF)' : '⚡ INF SPEED (∞ Speed)';
+      const reward = code === 'I LOVE HENRY'
+        ? '💰 INF MONEY ($INF)'
+        : (code === 'I LOVE THIS GAME' ? '⚡ INF SPEED (∞ Speed)' : '💻 HACKER MODE TERMINAL');
       return `<div class="code-badge-item"><span>✅ ${code}</span><span style="color:#fde047;">${reward}</span></div>`;
     }).join('');
   }
@@ -11262,6 +11630,18 @@
       updateHUD();
       renderCodesModal();
       showToast('⚡ CODE "I LOVE THIS GAME" REDEEMED! ∞ INFINITE SPEED UNLOCKED!!', '#38bdf8');
+    } else if (normalized === 'HACKER IS BACK') {
+      state.hackerModeUnlocked = true;
+      if (!state.redeemedCodes.includes('HACKER IS BACK')) state.redeemedCodes.push('HACKER IS BACK');
+      SFX.crystalWin(true);
+      flashScreen('rgba(34, 197, 94, 0.55)');
+      spawnBurst(player.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0x22c55e, 50);
+      fb.style.color = '#4ade80';
+      fb.textContent = '💻 HACKER IS BACK!! Click the green "💻 Hacker Menu" button on your HUD!!';
+      saveGame();
+      updateHUD();
+      renderCodesModal();
+      showToast('💻 CODE "HACKER IS BACK" REDEEMED! Hacker Mode Terminal UNLOCKED!!', '#4ade80');
     } else {
       SFX.locked();
       fb.style.color = '#fb7185';
@@ -11377,6 +11757,7 @@
         showToast(`🎨 Craft Studio UNLOCKED for ${candidate.trim()}! Create anything you want in 3D!`, '#ec4899');
       }
       applyAvatarToPlayer();
+      updateMyFarmVisuals();
       saveGame();
       updateHUD();
     });
@@ -11444,6 +11825,8 @@
       if (which === 'crystal') renderCrystalModal();
       if (which === 'admin') renderAdminPanel();
       if (which === 'craft') renderCraftStudio();
+      if (which === 'farm') renderFarmModal();
+      if (which === 'hacker') renderHackerModal();
       if (which === 'mp') {
         const hostInp = document.getElementById('mp-host-code');
         if (hostInp && !hostInp.value) hostInp.value = makeRandomRoomCode();
@@ -11536,6 +11919,11 @@
     if (craftBtn) {
       craftBtn.style.display = isMasterCrafter() ? 'flex' : 'none';
     }
+    const hackerBtn = document.getElementById('open-hacker-btn');
+    if (hackerBtn) {
+      hackerBtn.style.display = state.hackerModeUnlocked ? 'flex' : 'none';
+    }
+    updateNeighborFarmSigns();
     const quickBuildBtn = document.getElementById('quick-build-btn');
     if (quickBuildBtn) {
       quickBuildBtn.style.display = (canUseWorldBuilder() && adminBuildState.buildMode) ? 'flex' : 'none';
@@ -11658,6 +12046,10 @@
   document.getElementById('open-admin-btn').addEventListener('click', () => toggleModal('admin'));
   document.getElementById('open-craft-btn').addEventListener('click', () => toggleModal('craft'));
   document.getElementById('close-craft-btn').addEventListener('click', closeAllModals);
+  document.getElementById('open-farm-btn').addEventListener('click', () => toggleModal('farm'));
+  document.getElementById('close-farm-btn').addEventListener('click', closeAllModals);
+  document.getElementById('open-hacker-btn').addEventListener('click', () => toggleModal('hacker'));
+  document.getElementById('close-hacker-btn').addEventListener('click', closeAllModals);
   document.getElementById('quick-build-btn').addEventListener('click', () => placeAdminBuildInFront());
   document.getElementById('close-admin-btn').addEventListener('click', closeAllModals);
   document.getElementById('mp-rand-code-btn').addEventListener('click', () => {
@@ -12179,9 +12571,10 @@
           state.stamina = Math.min(maxStam, state.stamina + (17 + state.upgrades.stamina * 3.0) * dt);
         }
 
-        // Gravity & Jumping (supports standing on hello67's built 3D blocks, platforms & towers!)
+        // Gravity & Jumping (supports standing on built 3D blocks + Hacker Moon Fly!)
         const floorY = getAdminBuildFloorY(player.pos.x, player.pos.z, player.pos.y);
-        player.velY -= 34 * dt;
+        const grav = (state.hackerModeUnlocked && state.hackerFly) ? 14 : 34;
+        player.velY -= grav * dt;
         player.pos.y += player.velY * dt;
         if (player.pos.y <= floorY) {
           player.pos.y = floorY;
@@ -12189,13 +12582,15 @@
           player.onGround = true;
         }
 
-        // Keep player within Base & Long Biome Corridor bounds
-        const maxX = player.pos.z > 0 ? (BASE_HALF_WIDTH - 1.5) : (ROAD_HALF_WIDTH - 1.3);
+        // Keep player within 3 Square Farms Plaza (Z > 0) & Long Biome Corridor bounds (Z <= 0)
+        const maxX = player.pos.z > 0 ? (FARM_PLAZA_HALF_X - 1.5) : (ROAD_HALF_WIDTH - 1.3);
         player.pos.x = Math.max(-maxX, Math.min(maxX, player.pos.x));
-        player.pos.z = Math.max(endWallZ + 2, Math.min(BASE_DEPTH - 1.8, player.pos.z));
+        // Only enter the biome corridor through the main center Safe Zone gate!
+        const minZ = Math.abs(player.pos.x) > (ROAD_HALF_WIDTH - 1.3) ? 1.5 : (endWallZ + 2);
+        player.pos.z = Math.max(minZ, Math.min(BASE_DEPTH - 1.8, player.pos.z));
 
-        // Solid Big Night Wall collision at Z = 0 (anti-tunneling using prevPlayerZ!)
-        if (state.isNight || state.nightWallRise > 0.15) {
+        // Solid Big Night Wall collision at Z = 0 (anti-tunneling using prevPlayerZ; bypassed by Hacker Wall Phase!)
+        if ((state.isNight || state.nightWallRise > 0.15) && !(state.hackerModeUnlocked && state.hackerWallPhase)) {
           let hitNightWall = false;
           if (prevPlayerZ >= 0 && player.pos.z < NIGHT_WALL_COLLIDE_Z) {
             player.pos.z = NIGHT_WALL_COLLIDE_Z;
@@ -12221,6 +12616,11 @@
     }
 
     playerGroup.position.copy(player.pos);
+    hackerAuraRing.visible = !!state.hackerModeUnlocked;
+    if (hackerAuraRing.visible) {
+      hackerAuraRing.rotation.z = elapsed * 2.4;
+      hackerAuraRing.scale.setScalar(0.95 + Math.sin(elapsed * 4) * 0.08);
+    }
     updatePlayerTrail(dt, elapsed, moving || player.flyTimer > 0, onBeltRunning);
     updateAINpcs(dt, elapsed);
     updateMultiplayer(dt, elapsed);
