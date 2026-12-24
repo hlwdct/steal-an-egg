@@ -1689,6 +1689,15 @@
   </div>
 </div>
 
+<!-- Permanent Ban Lock Screen -->
+<div id="banned-overlay" style="display:none; position:fixed; inset:0; z-index:99999; background:radial-gradient(circle at center, #450a0a, #090306); color:#fff; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:inherit;">
+  <div style="font-size:68px; margin-bottom:10px;">🚫</div>
+  <h1 style="margin:0 0 10px 0; font-size:36px; color:#f87171; text-shadow:0 3px 14px rgba(239,68,68,0.65);">YOU ARE BANNED!</h1>
+  <p id="banned-reason-text" style="max-width:460px; font-size:17px; color:#fecaca; line-height:1.5; margin:0;">
+    Your account has been permanently banned from Steal an Egg for hacking.
+  </p>
+</div>
+
 <!-- Start Overlay -->
 <div id="start-overlay">
   <div class="start-card">
@@ -7666,12 +7675,8 @@
   // 10C. REAL LIVE ONLINE MULTIPLAYER (PeerJS WebRTC Rooms + Public Lobby!)
   // =========================================================================
   const MP_PREFIX = 'steal-an-egg-v1-';
-  const MP_ICE_CONFIG = {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
-    ]
-  };
+  const GLOBAL_BANNED_NAMES = ['hello67'];
+  const LOCAL_BAN_KEY = 'steal_an_egg_host_bans_v1';
   const mp = {
     peer: null,
     myId: null,
@@ -7680,9 +7685,72 @@
     hostConns: new Map(),     // peerId -> DataConnection (when host)
     guestConn: null,          // DataConnection to host (when guest)
     remotePlayers: new Map(), // peerId -> 3D remote player object
+    bannedNames: new Set(GLOBAL_BANNED_NAMES),
+    bannedPeers: new Set(),
+    lastBonkFromPeer: new Map(),
     sendAccum: 0,
     lastAvatarSig: '',
     pendingInviteRoom: ''
+  };
+  try {
+    const savedBans = JSON.parse(localStorage.getItem(LOCAL_BAN_KEY) || '[]');
+    if (Array.isArray(savedBans)) savedBans.forEach(n => { if (typeof n === 'string' && n) mp.bannedNames.add(n); });
+  } catch (e) {}
+
+  function normalizeBanName(raw) {
+    return String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+  function isPlayerBannedName(raw) {
+    const norm = normalizeBanName(raw);
+    if (!norm) return false;
+    for (const b of mp.bannedNames) {
+      if (norm === b || norm.includes(b)) return true;
+    }
+    return false;
+  }
+  function triggerLocalBanScreen(reason) {
+    leaveMultiplayerRoom(true);
+    state.started = false;
+    state.modalOpen = true;
+    if (document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) {} }
+    const ov = document.getElementById('banned-overlay');
+    const txt = document.getElementById('banned-reason-text');
+    if (txt) txt.textContent = reason || 'Your account (hello67) has been permanently banned from Steal an Egg for hacking.';
+    if (ov) ov.style.display = 'flex';
+  }
+  function kickAndBanPeer(peerId, explicitName = '') {
+    const rp = mp.remotePlayers.get(peerId);
+    const targetName = explicitName || (rp ? rp.name : 'Hacker');
+    const norm = normalizeBanName(targetName);
+    if (norm) {
+      mp.bannedNames.add(norm);
+      try { localStorage.setItem(LOCAL_BAN_KEY, JSON.stringify(Array.from(mp.bannedNames))); } catch (e) {}
+    }
+    if (peerId) mp.bannedPeers.add(peerId);
+    const conn = mp.hostConns.get(peerId);
+    if (conn) {
+      try { conn.send({ type: 'banned', reason: `You (${targetName}) have been banned from Steal an Egg for hacking!` }); } catch (e) {}
+      setTimeout(() => { try { conn.close(); } catch (e) {} }, 120);
+      mp.hostConns.delete(peerId);
+    }
+    removeRemotePlayer3D(peerId);
+    if (mp.role === 'host') {
+      mpBroadcast({ type: 'leave', peerId });
+    }
+    addMpChatMessage('🛡️ Anti-Cheat', `🚫 Banned "${targetName}" from the server!`, '#f87171');
+    showToast(`🚫 BANNED "${targetName}" and kicked them from the game!`, '#ef4444');
+    SFX.locked();
+  }
+  // Immediately enforce global ban if banned player loads the game!
+  if (isPlayerBannedName(state.avatar.name)) {
+    triggerLocalBanScreen('Account "hello67" is permanently banned from Steal an Egg for hacking.');
+  }
+
+  const MP_ICE_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
   };
 
   function sanitizeRoomCode(raw) {
@@ -7868,9 +7936,18 @@
 
   function applyRemoteStatePacket(peerId, pkt) {
     if (!peerId || peerId === mp.myId) return;
+    if (mp.bannedPeers.has(peerId) || isPlayerBannedName(pkt.name) || (pkt.avatar && isPlayerBannedName(pkt.avatar.name))) {
+      removeRemotePlayer3D(peerId);
+      return;
+    }
     const rp = mp.remotePlayers.get(peerId) || createRemotePlayer3D(peerId, pkt);
     rp.lastSeen = performance.now();
-    if (typeof pkt.x === 'number') rp.targetPos.set(pkt.x, pkt.y || 0, pkt.z || 0);
+    if (typeof pkt.x === 'number' && Number.isFinite(pkt.x)) {
+      const cx = Math.max(-BASE_HALF_WIDTH, Math.min(BASE_HALF_WIDTH, pkt.x));
+      const cy = Math.max(0, Math.min(90, Number.isFinite(pkt.y) ? pkt.y : 0));
+      const cz = Math.max(endWallZ, Math.min(BASE_DEPTH, Number.isFinite(pkt.z) ? pkt.z : 0));
+      rp.targetPos.set(cx, cy, cz);
+    }
     if (typeof pkt.yaw === 'number') rp.targetYaw = pkt.yaw;
     if (typeof pkt.rotX === 'number') rp.targetRotX = pkt.rotX;
     if (typeof pkt.rotZ === 'number') rp.targetRotZ = pkt.rotZ;
@@ -7953,6 +8030,25 @@
     if (!pkt || typeof pkt !== 'object') return;
     const senderId = pkt.peerId || fromPeerId;
 
+    // Enforce banned screen if host banned us!
+    if (pkt.type === 'banned') {
+      triggerLocalBanScreen(pkt.reason || 'You have been banned from Steal an Egg!');
+      return;
+    }
+
+    // Immediate Ban & Anti-Cheat Gate: kick & drop ALL packets from banned players (like hello67)!
+    const existingRp = mp.remotePlayers.get(senderId);
+    const pktNames = [pkt.name, pkt.fromName, pkt.byName, pkt.avatar && pkt.avatar.name, existingRp && existingRp.name];
+    const matchedBannedName = pktNames.find(n => isPlayerBannedName(n));
+    if (mp.bannedPeers.has(senderId) || mp.bannedPeers.has(fromPeerId) || matchedBannedName) {
+      if (mp.role === 'host') {
+        kickAndBanPeer(fromPeerId || senderId, matchedBannedName || 'hello67');
+      } else {
+        removeRemotePlayer3D(senderId);
+      }
+      return;
+    }
+
     // Host relays packets to all other guests!
     if (mp.role === 'host' && fromPeerId) {
       if (pkt.type === 'state' || pkt.type === 'chat' || pkt.type === 'egg_steal' || pkt.type === 'egg_respawn' || pkt.type === 'bonk') {
@@ -8004,6 +8100,12 @@
       addMpChatMessage(pkt.name || 'Player', String(pkt.text || '').slice(0, 90), '#38bdf8');
       playTone(540, 0.06, 'sine', 0.07, 680);
     } else if (pkt.type === 'bonk' && pkt.targetId === mp.myId) {
+      // Anti-cheat cooldown: ignore spam-bonks faster than every 2.5s from the same peer!
+      const nowMs = performance.now();
+      const lastB = mp.lastBonkFromPeer.get(senderId) || 0;
+      if (nowMs - lastB < 2500) return;
+      mp.lastBonkFromPeer.set(senderId, nowMs);
+
       // A real friend BONKED US FLYING with their Bat!!
       if (player.flyTimer <= 0) {
         SFX.batBonk();
@@ -8098,9 +8200,17 @@
       if (totalOnline === 0) {
         pList.textContent = 'Join or host a room to see live online players!';
       } else {
-        const names = [`⭐ ${getMyDisplayName()} (${mp.role === 'host' ? 'Host' : 'You'})`];
-        for (const rp of mp.remotePlayers.values()) names.push(`🟢 ${rp.name}`);
-        pList.innerHTML = names.map(n => `<span class="egg-chip" style="display:inline-block; margin:3px;">${n}</span>`).join('');
+        const chips = [`<span class="egg-chip" style="display:inline-block; margin:3px;">⭐ ${getMyDisplayName()} (${mp.role === 'host' ? 'Host' : 'You'})</span>`];
+        for (const [pid, rp] of mp.remotePlayers.entries()) {
+          const banBtn = mp.role === 'host'
+            ? ` <button type="button" data-ban-peer="${pid}" style="margin-left:6px; background:#dc2626; border:none; color:#fff; border-radius:7px; padding:2px 7px; font-size:11px; font-weight:800; cursor:pointer;">🚫 Ban</button>`
+            : '';
+          chips.push(`<span class="egg-chip" style="display:inline-flex; align-items:center; margin:3px;">🟢 ${rp.name}${banBtn}</span>`);
+        }
+        pList.innerHTML = chips.join('');
+        pList.querySelectorAll('[data-ban-peer]').forEach(btn => {
+          btn.addEventListener('click', () => kickAndBanPeer(btn.dataset.banPeer));
+        });
       }
     }
   }
@@ -8129,6 +8239,10 @@
   }
 
   function hostMultiplayerRoom(rawCode) {
+    if (isPlayerBannedName(state.avatar.name)) {
+      triggerLocalBanScreen('Account "hello67" is permanently banned from Steal an Egg for hacking.');
+      return;
+    }
     if (typeof Peer === 'undefined') {
       showToast('❌ Multiplayer library failed to load (check internet connection!)', '#ef4444');
       return;
@@ -8179,6 +8293,10 @@
   }
 
   function joinMultiplayerRoom(rawCode, fallbackToHost = false) {
+    if (isPlayerBannedName(state.avatar.name)) {
+      triggerLocalBanScreen('Account "hello67" is permanently banned from Steal an Egg for hacking.');
+      return;
+    }
     if (typeof Peer === 'undefined') {
       showToast('❌ Multiplayer library failed to load (check internet connection!)', '#ef4444');
       return;
@@ -10257,7 +10375,14 @@
 
     const nameInput = document.getElementById('avatar-name-input');
     nameInput.addEventListener('input', () => {
-      state.avatar.name = nameInput.value.slice(0, 16);
+      const candidate = nameInput.value.slice(0, 16);
+      if (isPlayerBannedName(candidate)) {
+        state.avatar.name = candidate;
+        saveGame();
+        triggerLocalBanScreen(`Account "${candidate}" is permanently banned from Steal an Egg for hacking.`);
+        return;
+      }
+      state.avatar.name = candidate;
       applyAvatarToPlayer();
       saveGame();
     });
