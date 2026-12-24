@@ -2222,8 +2222,8 @@
       id: 'tundra', num: 26, name: 'Tundra Biome', monsterName: 'Tundra Mammoth', emoji: '🦣',
       groundColor: 0xcbe7f7, accentColor: 0x22d3ee, skyColor: 0x0c2d48, fogColor: 0x164e63,
       uiColor: '#22d3ee', eggPrimary: 0xe0f2fe, eggSecondary: 0x22d3ee,
-      chaseSpeed: 640.0, income: 5000000000000000, scale: 2.1,
-      desc: 'Frozen arctic permafrost lit by Aurora Borealis and guarded by the giant Tundra Mammoth!'
+      chaseSpeed: 640.0, income: 5000000000000000, reqSpeed: 1000000000, scale: 2.1,
+      desc: 'Requires 1,000,000,000 (1 Billion) Speed! Frozen arctic permafrost lit by Aurora Borealis and guarded by the giant Tundra Mammoth!'
     }
   ];
 
@@ -6653,8 +6653,8 @@
       );
       aurora2.position.set(0, 14, zMid - 10);
       const tundraSign = new THREE.Mesh(
-        new THREE.BoxGeometry(14.5, 3.0, 0.45),
-        new THREE.MeshBasicMaterial({ map: createSignTexture('🦣 TUNDRA BIOME', 'ARCTIC FINAL FRONTIER!', '#0c4a6e', '#67e8f9') })
+        new THREE.BoxGeometry(15.5, 3.2, 0.45),
+        new THREE.MeshBasicMaterial({ map: createSignTexture('🦣 TUNDRA BIOME', '🔒 1,000,000,000 SPEED REQUIRED!', '#0c4a6e', '#67e8f9') })
       );
       tundraSign.position.set(0, 19.5, zMid);
       group.add(iceRoad, tL, tR, aurora1, aurora2, tundraSign);
@@ -9560,8 +9560,9 @@
     const reqSpd = BIOMES[biomeIdx] && BIOMES[biomeIdx].reqSpeed;
     if (reqSpd && Math.round(getPlayerSprintSpeed()) < reqSpd) {
       SFX.locked();
-      flashScreen('rgba(16, 185, 129, 0.35)');
-      showToast(`🔒 Need ${reqSpd.toLocaleString()} Speed for ${BIOMES[biomeIdx].name}! (Current: ${Math.round(getPlayerSprintSpeed())}) — Train & Upgrade!`, '#10b981');
+      flashScreen('rgba(34, 211, 238, 0.35)');
+      const reqLabel = reqSpd >= 1e9 ? '1,000,000,000 (1 Billion)' : reqSpd.toLocaleString();
+      showToast(`🔒 Need ${reqLabel} Speed for ${BIOMES[biomeIdx].name}! (Current: ${Math.round(getPlayerSprintSpeed()).toLocaleString()}) — Train & Upgrade!`, '#22d3ee');
       return;
     }
     if (state.carryingEgg !== null) {
@@ -9965,7 +9966,7 @@
         promptEl.textContent = `🌙 EGGS LOCKED AT NIGHT! Wait ${Math.ceil(state.phaseTimer)}s for Sunrise`;
         promptEl.className = 'night-locked-prompt';
       } else if (reqSpd && curSpd < reqSpd) {
-        promptEl.textContent = `🔒 NEED ${reqSpd.toLocaleString()} SPEED FOR ${bestEgg.biome.name.toUpperCase()}! (${curSpd} / ${reqSpd})`;
+        promptEl.textContent = `🔒 NEED ${reqSpd.toLocaleString()} SPEED FOR ${bestEgg.biome.name.toUpperCase()}! (${curSpd.toLocaleString()} / ${reqSpd.toLocaleString()})`;
         promptEl.className = 'night-locked-prompt';
       } else {
         const multLabel = !Number.isFinite(bestEgg.biome.income) ? 'INF 💰' : `${et.mult}x`;
