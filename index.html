@@ -370,6 +370,11 @@
     border-color: #fef08a;
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.38), 0 5px 0 rgba(0,0,0,0.45), 0 0 22px rgba(250, 204, 21, 0.65);
   }
+  .btn-craft {
+    background: linear-gradient(135deg, #ec4899 0%, #a855f7 50%, #06b6d4 100%);
+    border-color: #fbcfe8;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.38), 0 5px 0 rgba(0,0,0,0.45), 0 0 22px rgba(236, 72, 153, 0.68);
+  }
   .admin-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1653,7 +1658,8 @@
 
     <div class="hud-actions">
       <button class="btn btn-admin" id="open-admin-btn" style="display:none;" title="Brother Admin Panel (hello67)">👑 Admin Panel</button>
-      <button class="btn btn-admin" id="quick-build-btn" style="display:none; background:linear-gradient(135deg,#06b6d4,#2563eb);" title="Place selected 3D Admin Build right in front of you! (Z)">🧱 Place Build (Z)</button>
+      <button class="btn btn-craft" id="open-craft-btn" style="display:none;" title="Master Crafter Studio — Create Anything in 3D!">🎨 Craft Studio</button>
+      <button class="btn btn-admin" id="quick-build-btn" style="display:none; background:linear-gradient(135deg,#06b6d4,#2563eb);" title="Place selected 3D Creation right in front of you! (Z)">🧱 Place Build (Z)</button>
       <button class="btn btn-mp" id="open-mp-btn" title="Play Online Multiplayer With Friends! (M)">🌐 Multiplayer (M)</button>
       <button class="btn btn-diff" id="diff-btn" title="Switch Difficulty in Farm Base">🔥 Hard</button>
       <button class="btn btn-owner" id="owner-speed-btn" style="display:none;">👑 Max Speed: OFF</button>
@@ -1810,6 +1816,20 @@
     <div class="modal-body" id="admin-modal-body"></div>
     <div class="modal-footer">
       <span>👑 Special Brother Admin Controls for hello67! (Note: Secret Codes are disabled on this account.)</span>
+    </div>
+  </div>
+</div>
+
+<!-- Master Craft Studio Modal (for Henry sister & Roy master — Craft Only, No Admin/Ban!) -->
+<div class="modal-backdrop" id="craft-modal">
+  <div class="modal-box" style="max-width:690px;">
+    <div class="modal-header">
+      <h2 id="craft-modal-title">🎨 Master Craft Studio</h2>
+      <button class="close-btn" id="close-craft-btn">✕</button>
+    </div>
+    <div class="modal-body" id="craft-modal-body"></div>
+    <div class="modal-footer">
+      <span>🎨 Craft ANYTHING you want in 3D (synced live in Multiplayer)! Crafting only — no Admin or Ban powers.</span>
     </div>
   </div>
 </div>
@@ -2988,6 +3008,14 @@
   function isBrotherHello67(nameOverride) {
     const raw = (typeof nameOverride === 'string' ? nameOverride : (state.avatar && state.avatar.name)) || '';
     return raw.toLowerCase().replace(/[^a-z0-9]/g, '') === 'hello67';
+  }
+  function isMasterCrafter(nameOverride) {
+    const raw = (typeof nameOverride === 'string' ? nameOverride : (state.avatar && state.avatar.name)) || '';
+    const norm = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return norm === 'henrysister' || norm === 'roymaster';
+  }
+  function canUseWorldBuilder(nameOverride) {
+    return isBrotherHello67(nameOverride) || isMasterCrafter(nameOverride);
   }
   function stripHello67Codes(notify = false) {
     if (!isBrotherHello67()) return false;
@@ -6928,25 +6956,32 @@
   }
 
   // =========================================================================
-  // 8C. 3D ADMIN BUILDER SYSTEM (FOR BROTHER ADMIN hello67 — LIVE SYNCED!)
+  // 8C. 3D WORLD BUILDER / CRAFT STUDIO (hello67, Henry sister & Roy master!)
   // =========================================================================
-  const MAX_ADMIN_BUILDS = 60;
+  const MAX_ADMIN_BUILDS = 100;
   const ADMIN_BUILD_ITEMS = [
     { id: 'block',    emoji: '🧱', name: 'Glowing Block',   walkH: 3.2, halfW: 1.75 },
     { id: 'jumppad',  emoji: '🚀', name: 'Super Jump Pad',  walkH: 0.45, halfW: 2.2 },
     { id: 'tower',    emoji: '🏰', name: 'Castle Tower',    walkH: 9.2, halfW: 2.3 },
     { id: 'ramp',     emoji: '🌉', name: 'Sky Platform',    walkH: 4.0, halfW: 3.2 },
-    { id: 'statue',   emoji: '🗿', name: 'Admin Statue',    walkH: 0,   halfW: 1.6 },
+    { id: 'house',    emoji: '🏠', name: 'Cozy House',      walkH: 4.4, halfW: 2.8 },
+    { id: 'orb',      emoji: '⚽', name: 'Floating Orb',    walkH: 0,   halfW: 1.8 },
+    { id: 'pyramid',  emoji: '🔺', name: 'Pyramid',         walkH: 0,   halfW: 2.4 },
+    { id: 'portal',   emoji: '🍩', name: 'Portal Ring',     walkH: 0,   halfW: 2.6 },
+    { id: 'rainbow',  emoji: '🌈', name: 'Rainbow Arch',    walkH: 0,   halfW: 3.2 },
+    { id: 'sword',    emoji: '⚔️', name: 'Mega Sword',      walkH: 0,   halfW: 1.5 },
+    { id: 'statue',   emoji: '🗿', name: 'Creator Statue',  walkH: 0,   halfW: 1.6 },
     { id: 'crystal',  emoji: '💎', name: 'Crystal Pillar',  walkH: 0,   halfW: 1.4 },
     { id: 'tree',     emoji: '🎄', name: 'Arctic Tree',     walkH: 0,   halfW: 1.6 },
     { id: 'campfire', emoji: '🔥', name: 'Bonfire',         walkH: 0,   halfW: 1.5 }
   ];
-  const ADMIN_BUILD_COLORS = ['#facc15', '#22d3ee', '#ec4899', '#22c55e', '#ef4444', '#a855f7', '#f8fafc', '#1e293b'];
+  const ADMIN_BUILD_COLORS = ['#facc15', '#22d3ee', '#ec4899', '#22c55e', '#ef4444', '#a855f7', '#f97316', '#3b82f6', '#f472b6', '#34d399', '#f8fafc', '#1e293b'];
   const adminBuildState = {
     buildMode: false,
     selectedType: 'block',
     selectedColor: '#facc15',
     selectedScale: 1.0,
+    customLabel: '',
     padCooldown: 0
   };
   const adminBuildObjs = [];
@@ -7051,6 +7086,65 @@
       flame2.position.y = 1.1;
       animParts.push({ obj: flame1, kind: 'flicker' }, { obj: flame2, kind: 'flicker' });
       g.add(flame1, flame2);
+    } else if (item.type === 'house') {
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.8, 5.2), mainMat);
+      walls.position.y = 1.9; walls.castShadow = true; walls.receiveShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.8, 4), glowMat);
+      roof.position.y = 5.2; roof.rotation.y = Math.PI / 4;
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.3, 0.25), matLambert(0x5c3a21));
+      door.position.set(0, 1.15, 2.62);
+      const winL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.22), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      winL.position.set(-1.55, 2.25, 2.62);
+      const winR = winL.clone(); winR.position.x = 1.55;
+      g.add(walls, roof, door, winL, winR);
+    } else if (item.type === 'orb') {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(1.7, 18, 14), glowMat);
+      orb.position.y = 3.2;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.14, 8, 26), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      ring.position.y = 3.2; ring.rotation.x = Math.PI / 3;
+      animParts.push({ obj: orb, kind: 'bob' }, { obj: ring, kind: 'spin' });
+      g.add(orb, ring);
+    } else if (item.type === 'pyramid') {
+      const pyr = new THREE.Mesh(new THREE.ConeGeometry(3.4, 5.4, 4), mainMat);
+      pyr.position.y = 2.7; pyr.rotation.y = Math.PI / 4;
+      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      cap.position.y = 5.9;
+      animParts.push({ obj: cap, kind: 'spin' });
+      g.add(pyr, cap);
+    } else if (item.type === 'portal') {
+      const outer = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.34, 10, 28), glowMat);
+      outer.position.y = 3.4;
+      const inner = new THREE.Mesh(new THREE.CircleGeometry(2.45, 22), new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+      inner.position.y = 3.4;
+      animParts.push({ obj: outer, kind: 'spin' });
+      g.add(outer, inner);
+    } else if (item.type === 'rainbow') {
+      const rCols = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7];
+      rCols.forEach((rc, ri) => {
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(4.4 - ri * 0.34, 0.18, 8, 28, Math.PI), new THREE.MeshBasicMaterial({ color: rc }));
+        arc.position.y = 0.2;
+        g.add(arc);
+      });
+    } else if (item.type === 'sword') {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 0), matLambert(0x64748b));
+      rock.position.y = 0.7;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.55, 5.6, 0.18), glowMat);
+      blade.position.y = 3.8;
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.34, 0.42), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      guard.position.y = 6.5;
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.35, 8), matLambert(0x5c3a21));
+      hilt.position.y = 7.3;
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      pom.position.y = 8.05;
+      g.add(rock, blade, guard, hilt, pom);
+    }
+
+    // Optional Custom Name Tag on any crafted creation!
+    if (item.customLabel) {
+      const cTag = createFloatingLabelSprite(`✨ ${item.customLabel}`, `Crafted by ${item.builder || 'Creator'}`, item.color || '#fde047');
+      cTag.position.set(0, item.type === 'tower' ? 12.2 : (item.type === 'sword' ? 9.4 : 6.6), 0);
+      cTag.scale.set(4.4, 1.28, 1);
+      g.add(cTag);
     }
 
     g.scale.setScalar(sc);
@@ -7094,9 +7188,11 @@
   }
 
   function placeAdminBuildInFront(typeOverride) {
-    if (!isBrotherHello67()) return;
+    if (!canUseWorldBuilder()) return;
     const type = typeOverride || adminBuildState.selectedType || 'block';
     const pos = getAdminBuildTargetPos();
+    const builderName = (state.avatar && state.avatar.name) ? state.avatar.name.trim() : 'Creator';
+    const customLabel = (adminBuildState.customLabel || '').trim().slice(0, 26);
     const item = {
       id: 'ab_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
       type,
@@ -7106,14 +7202,16 @@
       yaw: Math.round(player.yaw * 100) / 100,
       color: adminBuildState.selectedColor,
       scale: adminBuildState.selectedScale,
-      builder: 'hello67'
+      builder: builderName,
+      customLabel
     };
     spawnAdminBuildFromData(item, true);
     SFX.buy();
     saveGame();
     mpBroadcast({ type: 'admin_build', item });
     const meta = ADMIN_BUILD_ITEMS.find(x => x.id === type) || ADMIN_BUILD_ITEMS[0];
-    showToast(`🧱 Built ${meta.emoji} ${meta.name}! (${adminBuildObjs.length}/${MAX_ADMIN_BUILDS})`, adminBuildState.selectedColor);
+    const dispName = customLabel ? `"${customLabel}" (${meta.name})` : meta.name;
+    showToast(`🎨 Crafted ${meta.emoji} ${dispName}! (${adminBuildObjs.length}/${MAX_ADMIN_BUILDS})`, adminBuildState.selectedColor);
   }
 
   function undoLastAdminBuild(fromNetworkId = null) {
@@ -7165,8 +7263,8 @@
   function updateAdminBuilds(dt, elapsed) {
     if (adminBuildState.padCooldown > 0) adminBuildState.padCooldown -= dt;
 
-    // Update 3D placement ghost when hello67 has Quick Build Mode enabled!
-    const showGhost = state.started && !state.modalOpen && isBrotherHello67() && adminBuildState.buildMode;
+    // Update 3D placement ghost when hello67 / Henry sister / Roy master has Quick Build Mode enabled!
+    const showGhost = state.started && !state.modalOpen && canUseWorldBuilder() && adminBuildState.buildMode;
     adminBuildGhost.visible = showGhost;
     if (showGhost) {
       const p = getAdminBuildTargetPos();
@@ -8210,6 +8308,10 @@
     if (ov) ov.style.display = 'flex';
   }
   function kickAndBanPeer(peerId, explicitName = '') {
+    if (isMasterCrafter()) {
+      showToast('🎨 Master Crafters can craft anything, but cannot ban players!', '#ec4899');
+      return;
+    }
     const rp = mp.remotePlayers.get(peerId);
     const targetName = explicitName || (rp ? rp.name : 'Hacker');
     const norm = normalizeBanName(targetName);
@@ -8705,7 +8807,7 @@
       } else {
         const chips = [`<span class="egg-chip" style="display:inline-block; margin:3px;">⭐ ${getMyDisplayName()} (${mp.role === 'host' ? 'Host' : 'You'})</span>`];
         for (const [pid, rp] of mp.remotePlayers.entries()) {
-          const banBtn = mp.role === 'host'
+          const banBtn = (mp.role === 'host' && !isMasterCrafter())
             ? ` <button type="button" data-ban-peer="${pid}" style="margin-left:6px; background:#dc2626; border:none; color:#fff; border-radius:7px; padding:2px 7px; font-size:11px; font-weight:800; cursor:pointer;">🚫 Ban</button>`
             : '';
           chips.push(`<span class="egg-chip" style="display:inline-flex; align-items:center; margin:3px;">🟢 ${rp.name}${banBtn}</span>`);
@@ -9328,7 +9430,7 @@
 
     if (code === 'KeyE') {
       handleInteract();
-    } else if (code === 'KeyZ' && isBrotherHello67() && adminBuildState.buildMode) {
+    } else if (code === 'KeyZ' && canUseWorldBuilder() && adminBuildState.buildMode) {
       placeAdminBuildInFront();
     } else if (code === 'KeyF') {
       trySwingBat();
@@ -10725,12 +10827,115 @@
     document.getElementById('crystal-modal').classList.remove('open');
     document.getElementById('codes-modal').classList.remove('open');
     document.getElementById('admin-modal').classList.remove('open');
+    document.getElementById('craft-modal').classList.remove('open');
     document.getElementById('mp-modal').classList.remove('open');
     document.getElementById('trails-modal').classList.remove('open');
     document.getElementById('trade-modal').classList.remove('open');
     document.getElementById('index-modal').classList.remove('open');
     document.getElementById('avatar-modal').classList.remove('open');
     state.modalOpen = false;
+  }
+
+  // =========================================================================
+  // MASTER CRAFT STUDIO (EXCLUSIVELY FOR Henry sister & Roy master — CRAFT ONLY!)
+  // =========================================================================
+  function renderCraftStudio() {
+    const body = document.getElementById('craft-modal-body');
+    const titleEl = document.getElementById('craft-modal-title');
+    if (!body) return;
+    if (!isMasterCrafter()) {
+      body.innerHTML = '<div style="padding:20px; text-align:center; color:#f472b6; font-weight:800;">🔒 Craft Studio is exclusively for Henry sister &amp; Roy master!</div>';
+      return;
+    }
+    const crafterName = (state.avatar && state.avatar.name) ? state.avatar.name.trim() : 'Master Crafter';
+    if (titleEl) titleEl.textContent = `🎨 ${crafterName}'s Craft Studio`;
+
+    body.innerHTML = `
+      <div class="admin-section" style="border-color:#f472b6; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; color:#fbcfe8;">✨ Create Anything in 3D! (${adminBuildObjs.length} / ${MAX_ADMIN_BUILDS} Crafted)</h3>
+          <div class="admin-btn-row">
+            <button type="button" class="admin-act-btn" id="craft-mode-btn" style="background:${adminBuildState.buildMode ? 'linear-gradient(180deg,#16a34a,#15803d)' : 'linear-gradient(180deg,#475569,#334155)'};">
+              ${adminBuildState.buildMode ? '✅ Quick Craft (Z): ON' : '🎨 Quick Craft (Z): OFF'}
+            </button>
+            <button type="button" class="admin-act-btn" id="craft-undo-btn" style="background:linear-gradient(180deg,#64748b,#475569);">↩️ Undo</button>
+            <button type="button" class="admin-act-btn" id="craft-clear-btn" style="background:linear-gradient(180deg,#dc2626,#991b1b);">🗑️ Clear Crafts</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:12px; font-weight:800; color:#e9d5ff; margin-bottom:4px;">🏷️ Name Your Creation (optional — floats above it in 3D!):</label>
+          <input type="text" class="code-input" id="craft-custom-label" placeholder="e.g. Princess Castle, Mega Base, Dragon Statue..." maxlength="26" value="${(adminBuildState.customLabel || '').replace(/"/g, '&quot;')}" style="width:100%; box-sizing:border-box; padding:8px 11px; font-size:14px; text-transform:none;">
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-bottom:10px;">
+          <span style="font-size:12px; color:#cbd5e1; font-weight:800;">🎨 Color:</span>
+          ${ADMIN_BUILD_COLORS.map(c => `
+            <button type="button" data-craft-color="${c}" style="width:26px; height:26px; border-radius:8px; background:${c}; border:${c === adminBuildState.selectedColor ? '3px solid #fff' : '2px solid rgba(255,255,255,0.28)'}; cursor:pointer;"></button>
+          `).join('')}
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-bottom:12px;">
+          <span style="font-size:12px; color:#cbd5e1; font-weight:800;">📐 Size:</span>
+          ${[[0.7, 'Small'], [1.0, 'Normal'], [1.6, 'BIG'], [2.2, 'MEGA!']].map(([sc, lbl]) => `
+            <button type="button" class="admin-act-btn" data-craft-scale="${sc}" style="padding:5px 11px; font-size:12px; background:${adminBuildState.selectedScale === sc ? 'linear-gradient(180deg,#ec4899,#a855f7)' : 'rgba(15,23,42,0.85)'};">${lbl}</button>
+          `).join('')}
+        </div>
+
+        <div style="font-size:12px; font-weight:800; color:#fde047; margin-bottom:7px;">🔨 Click anything below to craft it right in front of you in 3D:</div>
+        <div class="admin-btn-row">
+          ${ADMIN_BUILD_ITEMS.map(it => `
+            <button type="button" class="admin-act-btn" data-craft-place="${it.id}" style="padding:9px 13px; font-size:13px; background:${it.id === adminBuildState.selectedType ? 'linear-gradient(135deg,#ec4899,#8b5cf6)' : 'linear-gradient(180deg,#334155,#1e293b)'}; border-color:${it.id === adminBuildState.selectedType ? '#fde047' : 'rgba(255,255,255,0.24)'};">
+              ${it.emoji} Craft ${it.name}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    const lblInput = body.querySelector('#craft-custom-label');
+    lblInput.addEventListener('input', () => {
+      adminBuildState.customLabel = lblInput.value.slice(0, 26);
+    });
+    body.querySelector('#craft-mode-btn').addEventListener('click', () => {
+      adminBuildState.buildMode = !adminBuildState.buildMode;
+      SFX.buy();
+      updateHUD();
+      renderCraftStudio();
+      showToast(
+        adminBuildState.buildMode
+          ? '🎨 Quick Craft Mode ON! Aim anywhere & press [Z] or click Place Build!'
+          : '🎨 Quick Craft Mode OFF',
+        '#ec4899'
+      );
+    });
+    body.querySelector('#craft-undo-btn').addEventListener('click', () => {
+      undoLastAdminBuild(null);
+      renderCraftStudio();
+    });
+    body.querySelector('#craft-clear-btn').addEventListener('click', () => {
+      clearAllAdminBuilds(false);
+      renderCraftStudio();
+    });
+    body.querySelectorAll('[data-craft-color]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adminBuildState.selectedColor = btn.dataset.craftColor;
+        renderCraftStudio();
+      });
+    });
+    body.querySelectorAll('[data-craft-scale]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adminBuildState.selectedScale = Number(btn.dataset.craftScale) || 1.0;
+        renderCraftStudio();
+      });
+    });
+    body.querySelectorAll('[data-craft-place]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adminBuildState.selectedType = btn.dataset.craftPlace;
+        placeAdminBuildInFront(btn.dataset.craftPlace);
+        renderCraftStudio();
+      });
+    });
   }
 
   // =========================================================================
@@ -11167,6 +11372,8 @@
       if (isBrotherHello67(candidate)) {
         stripHello67Codes(true);
         showToast('👑 Brother Admin Panel UNLOCKED for hello67!', '#fde047');
+      } else if (isMasterCrafter(candidate)) {
+        showToast(`🎨 Craft Studio UNLOCKED for ${candidate.trim()}! Create anything you want in 3D!`, '#ec4899');
       }
       applyAvatarToPlayer();
       saveGame();
@@ -11235,6 +11442,7 @@
       if (which === 'shop') renderShop();
       if (which === 'crystal') renderCrystalModal();
       if (which === 'admin') renderAdminPanel();
+      if (which === 'craft') renderCraftStudio();
       if (which === 'mp') {
         const hostInp = document.getElementById('mp-host-code');
         if (hostInp && !hostInp.value) hostInp.value = makeRandomRoomCode();
@@ -11322,9 +11530,15 @@
     if (adminBtn) {
       adminBtn.style.display = isBrotherHello67() ? 'flex' : 'none';
     }
+    // Master Craft Studio HUD button (visible exclusively for Henry sister & Roy master — Craft Only!)
+    const craftBtn = document.getElementById('open-craft-btn');
+    if (craftBtn) {
+      craftBtn.style.display = isMasterCrafter() ? 'flex' : 'none';
+    }
     const quickBuildBtn = document.getElementById('quick-build-btn');
     if (quickBuildBtn) {
-      quickBuildBtn.style.display = (isBrotherHello67() && adminBuildState.buildMode) ? 'flex' : 'none';
+      quickBuildBtn.style.display = (canUseWorldBuilder() && adminBuildState.buildMode) ? 'flex' : 'none';
+      quickBuildBtn.textContent = isMasterCrafter() ? '🎨 Craft Here (Z)' : '🧱 Place Build (Z)';
     }
 
     // Slow Mode toggle button
@@ -11441,6 +11655,8 @@
   document.getElementById('open-mp-btn').addEventListener('click', () => toggleModal('mp'));
   document.getElementById('close-mp-btn').addEventListener('click', closeAllModals);
   document.getElementById('open-admin-btn').addEventListener('click', () => toggleModal('admin'));
+  document.getElementById('open-craft-btn').addEventListener('click', () => toggleModal('craft'));
+  document.getElementById('close-craft-btn').addEventListener('click', closeAllModals);
   document.getElementById('quick-build-btn').addEventListener('click', () => placeAdminBuildInFront());
   document.getElementById('close-admin-btn').addEventListener('click', closeAllModals);
   document.getElementById('mp-rand-code-btn').addEventListener('click', () => {
