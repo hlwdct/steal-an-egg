@@ -1653,6 +1653,7 @@
 
     <div class="hud-actions">
       <button class="btn btn-admin" id="open-admin-btn" style="display:none;" title="Brother Admin Panel (hello67)">👑 Admin Panel</button>
+      <button class="btn btn-admin" id="quick-build-btn" style="display:none; background:linear-gradient(135deg,#06b6d4,#2563eb);" title="Place selected 3D Admin Build right in front of you! (Z)">🧱 Place Build (Z)</button>
       <button class="btn btn-mp" id="open-mp-btn" title="Play Online Multiplayer With Friends! (M)">🌐 Multiplayer (M)</button>
       <button class="btn btn-diff" id="diff-btn" title="Switch Difficulty in Farm Base">🔥 Hard</button>
       <button class="btn btn-owner" id="owner-speed-btn" style="display:none;">👑 Max Speed: OFF</button>
@@ -2906,7 +2907,8 @@
     nightWallRise: 0,
     nightWarningShown: false,
     wallBumpToastTimer: 0,
-    droppedResidents: [] // { originBiomeIdx, eggTypeIdx, liveBiomeIdx, x, z }
+    droppedResidents: [], // { originBiomeIdx, eggTypeIdx, liveBiomeIdx, x, z }
+    adminBuilds: [] // { id, type, x, y, z, yaw, color, scale, builder }
   };
 
   function getDiff() {
@@ -3104,7 +3106,8 @@
         ownedBats: state.ownedBats,
         equippedBat: state.equippedBat,
         crystals: state.crystals,
-        droppedResidents: state.droppedResidents
+        droppedResidents: state.droppedResidents,
+        adminBuilds: state.adminBuilds
       }));
     } catch (e) {}
   }
@@ -3212,6 +3215,11 @@
             x: typeof r.x === 'number' ? r.x : 0,
             z: typeof r.z === 'number' ? r.z : (-(r.liveBiomeIdx + 0.5) * BIOME_LENGTH)
           }));
+      }
+      if (Array.isArray(data.adminBuilds)) {
+        state.adminBuilds = data.adminBuilds
+          .filter(b => b && typeof b.type === 'string' && typeof b.x === 'number' && typeof b.z === 'number')
+          .slice(-60);
       }
       state.shieldsRemaining = state.upgrades.shield;
       state.stamina = getMaxStamina();
@@ -6918,6 +6926,284 @@
   for (const savedRes of state.droppedResidents) {
     spawnDroppedResidentVisual(savedRes);
   }
+
+  // =========================================================================
+  // 8C. 3D ADMIN BUILDER SYSTEM (FOR BROTHER ADMIN hello67 — LIVE SYNCED!)
+  // =========================================================================
+  const MAX_ADMIN_BUILDS = 60;
+  const ADMIN_BUILD_ITEMS = [
+    { id: 'block',    emoji: '🧱', name: 'Glowing Block',   walkH: 3.2, halfW: 1.75 },
+    { id: 'jumppad',  emoji: '🚀', name: 'Super Jump Pad',  walkH: 0.45, halfW: 2.2 },
+    { id: 'tower',    emoji: '🏰', name: 'Castle Tower',    walkH: 9.2, halfW: 2.3 },
+    { id: 'ramp',     emoji: '🌉', name: 'Sky Platform',    walkH: 4.0, halfW: 3.2 },
+    { id: 'statue',   emoji: '🗿', name: 'Admin Statue',    walkH: 0,   halfW: 1.6 },
+    { id: 'crystal',  emoji: '💎', name: 'Crystal Pillar',  walkH: 0,   halfW: 1.4 },
+    { id: 'tree',     emoji: '🎄', name: 'Arctic Tree',     walkH: 0,   halfW: 1.6 },
+    { id: 'campfire', emoji: '🔥', name: 'Bonfire',         walkH: 0,   halfW: 1.5 }
+  ];
+  const ADMIN_BUILD_COLORS = ['#facc15', '#22d3ee', '#ec4899', '#22c55e', '#ef4444', '#a855f7', '#f8fafc', '#1e293b'];
+  const adminBuildState = {
+    buildMode: false,
+    selectedType: 'block',
+    selectedColor: '#facc15',
+    selectedScale: 1.0,
+    padCooldown: 0
+  };
+  const adminBuildObjs = [];
+
+  // Glowing 3D wireframe placement ghost shown when hello67 turns on Quick Build Mode!
+  const adminBuildGhost = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 3.2, 3.2),
+    new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.78 })
+  );
+  adminBuildGhost.visible = false;
+  scene.add(adminBuildGhost);
+
+  function createAdminBuildMesh(item) {
+    const g = new THREE.Group();
+    const sc = Math.max(0.6, Math.min(2.2, item.scale || 1));
+    const colHex = new THREE.Color(item.color || '#facc15').getHex();
+    const mainMat = matRobloxStud(colHex, 2, 2, { roughness: 0.42 });
+    const glowMat = matStd(colHex, { emissive: colHex, emissiveIntensity: 0.55, roughness: 0.22, metalness: 0.4 });
+    const animParts = [];
+
+    if (item.type === 'block') {
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 3.2), mainMat);
+      blk.position.y = 1.6;
+      blk.castShadow = true; blk.receiveShadow = true;
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(3.32, 0.22, 3.32), new THREE.MeshBasicMaterial({ color: colHex }));
+      trim.position.y = 3.12;
+      g.add(blk, trim);
+    } else if (item.type === 'jumppad') {
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 0.42, 16), matStd(0x1e293b, { metalness: 0.6 }));
+      base.position.y = 0.21;
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.18, 16), new THREE.MeshBasicMaterial({ color: colHex }));
+      pad.position.y = 0.46;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.12, 8, 22), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.75;
+      animParts.push({ obj: ring, kind: 'bob' });
+      const tag = createFloatingLabelSprite('🚀 JUMP PAD', 'STEP TO FLY!', item.color || '#22d3ee');
+      tag.position.set(0, 2.6, 0); tag.scale.set(3.2, 0.95, 1);
+      g.add(base, pad, ring, tag);
+    } else if (item.type === 'tower') {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(4.2, 8.6, 4.2), mainMat);
+      body.position.y = 4.3; body.castShadow = true; body.receiveShadow = true;
+      const topDeck = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.6, 4.8), matStd(0x334155, { roughness: 0.5 }));
+      topDeck.position.y = 8.9;
+      g.add(body, topDeck);
+      [[-2.0, -2.0], [2.0, -2.0], [-2.0, 2.0], [2.0, 2.0]].forEach(([mx, mz]) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.9), glowMat);
+        m.position.set(mx, 9.7, mz);
+        g.add(m);
+      });
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.8, 0), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      orb.position.set(0, 11.1, 0);
+      animParts.push({ obj: orb, kind: 'spin' });
+      g.add(orb);
+    } else if (item.type === 'ramp') {
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.55, 6.2), mainMat);
+      deck.position.y = 3.72; deck.receiveShadow = true;
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.2, 6.4), new THREE.MeshBasicMaterial({ color: colHex }));
+      edge.position.y = 4.02;
+      g.add(deck, edge);
+      [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]].forEach(([px, pz]) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 3.6, 8), matStd(0x475569));
+        p.position.set(px, 1.8, pz);
+        g.add(p);
+      });
+    } else if (item.type === 'statue') {
+      const ped = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, 3.2), matStd(0x1e293b, { metalness: 0.5 }));
+      ped.position.y = 0.6;
+      const sLegs = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.5, 0.8), glowMat); sLegs.position.y = 1.95;
+      const sTorso = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.7, 0.85), glowMat); sTorso.position.y = 3.55;
+      const sHead = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), glowMat); sHead.position.y = 4.95;
+      const sCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.58, 0.45, 7), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      sCrown.position.y = 5.72;
+      const tag = createFloatingLabelSprite('👑 ADMIN STATUE', `BUILT BY ${item.builder || 'hello67'}`, '#fde047');
+      tag.position.set(0, 7.2, 0); tag.scale.set(4.2, 1.25, 1);
+      g.add(ped, sLegs, sTorso, sHead, sCrown, tag);
+    } else if (item.type === 'crystal') {
+      const spire = new THREE.Mesh(new THREE.OctahedronGeometry(1.4, 0), glowMat);
+      spire.scale.set(1, 2.8, 1); spire.position.y = 3.8;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.11, 8, 22), new THREE.MeshBasicMaterial({ color: colHex }));
+      ring.position.y = 3.8;
+      animParts.push({ obj: spire, kind: 'spin' }, { obj: ring, kind: 'spin' });
+      g.add(spire, ring);
+    } else if (item.type === 'tree') {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.8, 8), matLambert(0x6b4423));
+      trunk.position.y = 1.4;
+      const l1 = new THREE.Mesh(new THREE.ConeGeometry(2.6, 3.2, 8), matLambert(colHex)); l1.position.y = 3.6;
+      const l2 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 2.8, 8), matLambert(0xe0f2fe)); l2.position.y = 5.4;
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      star.position.y = 7.15;
+      animParts.push({ obj: star, kind: 'spin' });
+      g.add(trunk, l1, l2, star);
+    } else if (item.type === 'campfire') {
+      for (let i = 0; i < 4; i++) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.5, 7), matLambert(0x5c3a21));
+        log.position.y = 0.28; log.rotation.z = Math.PI / 2; log.rotation.y = (i / 4) * Math.PI;
+        g.add(log);
+      }
+      const flame1 = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.2, 7), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      flame1.position.y = 1.25;
+      const flame2 = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.5, 6), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      flame2.position.y = 1.1;
+      animParts.push({ obj: flame1, kind: 'flicker' }, { obj: flame2, kind: 'flicker' });
+      g.add(flame1, flame2);
+    }
+
+    g.scale.setScalar(sc);
+    g.position.set(item.x, item.y || 0, item.z);
+    g.rotation.y = item.yaw || 0;
+    scene.add(g);
+    const meta = ADMIN_BUILD_ITEMS.find(x => x.id === item.type) || ADMIN_BUILD_ITEMS[0];
+    const obj = {
+      item,
+      group: g,
+      animParts,
+      walkH: meta.walkH * sc,
+      halfW: meta.halfW * sc
+    };
+    adminBuildObjs.push(obj);
+    return obj;
+  }
+
+  function spawnAdminBuildFromData(item, withBurst = true) {
+    if (!item || adminBuildObjs.some(o => o.item.id === item.id)) return;
+    while (adminBuildObjs.length >= MAX_ADMIN_BUILDS) {
+      const oldest = adminBuildObjs.shift();
+      if (oldest) scene.remove(oldest.group);
+      state.adminBuilds.shift();
+    }
+    state.adminBuilds.push(item);
+    const obj = createAdminBuildMesh(item);
+    if (withBurst) {
+      spawnBurst(new THREE.Vector3(item.x, (item.y || 0) + 1.5, item.z), new THREE.Color(item.color || '#facc15').getHex(), 20);
+    }
+    return obj;
+  }
+
+  function getAdminBuildTargetPos() {
+    const dist = 5.8 + adminBuildState.selectedScale * 1.4;
+    const fx = -Math.sin(player.yaw);
+    const fz = -Math.cos(player.yaw);
+    const tx = Math.max(-(BASE_HALF_WIDTH - 2), Math.min(BASE_HALF_WIDTH - 2, player.pos.x + fx * dist));
+    const tz = Math.max(endWallZ + 3, Math.min(BASE_DEPTH - 2.5, player.pos.z + fz * dist));
+    return { x: Math.round(tx * 10) / 10, y: Math.max(0, Math.round(player.pos.y * 10) / 10), z: Math.round(tz * 10) / 10 };
+  }
+
+  function placeAdminBuildInFront(typeOverride) {
+    if (!isBrotherHello67()) return;
+    const type = typeOverride || adminBuildState.selectedType || 'block';
+    const pos = getAdminBuildTargetPos();
+    const item = {
+      id: 'ab_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+      type,
+      x: pos.x,
+      y: pos.y,
+      z: pos.z,
+      yaw: Math.round(player.yaw * 100) / 100,
+      color: adminBuildState.selectedColor,
+      scale: adminBuildState.selectedScale,
+      builder: 'hello67'
+    };
+    spawnAdminBuildFromData(item, true);
+    SFX.buy();
+    saveGame();
+    mpBroadcast({ type: 'admin_build', item });
+    const meta = ADMIN_BUILD_ITEMS.find(x => x.id === type) || ADMIN_BUILD_ITEMS[0];
+    showToast(`🧱 Built ${meta.emoji} ${meta.name}! (${adminBuildObjs.length}/${MAX_ADMIN_BUILDS})`, adminBuildState.selectedColor);
+  }
+
+  function undoLastAdminBuild(fromNetworkId = null) {
+    let idx = -1;
+    if (fromNetworkId) {
+      idx = adminBuildObjs.findIndex(o => o.item.id === fromNetworkId);
+    } else if (adminBuildObjs.length > 0) {
+      idx = adminBuildObjs.length - 1;
+    }
+    if (idx < 0) return;
+    const [removed] = adminBuildObjs.splice(idx, 1);
+    scene.remove(removed.group);
+    const si = state.adminBuilds.findIndex(b => b.id === removed.item.id);
+    if (si >= 0) state.adminBuilds.splice(si, 1);
+    if (!fromNetworkId) {
+      saveGame();
+      mpBroadcast({ type: 'admin_build_undo', id: removed.item.id });
+      showToast('↩️ Undid last 3D Admin Build!', '#94a3b8');
+    }
+  }
+
+  function clearAllAdminBuilds(fromNetwork = false) {
+    while (adminBuildObjs.length > 0) {
+      const o = adminBuildObjs.pop();
+      scene.remove(o.group);
+    }
+    state.adminBuilds = [];
+    if (!fromNetwork) {
+      saveGame();
+      mpBroadcast({ type: 'admin_build_clear' });
+      showToast('🗑️ Cleared all 3D Admin Builds!', '#f87171');
+    }
+  }
+
+  function getAdminBuildFloorY(px, pz, curY) {
+    let bestY = 0;
+    for (const o of adminBuildObjs) {
+      if (o.walkH <= 0) continue;
+      const topY = (o.item.y || 0) + o.walkH;
+      if (Math.abs(px - o.item.x) <= o.halfW && Math.abs(pz - o.item.z) <= o.halfW) {
+        if (curY >= topY - 1.35 && topY > bestY) {
+          bestY = topY;
+        }
+      }
+    }
+    return bestY;
+  }
+
+  function updateAdminBuilds(dt, elapsed) {
+    if (adminBuildState.padCooldown > 0) adminBuildState.padCooldown -= dt;
+
+    // Update 3D placement ghost when hello67 has Quick Build Mode enabled!
+    const showGhost = state.started && !state.modalOpen && isBrotherHello67() && adminBuildState.buildMode;
+    adminBuildGhost.visible = showGhost;
+    if (showGhost) {
+      const p = getAdminBuildTargetPos();
+      adminBuildGhost.position.set(p.x, p.y + 1.6 * adminBuildState.selectedScale, p.z);
+      adminBuildGhost.scale.setScalar(adminBuildState.selectedScale);
+      adminBuildGhost.rotation.y = player.yaw;
+      adminBuildGhost.material.color.set(adminBuildState.selectedColor);
+    }
+
+    for (const o of adminBuildObjs) {
+      const near = Math.abs(player.pos.z - o.item.z) < 280;
+      o.group.visible = near;
+      if (!near) continue;
+      for (const ap of o.animParts) {
+        if (ap.kind === 'spin') ap.obj.rotation.y = elapsed * 2.0;
+        else if (ap.kind === 'bob') ap.obj.position.y = 0.72 + Math.sin(elapsed * 4.5) * 0.16;
+        else if (ap.kind === 'flicker') ap.obj.scale.y = 0.85 + Math.sin(elapsed * 16 + o.item.x) * 0.22;
+      }
+      // Functional Jump Pad launch for ANY player stepping onto it!
+      if (o.item.type === 'jumppad' && adminBuildState.padCooldown <= 0 && player.flyTimer <= 0) {
+        const d = Math.hypot(player.pos.x - o.item.x, player.pos.z - o.item.z);
+        if (d < o.halfW && Math.abs(player.pos.y - (o.item.y || 0)) < 1.5) {
+          adminBuildState.padCooldown = 0.75;
+          player.velY = 34 + Math.min(14, (o.item.scale || 1) * 6);
+          player.onGround = false;
+          SFX.flyAway();
+          spawnBurst(player.pos.clone().add(new THREE.Vector3(0, 0.5, 0)), new THREE.Color(o.item.color || '#22d3ee').getHex(), 22);
+          showToast('🚀 BOING! Launched by hello67\'s Super Jump Pad!', '#22d3ee');
+        }
+      }
+    }
+  }
+
+  // Restore saved 3D Admin Builds!
+  for (const sb of state.adminBuilds) {
+    createAdminBuildMesh(sb);
+  }
   const endWall = new THREE.Mesh(
     new THREE.BoxGeometry(ROAD_HALF_WIDTH * 2 + 5, 16, 2),
     matStd(0x18040b, { emissive: 0xff2255, emissiveIntensity: 0.5 })
@@ -8256,7 +8542,7 @@
 
     // Host relays packets to all other guests!
     if (mp.role === 'host' && fromPeerId) {
-      if (pkt.type === 'state' || pkt.type === 'chat' || pkt.type === 'egg_steal' || pkt.type === 'egg_respawn' || pkt.type === 'bonk' || pkt.type === 'admin_announce') {
+      if (pkt.type === 'state' || pkt.type === 'chat' || pkt.type === 'egg_steal' || pkt.type === 'egg_respawn' || pkt.type === 'bonk' || pkt.type === 'admin_announce' || pkt.type === 'admin_build' || pkt.type === 'admin_build_undo' || pkt.type === 'admin_build_clear') {
         pkt.peerId = senderId;
         mpBroadcast(pkt, fromPeerId);
       }
@@ -8309,6 +8595,13 @@
       addMpChatMessage(`👑 ADMIN ${pkt.fromName || 'hello67'}`, msg, '#fde047');
       showToast(`👑 [ADMIN ${pkt.fromName || 'hello67'}]: ${msg}`, '#fde047');
       SFX.crystalWin(false);
+    } else if (pkt.type === 'admin_build' && pkt.item) {
+      spawnAdminBuildFromData(pkt.item, true);
+      SFX.buy();
+    } else if (pkt.type === 'admin_build_undo' && pkt.id) {
+      undoLastAdminBuild(pkt.id);
+    } else if (pkt.type === 'admin_build_clear') {
+      clearAllAdminBuilds(true);
     } else if (pkt.type === 'bonk' && pkt.targetId === mp.myId) {
       // Anti-cheat cooldown: ignore spam-bonks faster than every 2.5s from the same peer!
       const nowMs = performance.now();
@@ -9035,6 +9328,8 @@
 
     if (code === 'KeyE') {
       handleInteract();
+    } else if (code === 'KeyZ' && isBrotherHello67() && adminBuildState.buildMode) {
+      placeAdminBuildInFront();
     } else if (code === 'KeyF') {
       trySwingBat();
     } else if (code === 'KeyV') {
@@ -10455,6 +10750,36 @@
 
     body.innerHTML = `
       <div class="admin-grid">
+        <div class="admin-section" style="grid-column: 1 / -1; border-color:#22d3ee;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <h3 style="margin:0; color:#67e8f9;">🧱 3D Admin Builder (${adminBuildObjs.length} / ${MAX_ADMIN_BUILDS} Placed)</h3>
+            <div class="admin-btn-row">
+              <button type="button" class="admin-act-btn" id="admin-buildmode-btn" style="background:${adminBuildState.buildMode ? 'linear-gradient(180deg,#16a34a,#15803d)' : 'linear-gradient(180deg,#475569,#334155)'};">
+                ${adminBuildState.buildMode ? '✅ Quick Build Mode (Z): ON' : '🧱 Quick Build Mode (Z): OFF'}
+              </button>
+              <button type="button" class="admin-act-btn" id="admin-build-undo" style="background:linear-gradient(180deg,#64748b,#475569);">↩️ Undo</button>
+              <button type="button" class="admin-act-btn" id="admin-build-clear" style="background:linear-gradient(180deg,#dc2626,#991b1b);">🗑️ Clear All</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:9px;">
+            <span style="font-size:12px; color:#cbd5e1; font-weight:800;">Color:</span>
+            ${ADMIN_BUILD_COLORS.map(c => `
+              <button type="button" data-bld-color="${c}" style="width:24px; height:24px; border-radius:7px; background:${c}; border:${c === adminBuildState.selectedColor ? '3px solid #fff' : '2px solid rgba(255,255,255,0.28)'}; cursor:pointer;"></button>
+            `).join('')}
+            <span style="font-size:12px; color:#cbd5e1; font-weight:800; margin-left:6px;">Size:</span>
+            ${[[0.7, 'Small'], [1.0, 'Normal'], [1.8, 'GIANT']].map(([sc, lbl]) => `
+              <button type="button" class="admin-act-btn" data-bld-scale="${sc}" style="padding:4px 9px; font-size:11.5px; background:${adminBuildState.selectedScale === sc ? 'linear-gradient(180deg,#06b6d4,#0284c7)' : 'rgba(15,23,42,0.85)'};">${lbl}</button>
+            `).join('')}
+          </div>
+          <div class="admin-btn-row">
+            ${ADMIN_BUILD_ITEMS.map(it => `
+              <button type="button" class="admin-act-btn" data-bld-place="${it.id}" style="background:${it.id === adminBuildState.selectedType ? 'linear-gradient(180deg,#0ea5e9,#2563eb)' : 'linear-gradient(180deg,#334155,#1e293b)'}; border-color:${it.id === adminBuildState.selectedType ? '#fde047' : 'rgba(255,255,255,0.22)'};">
+                ${it.emoji} Build ${it.name}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
         <div class="admin-section">
           <h3>✈️ Biome Teleporter (All 26 Biomes!)</h3>
           <select class="admin-select" id="admin-tp-select">${biomeOptions}</select>
@@ -10529,6 +10854,46 @@
       SFX.dash();
       showToast(bIdx < 0 ? '👑 Admin Teleported to Farm Base!' : `👑 Admin Teleported to ${BIOMES[bIdx].emoji} ${BIOMES[bIdx].name}!`, '#22d3ee');
     };
+
+    body.querySelector('#admin-buildmode-btn').addEventListener('click', () => {
+      adminBuildState.buildMode = !adminBuildState.buildMode;
+      SFX.buy();
+      updateHUD();
+      renderAdminPanel();
+      showToast(
+        adminBuildState.buildMode
+          ? '🧱 Quick Build Mode ON! Aim anywhere & press [Z] or click Place Build!'
+          : '🧱 Quick Build Mode OFF',
+        '#22d3ee'
+      );
+    });
+    body.querySelector('#admin-build-undo').addEventListener('click', () => {
+      undoLastAdminBuild(null);
+      renderAdminPanel();
+    });
+    body.querySelector('#admin-build-clear').addEventListener('click', () => {
+      clearAllAdminBuilds(false);
+      renderAdminPanel();
+    });
+    body.querySelectorAll('[data-bld-color]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adminBuildState.selectedColor = btn.dataset.bldColor;
+        renderAdminPanel();
+      });
+    });
+    body.querySelectorAll('[data-bld-scale]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adminBuildState.selectedScale = Number(btn.dataset.bldScale) || 1.0;
+        renderAdminPanel();
+      });
+    });
+    body.querySelectorAll('[data-bld-place]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adminBuildState.selectedType = btn.dataset.bldPlace;
+        placeAdminBuildInFront(btn.dataset.bldPlace);
+        renderAdminPanel();
+      });
+    });
 
     body.querySelector('#admin-tp-go').addEventListener('click', () => {
       doTeleportBiome(Number(body.querySelector('#admin-tp-select').value));
@@ -10957,6 +11322,10 @@
     if (adminBtn) {
       adminBtn.style.display = isBrotherHello67() ? 'flex' : 'none';
     }
+    const quickBuildBtn = document.getElementById('quick-build-btn');
+    if (quickBuildBtn) {
+      quickBuildBtn.style.display = (isBrotherHello67() && adminBuildState.buildMode) ? 'flex' : 'none';
+    }
 
     // Slow Mode toggle button
     const slowBtn = document.getElementById('slow-mode-btn');
@@ -11072,6 +11441,7 @@
   document.getElementById('open-mp-btn').addEventListener('click', () => toggleModal('mp'));
   document.getElementById('close-mp-btn').addEventListener('click', closeAllModals);
   document.getElementById('open-admin-btn').addEventListener('click', () => toggleModal('admin'));
+  document.getElementById('quick-build-btn').addEventListener('click', () => placeAdminBuildInFront());
   document.getElementById('close-admin-btn').addEventListener('click', closeAllModals);
   document.getElementById('mp-rand-code-btn').addEventListener('click', () => {
     document.getElementById('mp-host-code').value = makeRandomRoomCode();
@@ -11592,11 +11962,12 @@
           state.stamina = Math.min(maxStam, state.stamina + (17 + state.upgrades.stamina * 3.0) * dt);
         }
 
-        // Gravity & Jumping
+        // Gravity & Jumping (supports standing on hello67's built 3D blocks, platforms & towers!)
+        const floorY = getAdminBuildFloorY(player.pos.x, player.pos.z, player.pos.y);
         player.velY -= 34 * dt;
         player.pos.y += player.velY * dt;
-        if (player.pos.y <= 0) {
-          player.pos.y = 0;
+        if (player.pos.y <= floorY) {
+          player.pos.y = floorY;
           player.velY = 0;
           player.onGround = true;
         }
@@ -11637,6 +12008,7 @@
     updateAINpcs(dt, elapsed);
     updateMultiplayer(dt, elapsed);
     updateDroppedResidents(dt, elapsed);
+    updateAdminBuilds(dt, elapsed);
 
     // Animate Farm Windmill blades & Shop showcase crystals calmly when near Farm Base!
     if (player.pos.z > -90) {
